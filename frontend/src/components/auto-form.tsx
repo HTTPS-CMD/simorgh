@@ -187,9 +187,9 @@ export function ImageInput({ value, onChange, ...props }: Partial<Control> & { v
 }
 
 /** Create or edit a record in a dialog. */
-export function FormDialog({ open, onClose, title, description, fields, initial, path, method = "POST", submitLabel = "ذخیره", success = "ذخیره شد.", transform, onDone, size, multipart, idempotencyKey, ...form }: {
+export function FormDialog({ open, onClose, title, description, fields, initial, path, method = "POST", submitLabel = "ذخیره", success = "ذخیره شد.", transform, onDone, size, multipart, idempotencyKey, extra, ...form }: {
   open: boolean; onClose: () => void; title: string; description?: string; path: string; method?: "POST" | "PATCH" | "PUT"; submitLabel?: string; success?: string; size?: "sm" | "md" | "lg";
-  transform?: (body: Values) => unknown; onDone?: (result: never) => void; multipart?: boolean; idempotencyKey?: string;
+  transform?: (body: Values) => unknown; onDone?: (result: never) => void; multipart?: boolean; idempotencyKey?: string; /** Fixed values sent with the form. */ extra?: Record<string, string | number | boolean>;
 } & Pick<AutoFormProps, "fields" | "initial" | "columns" | "check" | "footer">) {
   const client = useQueryClient();
   return (
@@ -197,6 +197,10 @@ export function FormDialog({ open, onClose, title, description, fields, initial,
       <AutoForm {...form} columns={form.columns ?? (fields.length > 4 ? 2 : 1)} fields={fields} initial={initial} submitLabel={submitLabel} onCancel={onClose}
         onSubmit={async (values) => {
           const body = toBody(fields, values, multipart);
+          for (const [k, v] of Object.entries(extra ?? {})) {
+            if (body instanceof FormData) body.append(k, String(v));
+            else body[k] = v;
+          }
           const result = await api(path, { method, body: transform && !(body instanceof FormData) ? transform(body) : body, idempotencyKey });
           toast.success(success);
           onClose();

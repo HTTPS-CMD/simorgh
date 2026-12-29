@@ -16,7 +16,7 @@ export function SiteHeader({ name, logo }: { name: string; logo: string | null }
   const open = openAt === path;
   const { user } = useSession();
   return (
-    <header className="sticky top-0 z-40 border-b bg-white">
+    <header className="no-print sticky top-0 z-40 border-b bg-white">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-navy focus:px-4 focus:py-2 focus:text-white">رفتن به محتوای صفحه</a>
       <div className="wrap flex h-18 items-center justify-between gap-6">
         <Link href="/"><Logo name={name} src={logo} /></Link>

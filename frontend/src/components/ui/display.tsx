@@ -6,7 +6,7 @@ import { Button } from "./button";
 
 export function Card({ className, title, action, children, flush }: { className?: string; title?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; flush?: boolean }) {
   return (
-    <section className={cn("rounded-xl border bg-white", className)}>
+    <section className={cn("min-w-0 rounded-xl border bg-white", className)}>
       {title && <header className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b px-5 py-2.5"><h2 className="text-base">{title}</h2>{action}</header>}
       <div className={flush ? "" : "p-5"}>{children}</div>
     </section>
@@ -46,7 +46,8 @@ export function ErrorState({ error, retry }: { error: Error; retry?: () => void 
 export type Crumb = { label: string; href?: string };
 export function PageHeader({ title, crumbs, children, description }: { title: React.ReactNode; crumbs?: Crumb[]; children?: React.ReactNode; description?: React.ReactNode }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <header className="no-print mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      {typeof title === "string" && <title>{`${title} | ایرانیان پارت سیمرغ`}</title>}
       <div className="min-w-0">
         {crumbs && (
           <nav aria-label="مسیر" className="mb-1 text-xs text-muted"><ol className="flex flex-wrap items-center gap-1.5">
@@ -65,15 +66,15 @@ export function Stat({ label, value, note, href, tone }: { label: string; value:
   const body = (
     <>
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className={cn("nums mt-1 text-xl font-bold text-navy", tone === "bad" && "text-bad", tone === "wait" && "text-wait")}>{value}</dd>
+      <dd className={cn("nums mt-1 text-lg font-bold sm:text-xl text-navy", tone === "bad" && "text-bad", tone === "wait" && "text-wait")}>{value}</dd>
       {note && <dd className="mt-1 text-xs text-muted">{note}</dd>}
     </>
   );
-  const base = "block bg-white p-5";
+  const base = "block bg-white p-4 sm:p-5";
   return href ? <Link href={href} className={cn(base, "transition-colors hover:bg-orange-soft")}><dl>{body}</dl></Link> : <dl className={base}>{body}</dl>;
 }
 export const StatGrid = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-  <div className={cn("grid grid-cols-1 gap-px overflow-hidden rounded-xl border bg-line min-[420px]:grid-cols-2 lg:grid-cols-4", className)}>{children}</div>
+  <div className={cn("grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-line lg:grid-cols-4", className)}>{children}</div>
 );
 
 export function Details({ items, className }: { items: [string, React.ReactNode][]; className?: string }) {

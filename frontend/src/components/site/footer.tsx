@@ -17,7 +17,7 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
   const rows = contactRows(settings);
   const link = "inline-flex min-h-9 items-center text-white/75 transition-colors hover:text-white hover:underline";
   return (
-    <footer className="bg-navy-deep text-sm text-white/75">
+    <footer className="no-print bg-navy-deep text-sm text-white/75">
       <div className="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Logo name={settings["company.name"]} src={settings["company.logo"]} light />

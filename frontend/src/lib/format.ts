@@ -4,7 +4,8 @@ export type MoneyUnit = "toman" | "rial";
 export const UNIT_LABEL: Record<MoneyUnit, string> = { toman: "تومان", rial: "ریال" };
 
 const FA = "۰۱۲۳۴۵۶۷۸۹";
-export const toFa = (value: string | number) => String(value).replace(/\d/g, (d) => FA[Number(d)]);
+/** Persian digits. Codes such as INV-1405-000012 stay Latin and keep their direction inside Persian text. */
+export const toFa = (value: string | number) => String(value).replace(/[A-Za-z][\w-]*|\d/g, (m) => (m >= "0" && m <= "9" ? FA[Number(m)] : /\d/.test(m) ? `\u2066${m}\u2069` : m));
 /** Persian and Arabic digits to Latin, for values that go to the API. */
 export const toEn = (value: string) => value.replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776)).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632));
 
