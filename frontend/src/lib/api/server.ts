@@ -9,7 +9,8 @@ export async function publicApi<T>(path: string, params?: Record<string, string 
   await connection();
   const query = new URLSearchParams(Object.entries(params ?? {}).filter((e): e is [string, string] => Boolean(e[1])));
   try {
-    const response = await fetch(`${BACKEND}/api/public/${path}${query.size ? `?${query}` : ""}`, { next: { revalidate }, headers: { Accept: "application/json" } });
+    const response = await fetch(`${BACKEND}/api/public/${path}${query.size ? `?${query}` : ""}`, { next: { revalidate }, // The call stays inside the private network; the header keeps Django from redirecting it to HTTPS.
+      headers: { Accept: "application/json", "X-Forwarded-Proto": "https" } });
     return response.ok ? ((await response.json()) as T) : null;
   } catch {
     return null;

@@ -9,8 +9,9 @@ export function useAction<TInput = void, TResult = unknown>(run: (input: TInput)
     mutationFn: run,
     onSuccess: async (result) => {
       if (options.success) toast.success(options.success);
-      await client.invalidateQueries();
+      // Close or clear the form first: waiting for the refresh would wipe what the user has already typed for the next entry.
       options.onDone?.(result);
+      await client.invalidateQueries();
     },
     onError: (error: Error) => {
       if (!options.quiet) toast.error(error.message);

@@ -45,6 +45,7 @@ test("stock: receipt, issue, count, limits, warehouse", async () => {
   await submit(page, page.locator("main form").first());
   await said(page, "خروج کالا ثبت شد.");
   await page.getByRole("tab", { name: "اصلاح موجودی" }).or(button(page, "اصلاح موجودی")).first().click();
+  await page.getByLabel("موجودی شمارش‌شده").waitFor();
   await complete(page, page.locator("main form").first(), { "موجودی شمارش‌شده": "60" });
   await submit(page, page.locator("main form").first());
   await page.goto("/admin/inventory");
@@ -104,8 +105,9 @@ test("money: receipt, expense, check, credit limit, bank, journal, chart", async
   await page.getByRole("tab", { name: /حساب‌های/ }).or(button(page, "حساب‌های شرکت")).first().click();
   await add(page, "", "حساب جدید", { "عنوان": `حساب ${stamp()}` });
   await page.goto("/admin/finance/journal");
+  const text = `سند آزمون ${[...rand()].map((d) => "ابپتجدرزسش"[Number(d)]).join("")}`;
   await button(page, "سند دستی").click();
-  await dialog(page).getByLabel("شرح سند").fill("سند آزمون");
+  await dialog(page).getByLabel("شرح سند").fill(text);
   for (const [row, code] of [["۱", "5201"], ["۲", "1101"]]) {
     await page.getByLabel(`حساب ردیف ${row}`).click();
     await page.getByLabel("جستجو", { exact: true }).fill(code);
@@ -116,7 +118,7 @@ test("money: receipt, expense, check, credit limit, bank, journal, chart", async
   await page.getByLabel("بستانکار ردیف ۲").fill("10000");
   await submit(page, dialog(page));
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.locator("tbody tr").first().click();
+  await page.locator("tbody tr").filter({ hasText: text }).first().click();
   await confirm(page, button(page, "سند معکوس"), "صدور");
   await add(page, "/admin/finance/chart", "سرفصل جدید", { "کد": `9${rand().slice(0, 4)}` });
 });

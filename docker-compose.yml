@@ -1,0 +1,77 @@
+name: simorgh
+
+x-backend: &backend
+  build: ./backend
+  image: simorgh-backend
+  restart: unless-stopped
+  env_file: .env
+  environment: &backend-env
+    DATABASE_URL: postgres://simorgh:${POSTGRES_PASSWORD:?set in .env}@db:5432/simorgh
+    REDIS_URL: redis://redis:6379/0
+    CELERY_BROKER_URL: redis://redis:6379/1
+    DJANGO_ALLOWED_HOSTS: ${DOMAIN:?set in .env},backend
+    DJANGO_CSRF_TRUSTED_ORIGINS: https://${DOMAIN}
+    PUBLIC_BASE_URL: https://${DOMAIN}
+    USE_X_ACCEL_REDIRECT: "true"
+    TRUST_INTERNAL_REQUESTS: "true"
+  volumes: [media:/data/media]
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_DB: simorgh, POSTGRES_USER: simorgh, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U simorgh"], interval: 10s, timeout: 5s, retries: 10 }
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis:/data]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 10s, timeout: 5s, retries: 10 }
+
+  # Runs once per deployment: schema, then roles, chart of accounts, message templates and provinces.
+  migrate:
+    <<: *backend
+    restart: "no"
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_base"]
+    healthcheck: { disable: true }
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_healthy } }
+
+  backend:
+    <<: *backend
+    depends_on: &ready { migrate: { condition: service_completed_successfully } }
+
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "config", "worker", "--loglevel", "info", "--concurrency", "2"]
+    healthcheck: { disable: true }
+    depends_on: *ready
+
+  # Exactly one beat may run.
+  beat:
+    <<: *backend
+    command: ["celery", "-A", "config", "beat", "--loglevel", "info", "--schedule", "/tmp/celerybeat-schedule"]
+    healthcheck: { disable: true }
+    depends_on: *ready
+
+  frontend:
+    build: { context: ./frontend, args: { BACKEND_URL: "http://backend:8000" } }
+    image: simorgh-frontend
+    restart: unless-stopped
+    environment: { BACKEND_URL: "http://backend:8000" }
+    depends_on: { backend: { condition: service_healthy } }
+
+  nginx:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    environment: { DOMAIN: "${DOMAIN}" }
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/nginx/simorgh.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./deploy/nginx/certs:/etc/nginx/certs:ro
+      - media:/data/media:ro
+    depends_on: { backend: { condition: service_healthy }, frontend: { condition: service_healthy } }
+
+volumes: { db: {}, redis: {}, media: {} }

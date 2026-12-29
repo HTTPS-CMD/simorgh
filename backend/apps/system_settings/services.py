@@ -101,7 +101,7 @@ def store_file(upload, kind, owner=None, user=None) -> FileAttachment:
         ext, mime, content = ".pdf", "application/pdf", raw
     else:
         try:
-            image = Image.open(BytesIO(raw))
+            image = Image.open(BytesIO(raw), formats=list(_IMAGE_FORMATS))
             fmt = image.format
             if fmt not in _IMAGE_FORMATS:
                 raise UnidentifiedImageError

@@ -1,0 +1,62 @@
+# استقرار
+
+> `docker-compose.yml`، Dockerfileها و تنظیم Nginx **اجرا نشده‌اند**، چون Docker روی دستگاه توسعه نبود. تنظیمات production با gunicorn، Celery worker و beat، و پشتیبان‌گیری و بازیابی بدون Docker آزمایش شده‌اند. اولین اجرا را روی سرور آزمایشی انجام دهید.
+
+## نصب
+
+1. DNS دامنه را به سرور وصل کنید و Docker را نصب کنید.
+2. `.env.example` را به `.env` کپی و پر کنید. از `FIELD_ENCRYPTION_KEY` بیرون از سرور نسخه نگه دارید؛ بدون آن کلید پیامک و رمز پارسیان خوانده نمی‌شوند.
+3. گواهی TLS را در `deploy/nginx/certs/fullchain.pem` و `privkey.pem` بگذارید.
+4. اجرا و ساخت مدیر:
+
+```bash
+docker compose up -d --build
+```
+
+```bash
+docker compose exec backend python manage.py create_super_admin
+```
+
+سرویس `migrate` در هر اجرا migration و دادهٔ پایه را اعمال می‌کند. `seed_demo` در production اجرا نمی‌شود؛ هرگز دیتابیس توسعه را به سرور منتقل نکنید.
+
+## پیش از استفادهٔ واقعی
+
+- در تنظیمات: مشخصات و لوگوی شرکت، نرخ مالیات (پیش‌فرض صفر)، کلید و شمارهٔ فرستندهٔ کاوه‌نگار.
+- تأیید حسابدار برای سرفصل‌ها و ثبت‌ها، سپس ماندهٔ اول دورهٔ مشتریان و موجودی اولیه با بها.
+- ارسال یک پیامک واقعی و بررسی یک فاکتور چاپی.
+
+## به‌روزرسانی
+
+پشتیبان بگیرید، کد تازه را بگیرید و `docker compose up -d --build` را بزنید. پس از هر تغییر گواهی: `docker compose exec nginx nginx -s reload`.
+
+## پشتیبان‌گیری
+
+```bash
+KEEP_DAYS=30 deploy/scripts/backup.sh
+```
+
+دیتابیس، فایل‌ها و checksum در `backups/<زمان>` ذخیره می‌شوند. در cron روزانه بگذارید و نسخه را **بیرون از سرور** هم کپی کنید. `.env` در پشتیبان نیست. `KEEP_DAYS` نسخه‌های قدیمی‌تر را حذف می‌کند.
+
+بازیابی همهٔ دادهٔ فعلی را پاک می‌کند و نام دیتابیس را برای تأیید می‌پرسد:
+
+```bash
+docker compose stop worker beat nginx
+```
+
+```bash
+deploy/scripts/restore.sh backups/20260101-020000
+```
+
+```bash
+docker compose up -d
+```
+
+هر چند ماه یک بار بازیابی را روی سرور آزمایشی امتحان کنید. نسخهٔ `pg_dump` باید با نسخهٔ سرور یکی باشد؛ در Docker همین‌طور است.
+
+## بدون Docker
+
+متغیرهای بخش آخر `.env.example` را تنظیم کنید، `DJANGO_SETTINGS_MODULE=config.settings.prod` بگذارید و این‌ها را زیر systemd اجرا کنید: `gunicorn config.wsgi`، `celery -A config worker`، فقط یک `celery -A config beat`، و خروجی `.next/standalone` (با کپی `.next/static` و `public` کنارش). `BACKEND_URL` باید هنگام `pnpm build` هم تنظیم باشد. `USE_X_ACCEL_REDIRECT` و `TRUST_INTERNAL_REQUESTS` را فقط وقتی روشن کنید که Nginx همین مخزن جلوی Django است و پورت Django از بیرون بسته است.
+
+## نگهداری
+
+سلامت: `/api/health/`. گزارش‌ها: `docker compose logs -f backend worker beat`. اگر beat خاموش باشد پیامک در صف می‌ماند و یادآوری چک فرستاده نمی‌شود.

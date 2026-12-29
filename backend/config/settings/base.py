@@ -115,6 +115,8 @@ FILE_UPLOAD_PERMISSIONS = 0o640
 MAX_UPLOAD_MB = env.int("MAX_UPLOAD_MB", default=8)
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 USE_X_ACCEL_REDIRECT = env.bool("USE_X_ACCEL_REDIRECT", default=False)
+# Only true behind the bundled Nginx, where the backend port is not published.
+TRUST_INTERNAL_REQUESTS = env.bool("TRUST_INTERNAL_REQUESTS", default=False)
 FIELD_ENCRYPTION_KEY = env("FIELD_ENCRYPTION_KEY", default="")
 PUBLIC_BASE_URL = env("PUBLIC_BASE_URL", default="http://localhost:3100")
 
@@ -131,7 +133,7 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "apps.common.exceptions.api_exception_handler",
     "DEFAULT_THROTTLE_CLASSES": [
-        "rest_framework.throttling.AnonRateThrottle",
+        "apps.common.throttling.VisitorRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
         "rest_framework.throttling.ScopedRateThrottle",
     ],
