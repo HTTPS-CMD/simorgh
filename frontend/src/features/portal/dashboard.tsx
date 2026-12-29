@@ -13,9 +13,16 @@ import { CampaignList, CreditMeter } from "./finance";
 type Dashboard = {
   orders: { total: number; pending: number; awaiting_payment: number; in_progress: number; recent: { id: number; number: string; status: string; status_display: string; payment_status: string; payment_status_display: string; total: string; created_at: string }[] };
   payments: { id: number; number: string; amount: string; method_display: string; status: string; status_display: string; paid_on: string; receipt_url: string | null }[];
-  finance?: FinanceSummary | null; checks?: { outstanding: number; bounced: number; next: { id: number; number: string; bank: string; amount: string; due_date: string }[] } | null; campaigns: CampaignCard[];
+  finance?: FinanceSummary | null; checks?: { reviewing: number; outstanding: number; bounced: number; next: { id: number; number: string; bank: string; amount: string; due_date: string; status: string; status_display: string }[] } | null; campaigns: CampaignCard[];
 };
 const more = (href: string) => <Link href={href} className="text-sm font-medium text-navy underline-offset-4 hover:underline">همه</Link>;
+
+function CheckSummary({ reviewing, outstanding, bounced }: { reviewing: number; outstanding: number; bounced: number }) {
+  const parts = [[reviewing, "در انتظار تأیید مالی"], [outstanding, "تأییدشده و وصول‌نشده"], [bounced, "برگشتی"]] as const;
+  const shown = parts.filter(([count]) => count > 0);
+  if (!shown.length) return <p className="text-sm text-muted">چک بازی ندارید.</p>;
+  return <p className="text-sm">{shown.map(([count, label], i) => <span key={label} className={label === "برگشتی" ? "text-bad" : undefined}>{i > 0 && "، "}{toFa(count)} چک {label}</span>)}</p>;
+}
 
 export function PortalDashboard() {
   const { user, can } = useSession();
@@ -36,7 +43,7 @@ export function PortalDashboard() {
         {!technician && can("portal.finance") && d.finance && (
           <div className="grid gap-4 lg:grid-cols-2">
             <Card title="حساب و اعتبار" action={more("/portal/finance")}><p className="mb-4 text-sm">{Number(d.finance.balance) > 0 ? "بدهی شما" : "ماندهٔ حساب"}: <strong className="nums text-lg text-navy">{money(d.finance.debt)}</strong></p><CreditMeter finance={d.finance} /></Card>
-            <Card title="چک‌ها" action={more("/portal/checks")}>{d.checks && <><p className="text-sm">{toFa(d.checks.outstanding)} چک وصول‌نشده{d.checks.bounced > 0 && <span className="text-bad">، {toFa(d.checks.bounced)} چک برگشتی</span>}</p><ul className="mt-3 divide-y">{d.checks.next.map((c) => <li key={c.id} className="flex justify-between py-2.5 text-sm"><span><Ltr>{c.number}</Ltr>، {c.bank}<span className="block text-xs text-muted">سررسید {formatDate(c.due_date)}</span></span><span className="nums">{money(c.amount)}</span></li>)}</ul></>}</Card>
+            <Card title="چک‌ها" action={more("/portal/checks")}>{d.checks && <><CheckSummary {...d.checks} />{d.checks.next.length > 0 && <ul className="mt-3 divide-y">{d.checks.next.map((c) => <li key={c.id} className="flex items-start justify-between gap-3 py-2.5 text-sm"><span><Ltr>{c.number}</Ltr>، {c.bank}<span className="block text-xs text-muted">سررسید {formatDate(c.due_date)}</span></span><span className="grid justify-items-end gap-1"><span className="nums">{money(c.amount)}</span><Status value={c.status} label={c.status_display} /></span></li>)}</ul>}</>}</Card>
           </div>
         )}
         <div className="grid gap-4 lg:grid-cols-2 lg:items-start">

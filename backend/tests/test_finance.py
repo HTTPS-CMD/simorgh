@@ -100,12 +100,16 @@ def test_check_life_cycle(book, steps, status, debt, checks, bank):
     body = {"number": "۱۲۳", "amount": 3000, "bank": "ملت", "issuer_name": "x", "due_date": timezone.localdate() + timedelta(days=30), "customer": customer.pk, "order": item["id"]}
     check = ok(admin.post("/api/admin/checks/", body, format="json"), 201)
     assert admin.post("/api/admin/checks/", body, format="json").status_code == 409
+    card = ok(book.as_(customer).get("/api/portal/dashboard/"))["checks"]
+    assert (card["reviewing"], card["outstanding"], card["next"][0]["status"]) == (1, 0, "received")
     for step in steps:
         ok(admin.post(f"/api/admin/checks/{check['id']}/status/", {"status": step, "note": "دلیل", "bank_account": book.bank.pk}, format="json"))
     s = credit_summary(customer)
     assert (Check.objects.get().status, s["debt"], balance("1104"), balance("1102")) == (status, debt, checks, bank)
     assert s["used_credit"] == (0 if status == "cleared" else 3000)
     assert len(ok(book.as_(customer).get("/api/portal/checks/"))["results"]) == 1
+    card = ok(book.as_(customer).get("/api/portal/dashboard/"))["checks"]
+    assert (card["reviewing"], card["outstanding"], card["bounced"]) == (0, int(status in Check.OUTSTANDING), int(status == "bounced"))
 
 
 def test_return_and_credit_note(book):

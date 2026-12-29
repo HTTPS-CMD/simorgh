@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from django.db.models import Count, F, Q, Sum
+from django.db.models import Count, F, Sum
 from django.utils import timezone
 
 from apps.accounting.services import bank_balances
@@ -81,9 +81,10 @@ def portal_dashboard(customer) -> dict:
     if "portal.finance" in codes:
         data["finance"] = {k: str(v) for k, v in credit_summary(customer).items() if k != "exposure"}
         checks = Check.objects.filter(customer=customer)
-        data["checks"] = {"outstanding": checks.filter(status__in=Check.OUTSTANDING).count(), "bounced": checks.filter(status="bounced").count(),
+        reviewing = [Check.Status.RECEIVED, Check.Status.PENDING]
+        data["checks"] = {"reviewing": checks.filter(status__in=reviewing).count(), "outstanding": checks.filter(status__in=Check.OUTSTANDING).count(), "bounced": checks.filter(status="bounced").count(),
                           "next": [{"id": c.pk, "number": c.number, "bank": c.bank, "amount": str(c.amount), "due_date": c.due_date, "status_display": c.get_status_display(), "status": c.status}
-                                   for c in checks.filter(Q(status__in=Check.OUTSTANDING) | Q(status__in=["received", "pending_verification"])).order_by("due_date")[:4]]}
+                                   for c in checks.filter(status__in=[*reviewing, *Check.OUTSTANDING]).order_by("due_date")[:4]]}
     return data
 
 
