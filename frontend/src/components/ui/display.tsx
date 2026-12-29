@@ -74,7 +74,7 @@ export function Stat({ label, value, note, href, tone }: { label: string; value:
   return href ? <Link href={href} className={cn(base, "transition-colors hover:bg-orange-soft")}><dl>{body}</dl></Link> : <dl className={base}>{body}</dl>;
 }
 export const StatGrid = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-  <div className={cn("grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-line lg:grid-cols-4", className)}>{children}</div>
+  <div className={cn("grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-line lg:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] max-lg:[&>:last-child:nth-child(odd)]:col-span-2", className)}>{children}</div>
 );
 
 export function Details({ items, className }: { items: [string, React.ReactNode][]; className?: string }) {

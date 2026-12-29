@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounting.models import BankAccount, ChartOfAccount
+from apps.common.openapi import ROWS
 from apps.common.viewsets import ReadViewSet
 from apps.customers.models import CustomerProfile
 from apps.orders.api import PortalMixin, idempotency_key
@@ -173,7 +174,7 @@ class DepositAccountsView(PortalMixin, APIView):
 
     permission_code = "portal.payments"
 
-    @extend_schema(responses=dict)
+    @extend_schema(responses={200: ROWS})
     def get(self, request):
         rows = BankAccount.objects.filter(is_active=True, show_to_customers=True)
         return Response([{"id": b.pk, "title": b.title, "bank_name": b.bank_name, "holder_name": b.holder_name, "account_number": b.account_number,

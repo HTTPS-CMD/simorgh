@@ -19,7 +19,7 @@ export function LoginForm() {
   return (
     <AutoForm columns={1} submitLabel="ورود" fields={[{ name: "mobile", label: "موبایل", type: "mobile", required: true, autoComplete: "username" }, { name: "password", label: "رمز عبور", type: "password", required: true, autoComplete: "current-password" }]}
       onSubmit={async (values) => {
-        const user = await api<Session>("auth/login/", { method: "POST", body: values });
+        const { user } = await api<{ user: Session }>("auth/login/", { method: "POST", body: values });
         client.clear();
         client.setQueryData(SESSION_KEY, user);
         const home = homeFor(user);

@@ -156,6 +156,7 @@ SPECTACULAR_SETTINGS = {
     "SERVE_PERMISSIONS": ["apps.permissions.drf.IsSuperAdmin"],
     "COMPONENT_SPLIT_REQUEST": True,
     "SCHEMA_PATH_PREFIX": "/api",
+    "POSTPROCESSING_HOOKS": ["drf_spectacular.hooks.postprocess_schema_enums", "apps.common.openapi.nullable_labels"],
 }
 
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://127.0.0.1:6395/1")

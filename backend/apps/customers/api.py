@@ -214,7 +214,7 @@ class CustomerViewSet(ReadViewSet):
         data.is_valid(raise_exception=True)
         return Response(self.get_serializer(services.update_customer(customer, **data.validated_data)).data)
 
-    @extend_schema(responses=CustomerDocumentSerializer(many=True))
+    @extend_schema(responses=CustomerDocumentSerializer(many=True), filters=False)
     @action(detail=True, methods=["get"])
     def documents(self, request, pk=None):
         documents = self.get_object().documents.select_related("file")

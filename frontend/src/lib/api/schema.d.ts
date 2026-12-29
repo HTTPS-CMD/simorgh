@@ -3672,6 +3672,35 @@ export interface components {
              */
             readonly updated_at: string;
         };
+        /** @description Documentation of the detail response, which adds the live credit figures. */
+        AccountDetail: {
+            readonly id: number;
+            customer: number;
+            readonly customer_name: string;
+            readonly customer_code: string;
+            readonly customer_type: string;
+            readonly customer_type_display: string;
+            readonly mobile: string;
+            /** Format: decimal */
+            opening_balance?: string;
+            /** Format: decimal */
+            total_debit?: string;
+            /** Format: decimal */
+            total_credit?: string;
+            /** Format: decimal */
+            balance?: string;
+            /** Format: decimal */
+            credit_limit?: string;
+            /**
+             * آخرین تغییر
+             * Format: date-time
+             */
+            readonly updated_at: string;
+            readonly credit: {
+                [key: string]: unknown;
+            };
+            readonly limit_history: components["schemas"]["CreditLimitHistory"][];
+        };
         /**
          * @description * `asset` - دارایی
          *     * `liability` - بدهی
@@ -3765,19 +3794,19 @@ export interface components {
             /** Format: date */
             transaction_date: string;
             bank_account: number;
-            readonly bank_account_title: string;
+            readonly bank_account_title: string | null;
             counterparty?: string;
             counterparty_account?: string;
             /** @default  */
             tracking_number: string;
             description?: string;
-            readonly receipt_url: string;
+            readonly receipt_url: string | null;
             customer?: number | null;
             readonly customer_name: string;
             order?: number | null;
             readonly order_number: string;
             counter_account?: number | null;
-            readonly counter_account_name: string;
+            readonly counter_account_name: string | null;
             readonly payment_number: string;
             /** @default pending */
             status: components["schemas"]["BankTransactionStatusEnum"];
@@ -3891,7 +3920,7 @@ export interface components {
         Category: {
             readonly id: number;
             parent?: number | null;
-            readonly parent_name: string;
+            readonly parent_name: string | null;
             name: string;
             readonly slug: string;
             description?: string;
@@ -3993,10 +4022,10 @@ export interface components {
             readonly created_at: string;
             customer: number;
             customer_name: string;
-            image_url?: string;
+            image_url?: string | null;
             description?: string;
             bank_account?: number | null;
-            bank_account_title?: string;
+            bank_account_title?: string | null;
             readonly allowed_transitions: unknown[];
             readonly history: unknown[];
         };
@@ -4045,6 +4074,17 @@ export interface components {
             subject: string;
             message: string;
         };
+        CreditLimitHistory: {
+            readonly id: number;
+            /** Format: decimal */
+            old_limit: string;
+            /** Format: decimal */
+            new_limit: string;
+            reason: string;
+            user_name: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         CreditNoteRequest: {
             /** Format: decimal */
             amount: string;
@@ -4065,7 +4105,7 @@ export interface components {
             readonly status: components["schemas"]["Status9dfEnum"];
             readonly status_display: string;
             readonly response: string;
-            readonly reviewer_name: string;
+            readonly reviewer_name: string | null;
             /** Format: date-time */
             readonly reviewed_at: string | null;
             /**
@@ -4107,7 +4147,7 @@ export interface components {
             /** @description یادداشت داخلی */
             notes?: string;
             sales_rep?: number | null;
-            readonly sales_rep_name: string;
+            readonly sales_rep_name: string | null;
             /**
              * زمان ایجاد
              * Format: date-time
@@ -4268,7 +4308,7 @@ export interface components {
             readonly email: string;
             readonly is_active: boolean;
             /** Format: date-time */
-            readonly last_login: string;
+            readonly last_login: string | null;
             department?: number | null;
             readonly department_name: string;
             personnel_code?: string | null;
@@ -4412,7 +4452,7 @@ export interface components {
             order?: number | null;
             readonly order_number: string;
             original?: number | null;
-            readonly original_number: string;
+            readonly original_number: string | null;
             /** Format: date */
             issued_on: string;
             /** Format: decimal */
@@ -4451,7 +4491,7 @@ export interface components {
             order?: number | null;
             readonly order_number: string;
             original?: number | null;
-            readonly original_number: string;
+            readonly original_number: string | null;
             /** Format: date */
             issued_on: string;
             /** Format: decimal */
@@ -4556,7 +4596,7 @@ export interface components {
             total?: string;
             readonly period_name: string;
             readonly created_by_name: string;
-            readonly reversal_of_number: string;
+            readonly reversal_of_number: string | null;
             readonly reversed_by_number: string | null;
             readonly lines: components["schemas"]["Line"][];
             /** Format: date-time */
@@ -4589,8 +4629,8 @@ export interface components {
             account: number;
             account_code: string;
             account_name: string;
-            customer_name?: string;
-            bank_account_title?: string;
+            customer_name?: string | null;
+            bank_account_title?: string | null;
             /** Format: decimal */
             debit?: string;
             /** Format: decimal */
@@ -4613,8 +4653,8 @@ export interface components {
             account: number;
             account_code: string;
             account_name: string;
-            customer_name?: string;
-            bank_account_title?: string;
+            customer_name?: string | null;
+            bank_account_title?: string | null;
             /** Format: decimal */
             debit?: string;
             /** Format: decimal */
@@ -5704,8 +5744,8 @@ export interface components {
             status: components["schemas"]["StatusC52Enum"];
             status_display: string;
             bank_account?: number | null;
-            bank_account_title?: string;
-            counter_account_name?: string;
+            bank_account_title?: string | null;
+            counter_account_name?: string | null;
             /** فرستنده یا گیرنده */
             counterparty?: string;
             counterparty_account?: string;
@@ -5713,11 +5753,11 @@ export interface components {
             tracking_number: string;
             /** Format: date */
             paid_on: string;
-            receipt_url?: string;
+            receipt_url?: string | null;
             readonly receipt_document: number | null;
             description?: string;
             review_note?: string;
-            reviewed_by_name?: string;
+            reviewed_by_name?: string | null;
             /** Format: date-time */
             reviewed_at?: string | null;
             readonly unallocated: string;
@@ -5766,7 +5806,7 @@ export interface components {
             /** Format: date */
             end_date: string;
             readonly is_closed: boolean;
-            readonly closed_by_name: string;
+            readonly closed_by_name: string | null;
             /** Format: date-time */
             readonly closed_at: string | null;
         };
@@ -5877,7 +5917,7 @@ export interface components {
             status: components["schemas"]["StatusC52Enum"];
             status_display: string;
             bank_account?: number | null;
-            bank_account_title?: string;
+            bank_account_title?: string | null;
             /** فرستنده یا گیرنده */
             counterparty?: string;
             counterparty_account?: string;
@@ -5885,7 +5925,7 @@ export interface components {
             tracking_number: string;
             /** Format: date */
             paid_on: string;
-            receipt_url?: string;
+            receipt_url?: string | null;
             readonly receipt_document: number | null;
             description?: string;
             review_note?: string;
@@ -6148,6 +6188,9 @@ export interface components {
          * @enum {string}
          */
         ScopeEnum: "all" | "products" | "brands" | "categories";
+        Session: {
+            user: components["schemas"]["Me"] | null;
+        };
         ShareRequest: {
             /** @default 14 */
             days: number;
@@ -6257,8 +6300,8 @@ export interface components {
             customer_type: components["schemas"]["CustomerTypeEnum"];
             customer_type_display: string;
             source?: components["schemas"]["SourceE41Enum"];
-            sales_employee_name?: string;
-            finance_employee_name?: string;
+            sales_employee_name?: string | null;
+            finance_employee_name?: string | null;
             parsian_sync_status?: components["schemas"]["ParsianSyncStatusEnum"];
             parsian_sync_status_display: string;
             readonly notes: unknown[];
@@ -6309,7 +6352,7 @@ export interface components {
             customer_type: components["schemas"]["CustomerTypeEnum"];
             customer_type_display: string;
             source?: components["schemas"]["SourceE41Enum"];
-            sales_employee_name?: string;
+            sales_employee_name?: string | null;
             parsian_sync_status?: components["schemas"]["ParsianSyncStatusEnum"];
             parsian_sync_status_display: string;
             /** @default 0 */
@@ -6591,7 +6634,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Account"];
+                    "application/json": components["schemas"]["AccountDetail"];
                 };
             };
         };
@@ -8411,28 +8454,10 @@ export interface operations {
     admin_customers_documents_list: {
         parameters: {
             query?: {
-                /**
-                 * @description * `retailer` - فروشنده
-                 *     * `technician` - تعمیرکار
-                 */
-                customer_type?: "retailer" | "technician";
-                /** @description کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود. */
-                ordering?: string;
                 /** @description یک شماره صفحه‌ در مجموعه نتایج صفحه‌بندی شده. */
                 page?: number;
                 /** @description تعداد نتایج برای نمایش در هر صفحه. */
                 page_size?: number;
-                province?: number;
-                sales_rep?: number;
-                /** @description یک عبارت جستجو. */
-                search?: string;
-                /**
-                 * @description * `pending` - در انتظار تأیید
-                 *     * `active` - فعال
-                 *     * `rejected` - رد شده
-                 *     * `suspended` - تعلیق‌شده
-                 */
-                status?: "active" | "pending" | "rejected" | "suspended";
             };
             header?: never;
             path: {
@@ -11249,7 +11274,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         [key: string]: unknown;
-                    };
+                    }[];
                 };
             };
         };
@@ -12087,7 +12112,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Me"];
+                    "application/json": components["schemas"]["Session"];
                 };
             };
         };
@@ -12130,7 +12155,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Me"];
+                    "application/json": components["schemas"]["Session"];
                 };
             };
         };
@@ -12197,7 +12222,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Me"];
+                    "application/json": components["schemas"]["Session"];
                 };
             };
         };
@@ -12364,7 +12389,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         [key: string]: unknown;
-                    };
+                    }[];
                 };
             };
         };
@@ -12651,7 +12676,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         [key: string]: unknown;
-                    };
+                    }[];
                 };
             };
         };

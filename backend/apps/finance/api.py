@@ -55,6 +55,16 @@ class OpeningSerializer(serializers.Serializer):
     amount = serializers.DecimalField(20, 0)
 
 
+class AccountDetailSerializer(AccountSerializer):
+    """Documentation of the detail response, which adds the live credit figures."""
+
+    credit = serializers.DictField(read_only=True)
+    limit_history = CreditLimitHistorySerializer(many=True, read_only=True)
+
+    class Meta(AccountSerializer.Meta):
+        fields = [*AccountSerializer.Meta.fields, "credit", "limit_history"]
+
+
 class AccountViewSet(ReadViewSet):
     queryset = CustomerAccount.objects.select_related("customer__user")
     serializer_class = AccountSerializer
@@ -66,6 +76,7 @@ class AccountViewSet(ReadViewSet):
     export_columns = [("customer.code", "کد"), ("customer.business_name", "مشتری"), ("total_debit", "بدهکار"), ("total_credit", "بستانکار"),
                       ("balance", "مانده"), ("credit_limit", "سقف اعتبار")]
 
+    @extend_schema(responses=AccountDetailSerializer)
     def retrieve(self, request, *args, **kwargs):
         account = self.get_object()
         return Response(self.get_serializer(account).data | {

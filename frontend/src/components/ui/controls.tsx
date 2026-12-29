@@ -203,7 +203,7 @@ export function FileInput({ value, onChange, accept = "image/jpeg,image/png,imag
     <div className={cn(box, "flex min-h-11 items-center gap-2 px-3 focus-within:outline-2 focus-within:outline-orange/60")}>
       <Paperclip className="size-4 shrink-0 text-muted" aria-hidden />
       <label className="min-w-0 flex-1 cursor-pointer truncate py-2.5">
-        <span className={value ? "" : "text-[#7b8593]"}>{value ? value.name : "انتخاب فایل (تصویر یا PDF)"}</span>
+        <span className={value ? "" : "text-[#7b8593]"}>{value ? value.name : accept.includes("pdf") ? "انتخاب تصویر یا PDF" : accept.includes("image") ? "انتخاب تصویر" : "انتخاب فایل اکسل"}</span>
         <input {...props} type="file" accept={accept} className="sr-only" onChange={(e) => { onChange(e.target.files?.[0] ?? null); e.target.value = ""; }} />
       </label>
       {value && <button type="button" onClick={() => onChange(null)} aria-label="حذف فایل" className="text-muted hover:text-bad"><X className="size-4" /></button>}

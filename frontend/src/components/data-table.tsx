@@ -2,7 +2,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Download, Search, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api, download, type Params } from "@/lib/api/client";
@@ -30,6 +30,7 @@ export function DataTable<T extends { id: number | string }>({
 }: Props<T>) {
   const url = useSearchParams();
   const pathname = usePathname();
+  const router = useRouter();
   const name = (key: string) => (id ? `${id}.${key}` : key);
   const read = (key: string) => url.get(name(key)) ?? "";
   const update = (changes: Record<string, string>) => {
@@ -75,19 +76,26 @@ export function DataTable<T extends { id: number | string }>({
     else next[row.id] = row;
     return next;
   });
+  /** The whole row opens the record with a mouse; the keyboard uses the link or button in the first column. */
+  const open = (e: React.MouseEvent, row: T) => {
+    // Clicks inside a dialog opened from this row bubble here through React.
+    if (!e.currentTarget.contains(e.target as Node) || (e.target as HTMLElement).closest("a,button,input,select,label") || window.getSelection()?.toString()) return;
+    if (href) router.push(href(row));
+    else onRow?.(row);
+  };
   const title = (c: Column<T>, row: T) => (href ? <Link href={href(row)} className="font-medium text-navy hover:underline">{c.cell(row)}</Link> : onRow ? <button type="button" onClick={() => onRow(row)} className="text-start font-medium text-navy hover:underline">{c.cell(row)}</button> : c.cell(row));
   const main = columns.find((c) => c.primary) ?? columns[0];
 
   return (
     <section className="rounded-xl border bg-white">
-      <div className="flex flex-wrap items-center gap-2 border-b p-3">
+      {(search !== false || filters.length > 0 || toolbar || exportable) && <div className="flex flex-wrap items-center gap-2 border-b p-3">
         {search !== false && <SearchBox key={read("q") ? "s" : "e"} value={read("q")} placeholder={search} onChange={(q) => update({ q })} />}
         {filters.length > 0 && <Button variant="outline" onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters}><SlidersHorizontal />فیلتر{used > 0 && <span className="rounded bg-orange px-1.5 text-xs">{toFa(used)}</span>}</Button>}
         <div className="ms-auto flex flex-wrap gap-2">
           {toolbar}
           {exportable && <Button variant="outline" onClick={runExport} loading={exporting}>{!exporting && <Download />}خروجی اکسل</Button>}
         </div>
-      </div>
+      </div>}
       {showFilters && filters.length > 0 && (
         <div className="grid gap-3 border-b bg-page/60 p-3 sm:grid-cols-2 lg:grid-cols-4">
           {filters.map((f) => (
@@ -129,7 +137,7 @@ export function DataTable<T extends { id: number | string }>({
               </thead>
               <tbody className="divide-y">
                 {rows.map((row) => (
-                  <tr key={row.id} className="transition-colors hover:bg-page/60">
+                  <tr key={row.id} onClick={(e) => open(e, row)} className={cn("transition-colors hover:bg-page/60", (href || onRow) && "cursor-pointer")}>
                     {bulk && <td className="ps-4"><input type="checkbox" className="size-4 accent-navy" aria-label="انتخاب ردیف" checked={Boolean(selected[row.id])} onChange={() => toggle(row)} /></td>}
                     {columns.map((c) => <td key={c.key} className={cn("px-4 py-3", c.end && "nums text-end whitespace-nowrap")}>{c === main ? title(c, row) : c.cell(row)}</td>)}
                     {actions && <td className="px-4 py-2"><div className="flex justify-end gap-1">{actions(row)}</div></td>}
@@ -140,7 +148,7 @@ export function DataTable<T extends { id: number | string }>({
           </div>
           <ul className="divide-y md:hidden">
             {rows.map((row) => (
-              <li key={row.id} className="p-4">
+              <li key={row.id} onClick={(e) => open(e, row)} className="p-4">
                 <div className="flex items-start gap-3">
                   {bulk && <Checkbox label={<span className="sr-only">انتخاب</span>} checked={Boolean(selected[row.id])} onChange={() => toggle(row)} className="min-h-0 pt-1" />}
                   <div className="min-w-0 flex-1">

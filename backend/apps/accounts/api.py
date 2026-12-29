@@ -24,6 +24,10 @@ class MeSerializer(serializers.Serializer):
     customer = serializers.DictField(allow_null=True)
 
 
+class SessionSerializer(serializers.Serializer):
+    user = MeSerializer(allow_null=True)
+
+
 def me_payload(user):
     from apps.customers.selectors import customer_summary
 
@@ -46,7 +50,7 @@ class SessionView(APIView):
 
     permission_classes = [AllowAny]
 
-    @extend_schema(responses=MeSerializer)
+    @extend_schema(responses=SessionSerializer)
     def get(self, request):
         get_token(request)
         return Response({"user": me_payload(request.user) if request.user.is_authenticated else None})
@@ -56,7 +60,7 @@ class LoginView(APIView):
     permission_classes = [AllowAny]
     throttle_scope = "login"
 
-    @extend_schema(request=LoginSerializer, responses=MeSerializer)
+    @extend_schema(request=LoginSerializer, responses=SessionSerializer)
     def post(self, request):
         data = LoginSerializer(data=request.data)
         data.is_valid(raise_exception=True)
@@ -82,7 +86,7 @@ class ChangePasswordView(APIView):
     permission_classes = [IsAuthenticated]
     throttle_scope = "login"
 
-    @extend_schema(request=ChangePasswordSerializer, responses=MeSerializer)
+    @extend_schema(request=ChangePasswordSerializer, responses=SessionSerializer)
     def post(self, request):
         data = ChangePasswordSerializer(data=request.data)
         data.is_valid(raise_exception=True)

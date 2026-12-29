@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 from apps.campaigns.selectors import active_campaigns
 from apps.common.excel import xlsx_response
 from apps.common.jalali import fa, money_fa, to_jalali
+from apps.common.openapi import ROWS
 from apps.common.pdf import INK, NAVY, PersianPDF, pdf_response
 from apps.orders.api import PortalMixin
 from apps.permissions.services import user_codes
@@ -46,7 +47,7 @@ def campaign_payload(customer):
 class PortalCampaignsView(PortalMixin, APIView):
     permission_code = "portal.catalog"
 
-    @extend_schema(responses=dict)
+    @extend_schema(responses={200: ROWS})
     def get(self, request):
         return Response(campaign_payload(self.customer))
 
@@ -54,7 +55,7 @@ class PortalCampaignsView(PortalMixin, APIView):
 class ReportListView(APIView):
     permission_code = REPORT_CODES
 
-    @extend_schema(responses=dict)
+    @extend_schema(responses={200: ROWS})
     def get(self, request):
         codes = user_codes(request.user)
         return Response([{k: r[k] for k in ("key", "title", "group", "filters")} for r in REPORTS.values() if r["permission"] in codes])

@@ -1,7 +1,7 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Controller, type FieldValues, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -80,8 +80,13 @@ type AutoFormProps = {
   fields: FormField[]; initial?: Values; submitLabel: string; onSubmit: (values: Values) => Promise<unknown>; onCancel?: () => void; columns?: 1 | 2; children?: React.ReactNode; check?: (values: Values) => Record<string, string> | null;
   footer?: string;
 };
+const noSubscription = () => () => {};
 export function AutoForm({ fields, initial = {}, submitLabel, onSubmit, onCancel, columns = 2, children, check, footer }: AutoFormProps) {
   const [failure, setFailure] = useState("");
+  const [node, setNode] = useState<HTMLFormElement | null>(null);
+  // Until the page is interactive, typed values would be lost, so the fields wait.
+  const ready = useSyncExternalStore(noSubscription, () => true, () => false);
+  const showFirstError = () => setTimeout(() => node?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
   const form = useForm<FieldValues>({
     defaultValues: Object.fromEntries(fields.map((f) => [f.name, normalize(f, initial[f.name])])),
     resolver: async (values, context, options) => {
@@ -101,15 +106,17 @@ export function AutoForm({ fields, initial = {}, submitLabel, onSubmit, onCancel
       let placed = false;
       for (const [name, detail] of Object.entries(e.fields ?? {})) {
         if (fields.some((f) => f.name === name)) {
-          form.setError(name, { message: String(Array.isArray(detail) ? detail[0] : detail) }, { shouldFocus: !placed });
+          form.setError(name, { message: String(Array.isArray(detail) ? detail[0] : detail) });
           placed = true;
         }
       }
-      if (!placed) setFailure(e.message);
+      if (placed) showFirstError();
+      else setFailure(e.message);
     }
-  });
+  }, showFirstError);
   return (
-    <form onSubmit={submit} noValidate>
+    <form ref={setNode} method="post" onSubmit={submit} noValidate>
+      <fieldset disabled={!ready} className="contents">
       <div className={cn("grid gap-x-5 gap-y-4", columns === 2 && "sm:grid-cols-2")}>
         {fields.map((f) => {
           if (f.showIf && !f.showIf(values)) return null;
@@ -132,6 +139,7 @@ export function AutoForm({ fields, initial = {}, submitLabel, onSubmit, onCancel
         {onCancel && <Button variant="outline" onClick={onCancel}>انصراف</Button>}
         <Button type="submit" className={cn(!onCancel && columns === 1 && "w-full")} loading={form.formState.isSubmitting}>{submitLabel}</Button>
       </div>
+      </fieldset>
     </form>
   );
 }
