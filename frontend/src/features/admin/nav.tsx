@@ -54,5 +54,5 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     { label: "تنظیمات", href: "/admin/settings", icon: Settings, need: ["settings.manage"] },
     { label: "دپارتمان‌ها", href: "/admin/departments", icon: Building2, need: ["employees.manage"] },
   ];
-  return <PanelShell kind="staff" items={items}>{children}</PanelShell>;
+  return <PanelShell items={items}>{children}</PanelShell>;
 }

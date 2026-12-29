@@ -10,7 +10,7 @@ import type { Schema } from "@/lib/api/types";
 import { formatDateTime } from "@/lib/format";
 import { useState } from "react";
 import { DOCUMENT_KINDS } from "../register-form";
-import { useIsApproved } from "./nav";
+import { useIsApproved } from "../cart";
 
 type MyRegistration = { code: string; business_name: string; status: string; status_display: string; created_at: string; documents: Schema["CustomerDocument"][]; history: { to_status: string; label: string; note: string; created_at: string }[] };
 const NEXT: Record<string, string> = {

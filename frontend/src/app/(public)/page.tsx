@@ -1,10 +1,14 @@
-import { Search } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { order } from "@/components/motion/order";
 import { contactRows } from "@/components/site/footer";
 import { IranMap } from "@/components/site/iran-map";
-import { ProductCard } from "@/components/site/product-card";
+import { VehicleFinder } from "@/components/site/vehicle-finder";
 import { Button } from "@/components/ui/button";
+import { MakerGrid } from "@/features/catalog/makers";
+import { ProductCard } from "@/features/catalog/product-card";
+import { VehicleCard } from "@/features/catalog/vehicles";
 import { getSettings, publicApi } from "@/lib/api/server";
 import type { Page, Schema, Taxonomy } from "@/lib/api/types";
 import { formatNumber, toFa } from "@/lib/format";
@@ -14,6 +18,19 @@ const STEPS = [
   ["قیمت و سفارش", "در پنل خودتان قیمت همکاری، موجودی و تخفیف‌های فعال را می‌بینید و با کد قطعه سفارش می‌دهید."],
   ["ارسال و حساب", "مرحلهٔ آماده‌سازی و کد رهگیری بار، فاکتور، پرداخت و ماندهٔ حساب همیشه در پنل هست."],
 ];
+const GROUPS = [
+  { title: "فروشگاه‌های لوازم یدکی", items: ["قیمت فروشنده و تخفیف حجمی", "خرید اعتباری تا سقف تعیین‌شده", "ثبت و پیگیری چک", "صورتحساب و فاکتور قابل چاپ"] },
+  { title: "تعمیرگاه‌ها و مراکز فنی", items: ["قیمت تعمیرکار", "سفارش سریع با کد قطعه از موبایل", "ارسال رسید پرداخت و دیدن نتیجهٔ بررسی", "پیگیری مرحله‌به‌مرحلهٔ سفارش"] },
+];
+
+function Head({ id, title, text, href, link }: { id: string; title: string; text?: string; href?: string; link?: string }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 sm:mb-8">
+      <div><h2 id={id} className="text-2xl sm:text-4xl">{title}</h2>{text && <p className="mt-1.5 max-w-2xl text-muted sm:text-lg">{text}</p>}</div>
+      {href && <Link href={href} className="group inline-flex min-h-11 items-center gap-2 font-bold text-navy transition-colors hover:text-orange-ink">{link}<ArrowLeft className="size-4 transition-transform duration-300 group-hover:-translate-x-1" aria-hidden /></Link>}
+    </div>
+  );
+}
 
 export default async function HomePage() {
   const [settings, taxonomy, featured, all, provinces] = await Promise.all([
@@ -22,126 +39,97 @@ export default async function HomePage() {
   ]);
   const covered = settings["distribution.provinces"];
   const parents = (taxonomy?.categories ?? []).filter((c) => c.parent === null).slice(0, 8);
+  const popular = [...(taxonomy?.vehicles ?? [])].sort((a, b) => b.product_count - a.product_count).slice(0, 4);
+  const brands = (taxonomy?.brands ?? []).filter((b) => b.product_count > 0);
   const contacts = contactRows(settings);
   return (
     <>
       <section className="relative isolate overflow-hidden bg-navy-deep text-white">
         <Image src="/images/racks.jpg" alt="" fill priority sizes="100vw" className="-z-10 object-cover object-[50%_60%]" />
-        <div className="absolute inset-0 -z-10 bg-navy-deep/72" />
-        <div className="wrap flex min-h-[calc(100svh-4.5rem)] flex-col justify-center py-16 lg:min-h-[640px]">
-          <h1 className="max-w-3xl text-4xl leading-[1.45] text-white sm:text-5xl sm:leading-[1.4]">پخش عمدهٔ لوازم یدکی برای فروشگاه‌ها و تعمیرگاه‌ها</h1>
-          <p className="mt-5 max-w-xl text-lg leading-9 text-white/85">قطعه را با کد، نام یا مدل خودرو پیدا کنید، قیمت همکاری خودتان را ببینید و سفارش را آنلاین ثبت کنید.</p>
-          <form action="/products" className="mt-8 flex max-w-xl gap-2 rounded-xl bg-white p-2">
-            <label className="relative flex-1"><span className="sr-only">کد یا نام قطعه</span><Search className="absolute start-3 top-1/2 size-5 -translate-y-1/2 text-muted" aria-hidden />
-              <input name="search" placeholder="کد یا نام قطعه" className="h-12 w-full rounded-lg bg-transparent ps-11 pe-2 text-ink outline-none placeholder:text-[#7b8593]" /></label>
-            <Button type="submit" size="lg">پیدا کردن قطعه</Button>
-          </form>
-          <p className="mt-6 text-sm text-white/80">
-            {all && all.count > 0 && <>{formatNumber(all.count)} قطعه در کاتالوگ</>}{covered.length > 0 && <>، ارسال به {toFa(covered.length)} استان</>}. فروشنده یا تعمیرکارید؟ <Link href="/cooperate" className="font-medium text-white underline underline-offset-4 hover:text-orange">درخواست همکاری بدهید</Link>
-          </p>
+        <div className="absolute inset-0 -z-10 bg-navy-deep/78" />
+        <div className="wrap grid grid-cols-[minmax(0,1fr)] items-center gap-8 py-10 sm:py-16 lg:min-h-[min(46rem,calc(100svh-4.5rem))] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
+          <div>
+            <h1 className="enter text-3xl leading-[1.5]! text-white sm:text-5xl lg:text-6xl">پخش عمدهٔ لوازم یدکی خودرو</h1>
+            <p className="enter mt-4 max-w-xl leading-8 text-white/85 sm:text-xl sm:leading-10" style={order(2)}>خودروساز و مدل را انتخاب کنید و فقط قطعات سازگار با همان خودرو را ببینید. قیمت همکاری و سفارش آنلاین در پنل شماست.</p>
+            <div className="enter mt-6 flex flex-wrap gap-3" style={order(4)}><Button asChild size="lg"><Link href="/catalog">کاتالوگ خودروها</Link></Button><Button asChild size="lg" variant="onDark"><Link href="/cooperate">درخواست همکاری</Link></Button></div>
+            {all && all.count > 0 && <dl className="enter mt-10 hidden gap-10 sm:flex" style={order(6)}>{([[all.count, "قطعه در کاتالوگ"], [taxonomy?.vehicles.length ?? 0, "مدل خودرو"], [covered.length, "استان تحت پوشش"]] as const).filter(([n]) => n > 0).map(([n, l]) => <div key={l} className="flex flex-col-reverse"><dt className="text-sm text-white/75">{l}</dt><dd className="nums text-3xl font-extrabold">{formatNumber(n)}</dd></div>)}</dl>}
+          </div>
+          {taxonomy && <div className="enter" style={order(3)}><VehicleFinder taxonomy={taxonomy} /></div>}
         </div>
       </section>
 
-      {taxonomy && taxonomy.brands.length > 0 && (
-        <section className="border-b" aria-labelledby="brands">
-          <div className="wrap flex items-center gap-6 py-6">
-            <h2 id="brands" className="shrink-0 text-sm">برندهای قطعه</h2>
-            <ul className="flex snap-x gap-3 overflow-x-auto pb-1" tabIndex={0} aria-label="فهرست برندها">
-              {taxonomy.brands.map((b) => (
-                <li key={b.id} className="shrink-0 snap-start"><Link href={`/products?brand=${b.id}`} className="flex h-14 min-w-32 items-center justify-center rounded-lg border px-5 font-bold text-navy transition-colors hover:border-navy/40 hover:bg-page">{b.logo ? <img src={b.logo} alt={b.name} className="max-h-9 max-w-28 object-contain" /> : b.name}</Link></li>
-              ))}
-            </ul>
-          </div>
+      {taxonomy && taxonomy.manufacturers.length > 0 && <section className="wrap pt-14 sm:pt-20" aria-labelledby="makers"><Head id="makers" title="انتخاب خودروساز" text="از برند خودرو شروع کنید." href="/catalog" link="همهٔ خودروسازها" /><MakerGrid taxonomy={taxonomy} limit={8} /></section>}
+
+      {popular.length > 0 && taxonomy && (
+        <section className="wrap pt-14 sm:pt-20" aria-labelledby="popular">
+          <Head id="popular" title="خودروهایی با بیشترین قطعه" text="برای این مدل‌ها کاتالوگ کامل‌تری داریم." />
+          <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">{popular.map((v, i) => { const maker = taxonomy.manufacturers.find((m) => m.id === v.manufacturer); return maker && <li key={v.id} className="enter" style={order(i)}><VehicleCard vehicle={v} maker={maker} index={i} /></li>; })}</ul>
         </section>
       )}
 
       {parents.length > 0 && (
-        <section className="wrap py-20" aria-labelledby="categories">
-          <div className="mb-8 flex items-end justify-between gap-4"><h2 id="categories" className="text-3xl">دسته‌های قطعات</h2><Link href="/products" className="text-sm font-medium text-navy underline underline-offset-4 hover:text-orange-deep">دیدن همهٔ قطعات</Link></div>
-          <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {parents.map((c) => {
-              const children = taxonomy!.categories.filter((x) => x.parent === c.id);
-              return (
-                <li key={c.id}>
-                  <Link href={`/products?category=${c.id}`} className="group relative block aspect-[4/3] overflow-hidden rounded-xl bg-navy">
-                    {c.image && <img src={c.image} alt="" loading="lazy" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />}
-                    <span className="absolute inset-0 bg-linear-to-t from-navy-deep/90 via-navy-deep/35 to-transparent" />
-                    <span className="absolute inset-x-0 bottom-0 p-4 text-white"><span className="block font-bold sm:text-lg">{c.name}</span><span className="mt-0.5 hidden truncate text-sm text-white/80 sm:block">{children.map((x) => x.name).join("، ")}</span></span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-
-      {taxonomy && taxonomy.manufacturers.length > 0 && (
-        <section className="wrap pb-20" aria-labelledby="makers">
-          <h2 id="makers" className="mb-8 text-3xl">قطعه بر اساس خودرو</h2>
-          <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-            {taxonomy.manufacturers.slice(0, 8).map((m) => (
-              <li key={m.id} className="border-t-2 border-navy pt-4">
-                <h3 className="flex h-10 items-center text-lg">{m.logo ? <img src={m.logo} alt={m.name} className="max-h-10 object-contain" /> : m.name}</h3>
-                <ul className="mt-2">{taxonomy.vehicles.filter((v) => v.manufacturer === m.id).slice(0, 5).map((v) => <li key={v.id}><Link href={`/vehicles/${v.id}`} className="flex min-h-10 items-center justify-between border-b text-sm transition-colors hover:text-orange-deep">{v.name}<span className="text-xs text-muted">{toFa(v.product_count)} قطعه</span></Link></li>)}</ul>
+        <section className="wrap pt-14 sm:pt-20" aria-labelledby="categories">
+          <Head id="categories" title="دسته‌های قطعات" href="/products" link="همهٔ قطعات" />
+          <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {parents.map((c, i) => (
+              <li key={c.id} className="enter" style={order(i)}>
+                <Link href={`/products?category=${c.id}`} className="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-navy shadow-card transition-shadow duration-300 hover:shadow-lift">
+                  {c.image && <img src={c.image} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" />}
+                  <span className="absolute inset-0 bg-linear-to-t from-navy-deep/92 via-navy-deep/30 to-transparent" />
+                  <span className="absolute inset-x-0 bottom-0 p-3.5 text-white sm:p-5"><span className="block font-extrabold sm:text-xl">{c.name}</span><span className="mt-0.5 hidden truncate text-sm text-white/85 sm:block">{taxonomy!.categories.filter((x) => x.parent === c.id).map((x) => x.name).join("، ")}</span></span>
+                </Link>
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <section className="bg-page" aria-labelledby="about">
-        <div className="wrap grid gap-10 py-20 lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-16">
-          <div className="relative aspect-[4/5] max-h-[560px] w-full overflow-hidden rounded-xl"><Image src="/images/mechanic.jpg" alt="تعمیرکار با کمک‌فنر خودرو در دست" fill sizes="(min-width: 1024px) 480px, 100vw" className="object-cover object-[50%_40%]" /></div>
+      {featured && featured.results.length > 0 && (
+        <section className="wrap pt-14 sm:pt-20" aria-labelledby="featured">
+          <Head id="featured" title="قطعات منتخب" text="قیمت و موجودی بعد از ورود به حساب همکاری نمایش داده می‌شود." href="/products" link="همهٔ قطعات" />
+          <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">{featured.results.map((p, i) => <li key={p.id} className="enter" style={order(i)}><ProductCard product={p} /></li>)}</ul>
+        </section>
+      )}
+
+      {brands.length > 0 && (
+        <section className="wrap pt-14 sm:pt-20" aria-labelledby="brands">
+          <Head id="brands" title="برندهای قطعه" href="/brands" link="معرفی برندها" />
+          <ul className="-mx-4 flex scroll-x gap-3 px-4 pb-6 md:mx-0 md:flex-wrap md:px-0">{brands.map((b) => <li key={b.id} className="shrink-0"><Link href={`/products?brand=${b.id}`} className="surface flex h-16 min-w-36 items-center justify-center px-6 font-extrabold text-navy transition-shadow duration-300 hover:shadow-lift">{b.logo ? <img src={b.logo} alt={b.name} loading="lazy" className="max-h-9 max-w-28 object-contain" /> : b.name}</Link></li>)}</ul>
+        </section>
+      )}
+
+      <section className="mt-10 bg-white sm:mt-14" aria-labelledby="about">
+        <div className="wrap grid gap-8 py-14 sm:py-20 lg:grid-cols-2 lg:items-center lg:gap-16">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl lg:aspect-[5/6] lg:max-h-[38rem]"><Image src="/images/mechanic.jpg" alt="تعمیرکار با کمک‌فنر خودرو در دست" fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover object-[50%_40%]" /></div>
           <div>
-            <h2 id="about" className="text-3xl">{settings["company.name"]} برای همکاران</h2>
+            <h2 id="about" className="text-2xl sm:text-4xl sm:leading-snug">{settings["company.name"]} برای همکاران</h2>
             <p className="mt-4 max-w-2xl leading-8 whitespace-pre-line">{settings["company.about"] || "کار ما تأمین و پخش عمدهٔ لوازم یدکی است. مشتری ما فروشگاه یدکی و تعمیرگاه است، نه مصرف‌کنندهٔ نهایی؛ برای همین هر همکار حساب، قیمت و شرایط پرداخت خودش را دارد."}</p>
-            <ol className="mt-8 grid gap-0">
-              {STEPS.map(([title, text], i) => <li key={title} className="grid grid-cols-[2.5rem_1fr] border-t py-5"><span className="text-lg font-bold text-orange-deep">{toFa(i + 1)}</span><div><h3 className="text-base">{title}</h3><p className="mt-1 text-sm leading-7 text-muted">{text}</p></div></li>)}
+            <ol className="mt-6">
+              {STEPS.map(([title, text], i) => <li key={title} className="grid grid-cols-[3.5rem_1fr] py-4"><span className="nums grid size-10 place-items-center rounded-full bg-navy font-bold text-white">{toFa(i + 1)}</span><div><h3 className="text-lg">{title}</h3><p className="mt-1 leading-7 text-muted">{text}</p></div></li>)}
             </ol>
-            <Button asChild variant="navy" className="mt-4"><Link href="/about">آشنایی با شرکت</Link></Button>
+            <Button asChild variant="navy" size="lg" className="mt-4"><Link href="/about">آشنایی با شرکت</Link></Button>
           </div>
         </div>
       </section>
 
-      <section className="wrap py-20" aria-labelledby="services">
-        <h2 id="services" className="mb-8 text-3xl">خدمات برای دو گروه همکار</h2>
-        <div className="grid gap-4 lg:grid-cols-2">
-          {[
-            { title: "فروشگاه‌های لوازم یدکی", items: ["قیمت فروشنده و تخفیف حجمی", "خرید اعتباری تا سقف تعیین‌شده", "ثبت و پیگیری چک", "صورتحساب و فاکتور قابل چاپ"], dark: true },
-            { title: "تعمیرگاه‌ها و مراکز فنی", items: ["قیمت تعمیرکار", "سفارش سریع با کد قطعه از موبایل", "ارسال رسید پرداخت و دیدن نتیجهٔ بررسی", "پیگیری مرحله‌به‌مرحلهٔ سفارش"], dark: false },
-          ].map((g) => (
-            <div key={g.title} className={g.dark ? "rounded-xl bg-navy p-8 text-white" : "rounded-xl border bg-orange-soft p-8"}>
-              <h3 className={g.dark ? "text-xl text-white" : "text-xl"}>{g.title}</h3>
-              <ul className="mt-5 grid gap-3">{g.items.map((x) => <li key={x} className="flex gap-3"><span className="mt-3 h-0.5 w-4 shrink-0 bg-orange" aria-hidden />{x}</li>)}</ul>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {featured && featured.results.length > 0 && (
-        <section className="bg-page" aria-labelledby="featured"><div className="wrap py-20">
-          <h2 id="featured" className="mb-2 text-3xl">قطعات منتخب</h2>
-          <p className="mb-8 text-muted">قیمت و موجودی بعد از ورود به حساب همکاری نمایش داده می‌شود.</p>
-          <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{featured.results.map((p) => <li key={p.id}><ProductCard product={p} /></li>)}</ul>
-        </div></section>
-      )}
-
       {provinces && covered.length > 0 && (
-        <section className="wrap py-20" aria-labelledby="network">
-          <h2 id="network" className="mb-2 text-3xl">شبکهٔ پخش در {toFa(covered.length)} استان</h2>
-          <p className="mb-8 max-w-2xl text-muted">همکار استان دیگری هستید؟ درخواست بدهید تا دربارهٔ ارسال به شهرتان تماس بگیریم.</p>
-          <IranMap provinces={provinces} covered={covered} />
+        <section className="wrap py-14 sm:py-20" aria-labelledby="network">
+          <Head id="network" title={`شبکهٔ پخش در ${toFa(covered.length)} استان`} text="همکار استان دیگری هستید؟ درخواست بدهید تا دربارهٔ ارسال به شهرتان تماس بگیریم." />
+          <div className="surface rounded-3xl p-4 sm:p-8"><IranMap provinces={provinces} covered={covered} /></div>
         </section>
       )}
 
       <section className="bg-navy text-white" aria-labelledby="contact">
-        <div className="wrap grid gap-10 py-16 lg:grid-cols-2 lg:items-center">
+        <div className="wrap grid gap-10 py-14 sm:py-20 lg:grid-cols-2 lg:gap-16">
           <div>
-            <h2 id="contact" className="text-3xl text-white">تماس و شروع همکاری</h2>
-            <p className="mt-3 max-w-lg leading-8 text-white/80">پیش از ثبت درخواست سؤالی دارید؟ پیام بگذارید تا واحد فروش پاسخ بدهد.</p>
-            <div className="mt-6 flex flex-wrap gap-3"><Button asChild><Link href="/cooperate">ثبت درخواست همکاری</Link></Button><Button asChild variant="onDark"><Link href="/contact">فرستادن پیام</Link></Button></div>
+            <h2 id="contact" className="text-2xl text-white sm:text-4xl sm:leading-snug">همکار ما شوید</h2>
+            <p className="mt-3 max-w-lg leading-8 text-white/85 sm:text-lg">پیش از ثبت درخواست سؤالی دارید؟ پیام بگذارید تا واحد فروش پاسخ بدهد.</p>
+            <div className="mt-6 flex flex-wrap gap-3"><Button asChild size="lg"><Link href="/cooperate">ثبت درخواست همکاری</Link></Button><Button asChild size="lg" variant="onDark"><Link href="/contact">فرستادن پیام</Link></Button></div>
+            {contacts.length > 0 && <dl className="mt-8 grid gap-4">{contacts.map((r) => <div key={r.label}><dt className="text-sm text-white/75">{r.label}</dt><dd className="mt-0.5">{r.href ? <a href={r.href} className="hover:underline"><bdi>{r.value}</bdi></a> : r.value}</dd></div>)}</dl>}
           </div>
-          {contacts.length > 0 && <dl className="grid gap-4">{contacts.map((r) => <div key={r.label} className="border-t border-white/20 pt-3"><dt className="text-sm text-white/65">{r.label}</dt><dd className="mt-0.5">{r.href ? <a href={r.href} className="hover:underline"><bdi>{r.value}</bdi></a> : r.value}</dd></div>)}</dl>}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {GROUPS.map((g) => <div key={g.title} className="rounded-2xl bg-white/7 p-6"><h3 className="text-lg text-white">{g.title}</h3><ul className="mt-3 grid gap-2 text-sm leading-7 text-white/85">{g.items.map((x) => <li key={x}>{x}</li>)}</ul></div>)}
+          </div>
         </div>
       </section>
     </>

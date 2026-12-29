@@ -1,10 +1,13 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { FormDialog } from "@/components/auto-form";
 import { type Column, DataTable } from "@/components/data-table";
+import { order } from "@/components/motion/order";
+import { SPRING } from "@/components/motion/presets";
 import { Button } from "@/components/ui/button";
 import { Card, Empty, ErrorState, Ltr, PageHeader, PageSkeleton, Stat, StatGrid, Status } from "@/components/ui/display";
 import { api } from "@/lib/api/client";
@@ -23,7 +26,7 @@ export function CreditMeter({ finance }: { finance: FinanceSummary }) {
   return (
     <div>
       <div className="flex justify-between text-sm"><span>مصرف‌شده: <strong className="nums text-navy">{money(finance.used_credit)}</strong></span><span className="nums text-muted">{formatNumber(share.toFixed(0))}٪</span></div>
-      <div role="meter" aria-label="اعتبار مصرف‌شده" aria-valuenow={Math.round(share)} aria-valuemin={0} aria-valuemax={100} className="my-2 h-2.5 overflow-hidden rounded-full bg-navy/10"><div className={cn("h-full rounded-full", share > 90 ? "bg-bad" : "bg-navy")} style={{ width: `${share}%` }} /></div>
+      <div role="meter" aria-label="اعتبار مصرف‌شده" aria-valuenow={Math.round(share)} aria-valuemin={0} aria-valuemax={100} className="my-2 h-2.5 overflow-hidden rounded-full bg-navy/10"><motion.div initial={{ width: 0 }} animate={{ width: `${share}%` }} transition={SPRING.soft} className={cn("h-full rounded-full", share > 90 ? "bg-bad" : "bg-navy")} /></div>
       <div className="flex justify-between text-sm text-muted"><span>سقف: {money(finance.credit_limit)}</span><span>باقی‌مانده: {money(finance.available_credit)}</span></div>
     </div>
   );
@@ -95,11 +98,11 @@ export function CampaignList({ campaigns }: { campaigns: CampaignCard[] }) {
   const { money } = useMoney();
   return (
     <ul className="grid gap-4 md:grid-cols-2">
-      {campaigns.map((c) => (
-        <li key={c.id} className="overflow-hidden rounded-xl border bg-white">
+      {campaigns.map((c, i) => (
+        <li key={c.id} className="enter surface overflow-hidden" style={order(i)}>
           {c.image && <img src={c.image} alt="" className="aspect-[3/1] w-full object-cover" />}
-          <div className="p-5"><h3 className="text-base">{c.title}</h3>{c.description && <p className="mt-1 text-sm">{c.description}</p>}
-            <ul className="mt-3 flex flex-wrap gap-2">{c.rules.map((r, i) => <li key={i} className="rounded-md bg-orange-soft px-2.5 py-1 text-sm text-navy">{r.kind === "percent" ? `${formatNumber(r.value)}٪` : money(r.value)} تخفیف{r.min_quantity > 1 && ` از ${toFa(r.min_quantity)} عدد`}</li>)}</ul>
+          <div className="p-5"><h2 className="text-lg">{c.title}</h2>{c.description && <p className="mt-1 text-sm">{c.description}</p>}
+            <ul className="mt-3 flex flex-wrap gap-2">{c.rules.map((r, n) => <li key={n} className="rounded-full bg-orange-soft px-3 py-1 text-sm font-medium text-navy">{r.kind === "percent" ? `${formatNumber(r.value)}٪` : money(r.value)} تخفیف{r.min_quantity > 1 && ` از ${toFa(r.min_quantity)} عدد`}</li>)}</ul>
             <p className="mt-3 text-xs text-muted">{c.scope_labels.length ? `برای ${c.scope_labels.join("، ")}` : "برای همهٔ محصولات"}{Number(c.min_order_amount) > 0 && `، با سفارش حداقل ${money(c.min_order_amount)}`}{c.ends_at && `، تا ${formatDate(c.ends_at)}`}</p>
             <Button asChild variant="outline" size="sm" className="mt-4"><Link href={campaignLink(c)}>دیدن محصولات</Link></Button></div>
         </li>

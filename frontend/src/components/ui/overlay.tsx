@@ -6,18 +6,18 @@ import { cn } from "@/lib/cn";
 import { Button } from "./button";
 import { Textarea } from "./controls";
 
-type DialogProps = { open: boolean; onOpenChange: (open: boolean) => void; title: string; description?: string; children: React.ReactNode; size?: "sm" | "md" | "lg" | "xl" };
+type DialogProps = { open: boolean; onOpenChange: (open: boolean) => void; title: string; description?: string; children: React.ReactNode; size?: "sm" | "md" | "lg" | "xl"; /** Closes on a click outside. For dialogs that hold no typed input. */ light?: boolean; footer?: React.ReactNode };
 const WIDTH = { sm: "sm:max-w-md", md: "sm:max-w-xl", lg: "sm:max-w-3xl", xl: "sm:max-w-5xl" };
 
-export function Dialog({ open, onOpenChange, title, description, children, size = "md" }: DialogProps) {
+export function Dialog({ open, onOpenChange, title, description, children, size = "md", light, footer }: DialogProps) {
   return (
     <RDialog.Root open={open} onOpenChange={onOpenChange}>
       <RDialog.Portal>
-        <RDialog.Overlay className="fixed inset-0 z-50 animate-fade bg-navy-deep/45" />
+        <RDialog.Overlay className="fixed inset-0 z-50 animate-fade bg-navy-deep/50 backdrop-blur-[2px]" />
         <RDialog.Content
           {...(description ? {} : { "aria-describedby": undefined })}
-          onInteractOutside={(e) => e.preventDefault()}
-          className={cn("fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] w-full animate-in flex-col rounded-t-xl bg-white shadow-xl outline-none sm:inset-x-4 sm:top-1/2 sm:bottom-auto sm:mx-auto sm:w-auto sm:-translate-y-1/2 sm:rounded-xl", WIDTH[size])}
+          onInteractOutside={(e) => { if (!light) e.preventDefault(); }}
+          className={cn("fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] w-full animate-drawer flex-col rounded-t-3xl bg-white shadow-float outline-none sm:inset-x-4 sm:top-1/2 sm:bottom-auto sm:mx-auto sm:w-auto sm:-translate-y-1/2 sm:animate-in sm:rounded-2xl", WIDTH[size])}
         >
           <header className="flex items-start justify-between gap-4 border-b px-5 py-4">
             <div>
@@ -26,7 +26,8 @@ export function Dialog({ open, onOpenChange, title, description, children, size 
             </div>
             <RDialog.Close asChild><Button variant="ghost" size="iconSm" aria-label="بستن"><X /></Button></RDialog.Close>
           </header>
-          <div className="overflow-y-auto px-5 py-5">{children}</div>
+          <div className="overflow-y-auto overscroll-contain px-5 py-5">{children}</div>
+          {footer && <footer className="border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</footer>}
         </RDialog.Content>
       </RDialog.Portal>
     </RDialog.Root>
@@ -37,7 +38,7 @@ export function Sheet({ open, onOpenChange, title, children }: { open: boolean; 
   return (
     <RDialog.Root open={open} onOpenChange={onOpenChange}>
       <RDialog.Portal>
-        <RDialog.Overlay className="fixed inset-0 z-50 animate-fade bg-navy-deep/45" />
+        <RDialog.Overlay className="fixed inset-0 z-50 animate-fade bg-navy-deep/50 backdrop-blur-[2px]" />
         <RDialog.Content aria-describedby={undefined} className="fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] animate-sheet flex-col bg-navy text-white outline-none">
           <RDialog.Title className="sr-only">{title}</RDialog.Title>
           {children}
@@ -54,7 +55,7 @@ export function Popover({ trigger, children, className, open, onOpenChange, alig
     <RPopover.Root open={open} onOpenChange={onOpenChange}>
       <RPopover.Trigger asChild>{trigger}</RPopover.Trigger>
       <RPopover.Portal>
-        <RPopover.Content align={align} sideOffset={6} collisionPadding={12} className={cn("z-[60] animate-in rounded-xl border bg-white shadow-lg outline-none", className)}>{children}</RPopover.Content>
+        <RPopover.Content align={align} sideOffset={6} collisionPadding={12} className={cn("z-[60] animate-in rounded-2xl border border-line/70 bg-white shadow-float outline-none", className)}>{children}</RPopover.Content>
       </RPopover.Portal>
     </RPopover.Root>
   );
@@ -65,7 +66,7 @@ export function Menu({ trigger, children }: { trigger: React.ReactNode; children
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content align="end" sideOffset={6} collisionPadding={12} className="z-[60] min-w-48 animate-in rounded-xl border bg-white p-1.5 text-sm shadow-lg">{children}</DropdownMenu.Content>
+        <DropdownMenu.Content align="end" sideOffset={6} collisionPadding={12} className="z-[60] min-w-48 animate-in rounded-2xl border border-line/70 bg-white p-1.5 text-sm shadow-float">{children}</DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
   );

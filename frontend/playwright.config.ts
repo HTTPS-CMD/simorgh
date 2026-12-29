@@ -3,6 +3,7 @@ import { defineConfig } from "@playwright/test";
 /** Needs a running backend and frontend with the demo data (docs/TESTING.md). It writes orders and payments, so never aim it at production. */
 export default defineConfig({
   testDir: "e2e",
+  globalTeardown: "./e2e/teardown.ts",
   timeout: 120_000,
   expect: { timeout: 15_000 },
   workers: 2,

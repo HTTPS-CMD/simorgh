@@ -26,7 +26,7 @@ export function PortalOrders() {
   ];
   return (
     <><PageHeader title="سفارش‌ها"><Button asChild><Link href="/portal/quick-order">سفارش جدید</Link></Button></PageHeader>
-      <DataTable endpoint="portal/orders/" columns={columns} href={(o) => `/portal/orders/${o.id}`} search="شماره سفارش یا کالا" empty="هنوز سفارشی ثبت نکرده‌اید" emptyHint={<Link href="/portal/products" className="text-navy underline">کاتالوگ را ببینید</Link>}
+      <DataTable endpoint="portal/orders/" columns={columns} href={(o) => `/portal/orders/${o.id}`} search="شماره سفارش یا کالا" empty="هنوز سفارشی ثبت نکرده‌اید" emptyHint={<Link href="/portal/catalog" className="text-navy underline">کاتالوگ را ببینید</Link>}
         filters={[{ name: "status", label: "وضعیت", type: "select", options: ORDER_STATUS }, { name: "payment_status", label: "پرداخت", type: "select", options: PAYMENT_STATUS }, { name: "created_at__date__gte", label: "از تاریخ", type: "date" }, { name: "created_at__date__lte", label: "تا تاریخ", type: "date" }]} /></>
   );
 }

@@ -19,7 +19,7 @@ export function OrderProgress({ order }: { order: AnyOrder }) {
   if (rank === undefined) return <p className="rounded-xl bg-bad-soft px-5 py-4 text-sm text-bad">{order.status_display}{order.reject_reason && `: ${order.reject_reason}`}</p>;
   const dates = [order.submitted_at, order.approved_at, null, order.shipped_at, order.delivered_at];
   return (
-    <ol className="grid grid-cols-5 rounded-xl border bg-white px-2 py-5">
+    <ol className="surface grid grid-cols-5 px-2 py-6">
       {STEPS.map(([key, label], i) => {
         const done = i < rank || status === "delivered", now = i === rank && !done;
         return (

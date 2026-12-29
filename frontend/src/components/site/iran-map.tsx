@@ -25,7 +25,7 @@ export function IranMap({ provinces, covered, points = [] }: { provinces: { code
         <h3 className="mb-3 text-base">استان‌های تحت پوشش</h3>
         <ul className="grid grid-cols-2 gap-x-6 text-sm">
           {provinces.filter((p) => on.has(p.code)).map((p) => (
-            <li key={p.code} onPointerEnter={() => setActive(p.code)} onPointerLeave={() => setActive(null)} className={cn("border-b py-2.5 transition-colors", active === p.code && "text-orange-deep")}>{p.name}</li>
+            <li key={p.code} onPointerEnter={() => setActive(p.code)} onPointerLeave={() => setActive(null)} className={cn("border-b py-2.5 transition-colors", active === p.code && "text-orange-ink")}>{p.name}</li>
           ))}
         </ul>
       </div>

@@ -1,10 +1,12 @@
 "use client";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Barcode, Trash2 } from "lucide-react";
+import { Barcode, ShoppingCart, Trash2 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useRef, useState } from "react";
 import { toast } from "sonner";
+import { SPRING } from "@/components/motion/presets";
 import { Button } from "@/components/ui/button";
 import { Field, Input, NumberInput, Select, Textarea } from "@/components/ui/controls";
 import { Card, Empty, ErrorState, Ltr, PageHeader, PageSkeleton } from "@/components/ui/display";
@@ -15,21 +17,27 @@ import { cn } from "@/lib/cn";
 import { formatNumber, toEn, toFa } from "@/lib/format";
 import { useAction } from "@/lib/mutate";
 import { useMoney, useSession } from "@/lib/session";
-import { CART_KEY, useCart } from "./nav";
-import { Quantity } from "./products";
+import { CART_KEY, useCart } from "../cart";
+import { Quantity } from "../catalog/buy";
+import { ProductImage } from "../catalog/media";
 
 function Lines({ quote, onQuantity, busy }: { quote: Quote; onQuantity: (product: number, quantity: number) => void; busy?: boolean }) {
   const { money } = useMoney();
   return (
-    <ul className={cn("divide-y transition-opacity", busy && "opacity-60")}>
-      {quote.lines.map((l) => (
-        <li key={l.product} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3.5 sm:grid-cols-[1fr_auto_9rem_auto] sm:px-5">
-          <div className="min-w-0"><Link href={`/portal/products/${l.product}`} className="font-medium text-navy hover:underline">{l.name}</Link><p className="text-xs text-muted"><Ltr>{l.sku}</Ltr>، {l.brand_name}{l.unit_price && `، هر ${l.unit} ${money(l.unit_price)}`}</p>{l.campaign && <p className="text-xs text-orange-deep">{l.campaign}</p>}{l.problem && <p role="alert" className="text-xs font-medium text-bad">{toFa(l.problem)}</p>}</div>
-          <Button variant="ghost" size="icon" className="text-muted hover:text-bad sm:order-last" aria-label={`حذف ${l.name}`} onClick={() => onQuantity(l.product, 0)}><Trash2 /></Button>
-          <Quantity label={`تعداد ${l.name}`} value={l.quantity} onChange={(q) => onQuantity(l.product, q)} />
-          <span className="nums text-end font-medium text-navy">{money(l.line_total)}</span>
-        </li>
-      ))}
+    <ul className={cn("transition-opacity", busy && "opacity-60")}>
+      <AnimatePresence initial={false}>
+        {quote.lines.map((l) => (
+          <motion.li key={l.product} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={SPRING.soft} className="overflow-hidden border-b border-line/70 last:border-0">
+            <div className="grid grid-cols-[5.5rem_minmax(0,1fr)_2.75rem] items-center gap-x-4 gap-y-3 p-4 sm:grid-cols-[7rem_minmax(0,1fr)_auto_9rem_auto] sm:px-5">
+              <Link href={`/portal/products/${l.product}`} tabIndex={-1} aria-hidden data-mini><ProductImage src={l.image} category={l.category} className="rounded-xl" /></Link>
+              <div className="min-w-0"><Link href={`/portal/products/${l.product}`} className="font-extrabold text-navy hover:underline">{l.name}</Link><p className="text-xs text-muted"><Ltr>{l.sku}</Ltr>، {l.brand_name}</p>{l.unit_price && <p className="nums text-xs">هر {l.unit} {money(l.unit_price)}</p>}{l.campaign && <p className="text-xs text-orange-ink">{l.campaign}</p>}{l.problem && <p role="alert" className="text-xs font-medium text-bad">{toFa(l.problem)}</p>}</div>
+              <Button variant="ghost" size="icon" className="self-start text-muted hover:text-bad sm:order-last sm:self-center" aria-label={`حذف ${l.name}`} onClick={() => onQuantity(l.product, 0)}><Trash2 /></Button>
+              <div className="col-span-3 flex items-center justify-between gap-3 sm:contents"><Quantity label={`تعداد ${l.name}`} value={l.quantity} onChange={(q) => onQuantity(l.product, q)} />
+              <span className="nums text-end font-extrabold whitespace-nowrap text-navy">{money(l.line_total)}</span></div>
+            </div>
+          </motion.li>
+        ))}
+      </AnimatePresence>
     </ul>
   );
 }
@@ -49,7 +57,7 @@ function Summary({ quote, submit, disabled }: { quote: Quote; submit: (body: { p
   const place = useAction((draft: boolean) => submit({ payment_method: method, note, address, draft }, key.current), { onDone: (order) => { toast.success(order.status === "draft" ? "پیش‌نویس ذخیره شد." : `سفارش ${toFa(order.number)} ثبت شد.`); router.push(`/portal/orders/${order.id}`); } });
   const rows: [string, string][] = [["جمع کالا", quote.subtotal], ["تخفیف", quote.discount], [`مالیات (${formatNumber(quote.tax_rate)}٪)`, quote.tax], ["هزینهٔ حمل", quote.shipping]];
   return (
-    <Card title="ثبت سفارش" className="lg:sticky lg:top-20">
+    <Card title="ثبت سفارش" className="lg:sticky lg:top-24">
       <dl className="nums grid gap-2 text-sm">{rows.filter(([k, v]) => k === "جمع کالا" || Number(v)).map(([k, v]) => <div key={k} className="flex justify-between"><dt className="text-muted">{k}</dt><dd>{money(v)}</dd></div>)}<div className="flex justify-between border-t pt-3 text-base font-bold text-navy"><dt>مبلغ نهایی</dt><dd>{money(quote.total)}</dd></div></dl>
       {Number(quote.shipping) === 0 && <p className="mt-1 text-xs text-muted">هزینهٔ حمل را کارشناس فروش هنگام تأیید اضافه می‌کند.</p>}
       <div className="mt-5 grid gap-4">
@@ -74,8 +82,8 @@ export function CartPage() {
   return (
     <>
       <PageHeader title="سبد خرید">{data.lines.length > 0 && <ConfirmButton variant="outline" title="خالی کردن سبد" description="همهٔ کالاهای سبد حذف می‌شوند." confirmLabel="خالی کردن" danger onConfirm={() => clear.mutateAsync()}>خالی کردن سبد</ConfirmButton>}</PageHeader>
-      {data.lines.length === 0 ? <Card><Empty title="سبد خرید خالی است"><Button asChild className="mt-2"><Link href="/portal/products">رفتن به کاتالوگ</Link></Button></Empty></Card> : (
-        <div className="grid gap-4 lg:grid-cols-[1fr_22rem] lg:items-start"><Card flush><Lines quote={data} busy={change.isPending} onQuantity={(product, quantity) => change.mutate({ product, quantity })} /></Card>
+      {data.lines.length === 0 ? <Card className="enter"><Empty title="سبد خرید خالی است" icon={ShoppingCart}>از روی خودرو قطعه را پیدا کنید یا کد آن را بزنید.<span className="mt-4 flex flex-wrap justify-center gap-2"><Button asChild><Link href="/portal/catalog">رفتن به کاتالوگ</Link></Button><Button asChild variant="outline"><Link href="/portal/quick-order">سفارش با کد</Link></Button></span></Empty></Card> : (
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start lg:gap-6"><Card flush><Lines quote={data} busy={change.isPending} onQuantity={(product, quantity) => change.mutate({ product, quantity })} /></Card>
           <Summary quote={data} disabled={change.isPending} submit={(body, key) => api("portal/orders/", { method: "POST", body: { ...body, source: "portal" }, idempotencyKey: key })} /></div>
       )}
     </>
@@ -122,9 +130,9 @@ export function QuickOrderPage() {
   return (
     <>
       <PageHeader title="سفارش سریع" description="کد قطعه یا بارکد را بزنید، تعداد را بنویسید و Enter را بزنید. مکان‌نما برای کد بعدی آماده می‌ماند." />
-      <div className="grid gap-4 lg:grid-cols-[1fr_22rem] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start lg:gap-6">
         <div className="grid gap-4">
-          <form onSubmit={addCode} className="rounded-xl border bg-white p-4">
+          <form onSubmit={addCode} className="surface p-4 sm:p-5">
             <div className="grid grid-cols-[1fr_5rem] gap-2 sm:grid-cols-[1fr_6rem_auto]">
               <span className="relative"><Barcode className="absolute start-3 top-1/2 size-5 -translate-y-1/2 text-muted" aria-hidden /><Input ref={input} autoFocus value={code} onChange={(e) => { setCode(toEn(e.target.value)); setProblem(""); }} placeholder="کد، بارکد یا نام قطعه" aria-label="کد، بارکد یا نام قطعه" aria-invalid={problem ? true : undefined} autoComplete="off" enterKeyHint="next" className="h-12 ps-11 text-base" /></span>
               <NumberInput aria-label="تعداد" value={quantity} onChange={setQuantity} className="h-12 text-center text-base" />

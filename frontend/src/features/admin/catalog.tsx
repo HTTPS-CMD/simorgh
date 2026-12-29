@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { FileInput } from "@/components/ui/controls";
 import { Card, Details, Empty, ErrorState, Ltr, PageHeader, PageSkeleton, Stat, StatGrid, Status, Tabs } from "@/components/ui/display";
 import { ConfirmButton } from "@/components/ui/overlay";
-import { ProductImage } from "@/components/site/product-card";
+import { ProductImage } from "@/features/catalog/media";
 import { api, download } from "@/lib/api/client";
 import type { Schema } from "@/lib/api/types";
 import { formatDateTime, formatNumber, toEn, toFa, yearRange } from "@/lib/format";
@@ -140,7 +140,7 @@ export function ProductPage() {
         <div className="grid gap-4 lg:grid-cols-[1fr_22rem] lg:items-start">
           <div className="grid gap-4"><Card title="مشخصات"><Details items={[["برند", p.brand_name], ["دسته", [p.parent_category_name, p.category_name].filter(Boolean).join("، ")], ["نوع قطعه", p.part_type], ["واحد", p.unit], ["حداقل سفارش", toFa(p.min_order_quantity ?? 1)], ["بارکد", <Ltr key="b">{p.barcodes.join("، ") || "-"}</Ltr>], ["کد پارسیان", p.parsian_code && <Ltr>{p.parsian_code}</Ltr>], ["خودروها", p.vehicles.map((v) => v.name).join("، ")]]} />{p.description && <p className="mt-5 border-t pt-4 text-sm leading-7 whitespace-pre-line">{p.description}</p>}</Card>
             {prices.data && <Card title="تاریخچهٔ قیمت" flush>{prices.data.history.length ? <ul className="divide-y">{prices.data.history.map((h) => <li key={h.id} className="flex flex-wrap justify-between gap-2 px-5 py-3 text-sm"><span>{h.tier_display}<span className="block text-xs text-muted">{formatDateTime(h.created_at)}، {h.user_name}{h.reason && `، ${h.reason}`}</span></span><span className="nums">{h.old_amount && <s className="me-3 text-muted">{money(h.old_amount, false)}</s>}{h.new_amount ? money(h.new_amount) : "حذف شد"}</span></li>)}</ul> : <Empty title="تغییری ثبت نشده است" />}</Card>}</div>
-          <div className="grid gap-4"><Card flush><ProductImage src={p.images[0]} alt={p.name} />{p.images.length > 1 && <div className="flex flex-wrap gap-2 p-3">{p.images.slice(1).map((x) => <img key={x} src={x} alt="" className="size-14 rounded border object-contain" />)}</div>}</Card>
+          <div className="grid gap-4"><Card flush><ProductImage src={p.images[0]} name={p.name} />{p.images.length > 1 && <div className="flex flex-wrap gap-2 p-3">{p.images.slice(1).map((x) => <img key={x} src={x} alt="" className="size-14 rounded border object-contain" />)}</div>}</Card>
             {p.prices && <Card title="قیمت"><Details className="sm:grid-cols-1" items={[["پایه", money(p.prices.base)], ["فروشنده", money(p.prices.retailer)], ["تعمیرکار", money(p.prices.technician)]]} /></Card>}</div>
         </div>
       </div>

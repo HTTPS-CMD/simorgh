@@ -55,7 +55,7 @@ function Nav({ items, mini }: { items: NavItem[]; mini?: boolean }) {
   );
 }
 
-function Notifications() {
+export function Notifications({ onDark }: { onDark?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const { data, error } = useQuery({ queryKey: ["notifications"], queryFn: () => api<Page<Schema["Notification"]> & { unread?: number }>("notifications/", { params: { page_size: 15 } }), refetchInterval: 60_000 });
@@ -63,7 +63,7 @@ function Notifications() {
   const readAll = useAction(() => api("notifications/read-all/", { method: "POST" }));
   const unread = data?.unread ?? data?.results.filter((n) => !n.read_at).length ?? 0;
   return (
-    <Popover open={open} onOpenChange={setOpen} className="w-[min(24rem,calc(100vw-1.5rem))]" trigger={<Button variant="ghost" size="icon" className="relative" aria-label={unread ? `اعلان‌ها، ${toFa(unread)} خوانده‌نشده` : "اعلان‌ها"}><Bell className="size-5!" />{unread > 0 && <span className="nums absolute start-5 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-orange px-1 text-[10px] font-bold text-navy-deep">{toFa(Math.min(unread, 99))}</span>}</Button>}>
+    <Popover open={open} onOpenChange={setOpen} className="w-[min(24rem,calc(100vw-1.5rem))]" trigger={<Button variant={onDark ? "onDark" : "ghost"} size="icon" className={cn("relative size-11", onDark && "border-0")} aria-label={unread ? `اعلان‌ها، ${toFa(unread)} خوانده‌نشده` : "اعلان‌ها"}><Bell className="size-5!" />{unread > 0 && <span className="nums absolute start-5 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-orange px-1 text-[10px] font-bold text-navy-deep">{toFa(Math.min(unread, 99))}</span>}</Button>}>
       <div className="flex items-center justify-between border-b px-4 py-2.5"><h2 className="text-sm">اعلان‌ها</h2>{unread > 0 && <Button variant="ghost" size="sm" onClick={() => readAll.mutate()}>همه خوانده شد</Button>}</div>
       <ul className="max-h-96 divide-y overflow-y-auto">
         {data?.results.map((n) => <li key={n.id}><button type="button" className={cn("block w-full px-4 py-3 text-start text-sm transition-colors hover:bg-page", !n.read_at && "bg-orange-soft")} onClick={() => { if (!n.read_at) read.mutate(n.id); if (n.link) { setOpen(false); router.push(n.link); } }}><span className="block font-medium text-navy">{n.title}</span>{n.body && <span className="mt-0.5 block text-muted">{toFa(n.body)}</span>}<span className="mt-1 block text-xs text-muted">{formatDateTime(n.created_at)}</span></button></li>)}
@@ -73,14 +73,11 @@ function Notifications() {
   );
 }
 
-export function PanelShell({ kind, items, header, children }: { kind: "staff" | "customer"; items: NavItem[]; header?: React.ReactNode; children: React.ReactNode }) {
-  const { user, can, isPending, error, refetch } = useSession();
-  const settings = useSettings();
-  const signOut = useSignOut();
+/** Lets only the right kind of signed-in person in and sends everyone else where they belong. The API enforces the same rule. */
+export function usePanelGate(kind: "staff" | "customer") {
+  const { user, isPending, error, refetch } = useSession();
   const path = usePathname();
   const router = useRouter();
-  const [drawer, setDrawer] = useState<string | null>(null);
-  const [mini, setMini] = useState(false);
   const home = kind === "staff" ? "/admin" : "/portal";
   const wrong = user && user.kind !== kind;
   useEffect(() => {
@@ -89,10 +86,22 @@ export function PanelShell({ kind, items, header, children }: { kind: "staff" | 
     else if (wrong) router.replace(user.kind === "staff" ? "/admin" : "/portal");
     else if (user.must_change_password && !path.endsWith("/profile")) router.replace(`${home}/profile`);
   }, [user, wrong, isPending, error, path, router, home]);
+  return { user: wrong ? null : user, error, refetch, home };
+}
+export const visibleItems = (items: NavItem[], can: (...codes: string[]) => boolean) =>
+  items.map((i) => ({ ...i, children: i.children?.filter((c) => !c.need || can(...c.need)) })).filter((i) => (i.children ? i.children.length > 0 : !i.need || can(...i.need)));
+
+export function PanelShell({ items, header, children }: { items: NavItem[]; header?: React.ReactNode; children: React.ReactNode }) {
+  const { user, error, refetch, home } = usePanelGate("staff"), { can } = useSession();
+  const settings = useSettings();
+  const signOut = useSignOut();
+  const path = usePathname();
+  const [drawer, setDrawer] = useState<string | null>(null);
+  const [mini, setMini] = useState(false);
 
   if (error) return <div className="grid min-h-dvh place-items-center"><ErrorState error={error} retry={refetch} /></div>;
-  if (!user || wrong) return <div className="mx-auto max-w-5xl p-8"><PageSkeleton /></div>;
-  const allowed = items.map((i) => ({ ...i, children: i.children?.filter((c) => !c.need || can(...c.need)) })).filter((i) => (i.children ? i.children.length > 0 : !i.need || can(...i.need)));
+  if (!user) return <div className="mx-auto max-w-5xl p-8"><PageSkeleton /></div>;
+  const allowed = visibleItems(items, can);
   const name = settings?.["company.name"] ?? "ایرانیان پارت سیمرغ";
   return (
     <div className="flex min-h-dvh">

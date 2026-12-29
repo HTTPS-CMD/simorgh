@@ -30,6 +30,25 @@
 - نوع‌ها از OpenAPI تولید می‌شوند: پس از تغییر API، `pnpm api:types`.
 - منو با مجوز کاربر عوض می‌شود، ولی مرجع دسترسی همیشه Backend است.
 
+### کاتالوگ سه‌مرحله‌ای
+
+| مسیر | مرحله |
+|---|---|
+| `/catalog` | انتخاب خودروساز |
+| `/catalog/[maker]` | مدل‌های آن خودروساز |
+| `/catalog/[maker]/[vehicle]` | قطعات سازگار؛ فیلتر، مرتب‌سازی و صفحه در آدرس می‌ماند |
+| `/products`، `/products/[id]` | جستجو در همهٔ قطعات و صفحهٔ قطعه |
+
+همین مسیرها زیر `/portal` با همان اجزا (`src/features/catalog`) هست. `/vehicles` و `/vehicles/[id]` برای لینک‌های قدیمی به کاتالوگ هدایت می‌شوند. مهمان از `public/products/` می‌خواند که قیمت و موجودی ندارد؛ مشتری فقط بعد از تأیید نشست در سرور به `portal/products/` وصل می‌شود.
+
+قطعهٔ بدون عکس، عکس دستهٔ خود را با برچسب «عکس دسته» نشان می‌دهد. تنها تغییر API در بازطراحی: ردیف‌های پاسخ `quote` فیلد `category` (شناسهٔ دسته) هم دارند.
+
+### طراحی و حرکت
+
+- رنگ، سایه و اندازه‌ها در `src/app/globals.css` (`@theme`). `surface` کارت سفید و `enter` ورود پلکانی است. متن نارنجی فقط با `orange-ink` نوشته می‌شود تا کنتراست کافی باشد.
+- `src/components/motion`: فنرهای مشترک (`presets.ts`)، `Morph` و `Swap` و `Ticker` برای تغییر حالت، `Tilt` برای کج‌شدن کارت با ماوس. در لمس و «کاهش حرکت» کارت ثابت می‌ماند.
+- پنل مشتری پوستهٔ جدا دارد (`src/features/portal/nav.tsx`) با نوار پایین در موبایل؛ پنل کارکنان همان `PanelShell` است.
+
 ## امنیت
 
 | موضوع | روش |
@@ -58,5 +77,20 @@
 | `mechanic.jpg` | Close-up of a car mechanic holding a shock absorber، Shixart1985، CC BY 2.0 |
 | `brake.jpg` | Disc brakes، Envy fstop، CC BY-SA 4.0 |
 | تصویر دسته‌های نمایشی | rawpixel، CC0 |
+| `backend/assets/catalog/peugeot-206` | [2004 Peugeot 206 in Onyx Black, front left, 06-08-2025.jpg](https://commons.wikimedia.org/wiki/File:2004_Peugeot_206_in_Onyx_Black,_front_left,_06-08-2025.jpg)، Cutlass، CC0 |
+| `backend/assets/catalog/peugeot-pars` | [Peugeot Pars 01 17-6-2023.jpg](https://commons.wikimedia.org/wiki/File:Peugeot_Pars_01_17-6-2023.jpg)، قندون، CC BY-SA 4.0 |
+| `backend/assets/catalog/samand` | [Samand LX 311.jpg](https://commons.wikimedia.org/wiki/File:Samand_LX_311.jpg)، Meysam، CC BY-SA 3.0 |
+| `backend/assets/catalog/dena` | [IKCO Dena Plus 01 2026-11-21.jpg](https://commons.wikimedia.org/wiki/File:IKCO_Dena_Plus_01_2026-11-21.jpg)، قندون، CC BY-SA 4.0 |
+| `backend/assets/catalog/tara` | [IKCO Tara 2026-11-12.jpg](https://commons.wikimedia.org/wiki/File:IKCO_Tara_2026-11-12.jpg)، قندون، CC BY 4.0 |
+| `backend/assets/catalog/pride` | [Saipa 132 2024-05-04.jpg](https://commons.wikimedia.org/wiki/File:Saipa_132_2024-05-04.jpg)، قندون، CC BY 4.0 |
+| `backend/assets/catalog/tiba` | [SAIPA Tiba.jpg](https://commons.wikimedia.org/wiki/File:SAIPA_Tiba.jpg)، Pal Negyesi، CC BY-SA 4.0 |
+| `backend/assets/catalog/quick` | [Saipa Quik 001.jpg](https://commons.wikimedia.org/wiki/File:Saipa_Quik_001.jpg)، قندون، CC BY-SA 4.0 |
+| `backend/assets/catalog/shahin` | [Saipa Shahin 01 2023-07-03.jpg](https://commons.wikimedia.org/wiki/File:Saipa_Shahin_01_2023-07-03.jpg)، قندون، CC BY-SA 4.0 |
+| `backend/assets/catalog/tondar-90` | [Renault Tondar 90 01 2026-12-05.jpg](https://commons.wikimedia.org/wiki/File:Renault_Tondar_90_01_2026-12-05.jpg)، قندون، CC BY 4.0 |
+| `backend/assets/catalog/sandero` | [Moscow, Renault Sandero Stepway, Aug 2025 01.jpg](https://commons.wikimedia.org/wiki/File:Moscow,_Renault_Sandero_Stepway,_Aug_2025_01.jpg)، Retired electrician، CC0 |
+| `backend/assets/catalog/arrizo-5` | [Chery Arrizo 5 China 2016-04-19.jpg](https://commons.wikimedia.org/wiki/File:Chery_Arrizo_5_China_2016-04-19.jpg)، Navigator84، CC BY-SA 4.0 |
+| `backend/assets/catalog/tiggo-7` | [Chery Tiggo 7 01 China 2017-03-30.jpg](https://commons.wikimedia.org/wiki/File:Chery_Tiggo_7_01_China_2017-03-30.jpg)، Navigator84، CC BY-SA 4.0 |
+| `backend/assets/catalog/logo-iran-khodro` | [Iran Khodro symbol.svg](https://commons.wikimedia.org/wiki/File:Iran_Khodro_symbol.svg)، 292Jacob، CC BY-SA 4.0 |
+| `backend/assets/catalog/logo-saipa` | [SAIPA-wiki.png](https://commons.wikimedia.org/wiki/File:SAIPA-wiki.png)، Javad rahmani 1980، Public domain |
 | نقشهٔ استان‌ها | Natural Earth، مالکیت عمومی |
 | قلم | Vazirmatn، SIL OFL |

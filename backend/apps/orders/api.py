@@ -297,7 +297,7 @@ def _quote_payload(customer, pairs):
         if problem is None or prices[product.pk] is not None:
             valid.append((product, quantity))
         lines.append({"product": product.pk, "name": product.name, "sku": product.sku, "unit": product.unit, "brand_name": product.brand.name,
-                      "image": product.images.all()[0].file.url if product.images.all() else None, "quantity": quantity,
+                      "category": product.category_id, "image": product.images.all()[0].file.url if product.images.all() else None, "quantity": quantity,
                       "min_order_quantity": product.min_order_quantity, "available_quantity": product.available_quantity, "problem": problem})
     q = quote(customer, valid)
     by_id = {line.product.pk: line for line in q.lines}

@@ -1,15 +1,17 @@
 "use client";
 import { cva, type VariantProps } from "class-variance-authority";
 import { LoaderCircle } from "lucide-react";
+import { type HTMLMotionProps, motion } from "motion/react";
 import { Slot } from "radix-ui";
 import { cn } from "@/lib/cn";
+import { PRESS } from "../motion/presets";
 
 export const buttonStyles = cva(
-  "inline-flex items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap transition-colors duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 rounded-xl font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-200 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-orange text-navy-deep hover:bg-orange-deep",
+        primary: "bg-orange font-bold text-navy-deep hover:bg-[#f29a42] hover:shadow-[0_10px_24px_-12px_var(--color-orange)]",
         navy: "bg-navy text-white hover:bg-navy-soft",
         outline: "border border-line bg-white text-navy hover:border-navy/40 hover:bg-page",
         ghost: "text-navy hover:bg-navy/6",
@@ -23,14 +25,18 @@ export const buttonStyles = cva(
   },
 );
 
+const MotionSlot = motion.create(Slot.Root);
+
 type Props = React.ComponentProps<"button"> & VariantProps<typeof buttonStyles> & { asChild?: boolean; loading?: boolean };
 
 export function Button({ className, variant, size, asChild, loading, disabled, children, type = "button", ...props }: Props) {
-  if (asChild) return <Slot.Root className={cn(buttonStyles({ variant, size }), className)} {...props}>{children}</Slot.Root>;
+  // React's own drag and animation handlers have other types in Motion; no button uses them.
+  const rest = props as HTMLMotionProps<"button">;
+  if (asChild) return <MotionSlot {...PRESS} className={cn(buttonStyles({ variant, size }), className)} {...(rest as object)}>{children}</MotionSlot>;
   return (
-    <button type={type} className={cn(buttonStyles({ variant, size }), className)} disabled={disabled || loading} aria-busy={loading || undefined} {...props}>
+    <motion.button {...PRESS} type={type} className={cn(buttonStyles({ variant, size }), className)} disabled={disabled || loading} aria-busy={loading || undefined} {...rest}>
       {loading && <LoaderCircle className="animate-spin" aria-hidden />}
       {children}
-    </button>
+    </motion.button>
   );
 }

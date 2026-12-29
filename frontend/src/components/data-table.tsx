@@ -88,7 +88,7 @@ export function DataTable<T extends { id: number | string }>({
   const main = columns.find((c) => c.primary) ?? columns[0];
 
   return (
-    <section className="rounded-xl border bg-white">
+    <section className="surface min-w-0 overflow-hidden">
       {(search !== false || filters.length > 0 || toolbar || exportable) && <div className="flex flex-wrap items-center gap-2 border-b p-3">
         {search !== false && <SearchBox key={read("q") ? "s" : "e"} value={read("q")} placeholder={search} onChange={(q) => update({ q })} />}
         {filters.length > 0 && <Button variant="outline" onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters}><SlidersHorizontal />فیلتر{used > 0 && <span className="rounded bg-orange px-1.5 text-xs">{toFa(used)}</span>}</Button>}

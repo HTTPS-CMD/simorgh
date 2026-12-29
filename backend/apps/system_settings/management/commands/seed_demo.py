@@ -137,6 +137,7 @@ class Command(BaseCommand):
             manufacturer = VehicleManufacturer.objects.create(name=maker, slug=maker.replace(" ", "-").replace("\u200c", "-"), sort_order=i)
             for j, (name, start, end) in enumerate(models):
                 cars.append(VehicleModel.objects.create(manufacturer=manufacturer, brand=maker, name=name, slug=name.replace(" ", "-"), year_from=start, year_to=end, sort_order=j))
+        call_command("load_vehicle_images")
         warehouse, self.products, number = default_warehouse(), [], 1000
         for i, (name, sub, brand, price, part_type) in enumerate(PRODUCTS):
             for car in random.sample(cars, 2):

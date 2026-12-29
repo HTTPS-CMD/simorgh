@@ -1,5 +1,6 @@
 "use client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "motion/react";
 import { Direction } from "radix-ui";
 import { useState } from "react";
 import { Toaster } from "sonner";
@@ -16,7 +17,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
   return (
     <Direction.Provider dir="rtl">
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      {/* "user": with reduced motion on, movement is dropped everywhere and only fades remain. */}
+      <MotionConfig reducedMotion="user"><QueryClientProvider client={client}>{children}</QueryClientProvider></MotionConfig>
       <Toaster position="top-center" dir="rtl" richColors closeButton toastOptions={{ style: { fontFamily: "var(--font-sans)" } }} />
     </Direction.Provider>
   );

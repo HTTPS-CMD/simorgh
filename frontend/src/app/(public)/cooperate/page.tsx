@@ -8,5 +8,5 @@ export const metadata: Metadata = { title: "درخواست همکاری", descri
 export default async function CooperatePage() {
   const provinces = await publicApi<Schema["Province"][]>("provinces/");
   if (!provinces) return <Unavailable />;
-  return (<><PageTitle title="درخواست همکاری">مشخصات کسب‌وکار و تصویر مدارک را بفرستید. بعد از تأیید کارشناس، قیمت‌ها و سفارش در پنل شما فعال می‌شود.</PageTitle><div className="wrap max-w-4xl py-12"><RegisterForm provinces={provinces} /></div></>);
+  return (<><PageTitle title="درخواست همکاری">مشخصات کسب‌وکار و تصویر مدارک را بفرستید. بعد از تأیید کارشناس، قیمت‌ها و سفارش در پنل شما فعال می‌شود.</PageTitle><div className="wrap py-8 sm:py-10"><div className="surface max-w-5xl rounded-3xl p-5 sm:p-10"><RegisterForm provinces={provinces} /></div></div></>);
 }

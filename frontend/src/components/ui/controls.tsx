@@ -11,7 +11,7 @@ import { useMoney } from "@/lib/session";
 import { Button } from "./button";
 import { Popover } from "./overlay";
 
-const box = "w-full rounded-lg border border-[#c9d0d9] bg-white text-sm text-ink transition-colors placeholder:text-[#7b8593] hover:border-navy/50 focus:border-navy focus:outline-2 focus:outline-offset-0 focus:outline-orange/60 disabled:bg-page disabled:text-muted aria-invalid:border-bad";
+const box = "w-full rounded-xl border border-[#c9d0d9] bg-white text-sm text-ink transition-colors placeholder:text-[#667080] hover:border-navy/50 focus:border-navy focus:outline-2 focus:outline-offset-0 focus:outline-orange/60 disabled:bg-page disabled:text-muted aria-invalid:border-bad";
 
 export function Input({ className, ...props }: React.ComponentProps<"input">) {
   return <input className={cn(box, "h-11 px-3", className)} {...props} />;
@@ -102,7 +102,7 @@ export function DateInput({ value, onChange, placeholder = "انتخاب تار�
     <Popover open={open} onOpenChange={(o) => { setOpen(o); if (o) setView(selected ?? today); }} className="w-76 p-3" align="start"
       trigger={
         <button type="button" {...props} className={cn(box, "flex h-11 items-center justify-between gap-2 px-3 text-start", props.className)}>
-          <span className={value ? "" : "text-[#7b8593]"}>{value ? formatDate(value) : placeholder}</span>
+          <span className={value ? "" : "text-[#667080]"}>{value ? formatDate(value) : placeholder}</span>
           <CalendarDays className="size-4 shrink-0 text-muted" aria-hidden />
         </button>
       }>
@@ -121,7 +121,7 @@ export function DateInput({ value, onChange, placeholder = "انتخاب تار�
         {Array.from({ length: weekday({ ...view, d: 1 }) }, (_, i) => <span key={`e${i}`} />)}
         {Array.from({ length: monthLength(view.y, view.m) }, (_, i) => i + 1).map((d) => (
           <button key={d} type="button" onClick={() => { onChange(toIso({ ...view, d })); setOpen(false); }} aria-label={`${toFa(d)} ${MONTHS[view.m - 1]} ${toFa(view.y)}`} aria-pressed={same(selected, d)}
-            className={cn("mx-auto size-9 rounded-lg hover:bg-page", same(today, d) && "font-bold text-orange-deep", same(selected, d) && "bg-navy text-white hover:bg-navy")}>{toFa(d)}</button>
+            className={cn("mx-auto size-9 rounded-lg hover:bg-page", same(today, d) && "font-bold text-orange-ink", same(selected, d) && "bg-navy text-white hover:bg-navy")}>{toFa(d)}</button>
         ))}
       </div>
       <div className="mt-2 flex justify-between border-t pt-2 text-sm">
@@ -159,7 +159,7 @@ export function RemoteSelect({ source, value, onChange, initialLabel, placeholde
     <Popover open={open} onOpenChange={setOpen} align="start" className="w-(--radix-popover-trigger-width) min-w-72 p-2"
       trigger={
         <button type="button" {...props} aria-haspopup="listbox" className={cn(box, "flex h-11 items-center justify-between gap-2 px-3 text-start", props.className)}>
-          <span className={cn("truncate", !value && "text-[#7b8593]")}>{value ? label : placeholder}</span>
+          <span className={cn("truncate", !value && "text-[#667080]")}>{value ? label : placeholder}</span>
           <ChevronsUpDown className="size-4 shrink-0 text-muted" aria-hidden />
         </button>
       }>
@@ -170,7 +170,7 @@ export function RemoteSelect({ source, value, onChange, initialLabel, placeholde
         {data?.map((o) => (
           <button key={o.value} type="button" role="option" aria-selected={o.value === value} onClick={() => choose(o)} className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm hover:bg-page">
             <span>{o.label}{o.note && <span className="block text-xs text-muted">{o.note}</span>}</span>
-            {o.value === value && <Check className="size-4 text-orange-deep" aria-hidden />}
+            {o.value === value && <Check className="size-4 text-orange-ink" aria-hidden />}
           </button>
         ))}
         {error ? <p className="px-3 py-4 text-sm text-bad">{error.message}</p> : isFetching && !data ? <p className="px-3 py-4 text-sm text-muted">در حال جستجو…</p> : data?.length === 0 && <p className="px-3 py-4 text-sm text-muted">موردی پیدا نشد.</p>}
@@ -203,7 +203,7 @@ export function FileInput({ value, onChange, accept = "image/jpeg,image/png,imag
     <div className={cn(box, "flex min-h-11 items-center gap-2 px-3 focus-within:outline-2 focus-within:outline-orange/60")}>
       <Paperclip className="size-4 shrink-0 text-muted" aria-hidden />
       <label className="min-w-0 flex-1 cursor-pointer truncate py-2.5">
-        <span className={value ? "" : "text-[#7b8593]"}>{value ? value.name : accept.includes("pdf") ? "انتخاب تصویر یا PDF" : accept.includes("image") ? "انتخاب تصویر" : "انتخاب فایل اکسل"}</span>
+        <span className={value ? "" : "text-[#667080]"}>{value ? value.name : accept.includes("pdf") ? "انتخاب تصویر یا PDF" : accept.includes("image") ? "انتخاب تصویر" : "انتخاب فایل اکسل"}</span>
         <input {...props} type="file" accept={accept} className="sr-only" onChange={(e) => { onChange(e.target.files?.[0] ?? null); e.target.value = ""; }} />
       </label>
       {value && <button type="button" onClick={() => onChange(null)} aria-label="حذف فایل" className="text-muted hover:text-bad"><X className="size-4" /></button>}
