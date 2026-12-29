@@ -75,7 +75,7 @@ export function NumberInput({ value, onChange, grouped, max, ...props }: Basic &
 }
 
 /** The value is Rial (as the API expects); the person types in the unit chosen in settings. */
-export function MoneyInput({ value, onChange, ...props }: Basic & { value: string; onChange: (rial: string) => void }) {
+export function MoneyInput({ value, onChange, ...props }: Basic & { value: string; onChange: (rial: string) => void; placeholder?: string; "aria-label"?: string }) {
   const { unit, unitLabel } = useMoney();
   const parts = moneyDigits(value, unit);
   const shown = !value || !parts ? "" : parts.whole;
