@@ -22,10 +22,10 @@ export const useFinance = (enabled = true) => useQuery({ queryKey: ["portal-fina
 export function CreditMeter({ finance }: { finance: FinanceSummary }) {
   const { money } = useMoney();
   const limit = Number(finance.credit_limit), used = Number(finance.used_credit), share = limit ? Math.min(100, Math.max(0, (used / limit) * 100)) : 0;
-  if (!limit) return <p className="text-sm text-muted">برای شما سقف اعتبار تعیین نشده است و خریدها نقدی ثبت می‌شود. <Link href="/portal/credit" className="text-navy underline underline-offset-4">درخواست اعتبار</Link></p>;
+  if (!limit) return <p className="text-sm text-muted">برای شما سقف اعتبار تعیین نشده است و خریدها نقدی ثبت می‌شود. <Link href="/portal/credit" className="text-title underline underline-offset-4">درخواست اعتبار</Link></p>;
   return (
     <div>
-      <div className="flex justify-between text-sm"><span>مصرف‌شده: <strong className="nums text-navy">{money(finance.used_credit)}</strong></span><span className="nums text-muted">{formatNumber(share.toFixed(0))}٪</span></div>
+      <div className="flex justify-between text-sm"><span>مصرف‌شده: <strong className="nums text-title">{money(finance.used_credit)}</strong></span><span className="nums text-muted">{formatNumber(share.toFixed(0))}٪</span></div>
       <div role="meter" aria-label="اعتبار مصرف‌شده" aria-valuenow={Math.round(share)} aria-valuemin={0} aria-valuemax={100} className="my-2 h-2.5 overflow-hidden rounded-full bg-navy/10"><motion.div initial={{ width: 0 }} animate={{ width: `${share}%` }} transition={SPRING.soft} className={cn("h-full rounded-full", share > 90 ? "bg-bad" : "bg-navy")} /></div>
       <div className="flex justify-between text-sm text-muted"><span>سقف: {money(finance.credit_limit)}</span><span>باقی‌مانده: {money(finance.available_credit)}</span></div>
     </div>
@@ -102,7 +102,7 @@ export function CampaignList({ campaigns }: { campaigns: CampaignCard[] }) {
         <li key={c.id} className="enter surface overflow-hidden" style={order(i)}>
           {c.image && <img src={c.image} alt="" className="aspect-[3/1] w-full object-cover" />}
           <div className="p-5"><h2 className="text-lg">{c.title}</h2>{c.description && <p className="mt-1 text-sm">{c.description}</p>}
-            <ul className="mt-3 flex flex-wrap gap-2">{c.rules.map((r, n) => <li key={n} className="rounded-full bg-orange-soft px-3 py-1 text-sm font-medium text-navy">{r.kind === "percent" ? `${formatNumber(r.value)}٪` : money(r.value)} تخفیف{r.min_quantity > 1 && ` از ${toFa(r.min_quantity)} عدد`}</li>)}</ul>
+            <ul className="mt-3 flex flex-wrap gap-2">{c.rules.map((r, n) => <li key={n} className="rounded-full bg-orange-soft px-3 py-1 text-sm font-medium text-title">{r.kind === "percent" ? `${formatNumber(r.value)}٪` : money(r.value)} تخفیف{r.min_quantity > 1 && ` از ${toFa(r.min_quantity)} عدد`}</li>)}</ul>
             <p className="mt-3 text-xs text-muted">{c.scope_labels.length ? `برای ${c.scope_labels.join("، ")}` : "برای همهٔ محصولات"}{Number(c.min_order_amount) > 0 && `، با سفارش حداقل ${money(c.min_order_amount)}`}{c.ends_at && `، تا ${formatDate(c.ends_at)}`}</p>
             <Button asChild variant="outline" size="sm" className="mt-4"><Link href={campaignLink(c)}>دیدن محصولات</Link></Button></div>
         </li>

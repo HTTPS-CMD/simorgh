@@ -35,7 +35,7 @@ export const PageSkeleton = () => (
 );
 
 export function Empty({ title, children, icon: Icon = Inbox }: { title: string; children?: React.ReactNode; icon?: LucideIcon }) {
-  return <div className="flex flex-col items-center gap-2 px-6 py-12 text-center"><span className="mb-1 grid size-16 place-items-center rounded-full bg-page"><Icon className="size-7 text-navy/45" strokeWidth={1.5} aria-hidden /></span><p className="font-medium text-navy">{title}</p>{children && <div className="max-w-md text-sm text-muted">{children}</div>}</div>;
+  return <div className="flex flex-col items-center gap-2 px-6 py-12 text-center"><span className="mb-1 grid size-16 place-items-center rounded-full bg-page"><Icon className="size-7 text-navy/45" strokeWidth={1.5} aria-hidden /></span><p className="font-medium text-title">{title}</p>{children && <div className="max-w-md text-sm text-muted">{children}</div>}</div>;
 }
 export function ErrorState({ error, retry }: { error: Error; retry?: () => void }) {
   return (
@@ -54,7 +54,7 @@ export function PageHeader({ title, crumbs, children, description }: { title: Re
       <div className="min-w-0">
         {crumbs && (
           <nav aria-label="مسیر" className="mb-1 text-xs text-muted"><ol className="flex flex-wrap items-center gap-1.5">
-            {crumbs.map((c, i) => <li key={i} className="flex items-center gap-1.5">{i > 0 && <span aria-hidden>/</span>}{c.href ? <Link href={c.href} className="inline-flex min-h-9 items-center hover:text-navy hover:underline">{c.label}</Link> : <span>{c.label}</span>}</li>)}
+            {crumbs.map((c, i) => <li key={i} className="flex items-center gap-1.5">{i > 0 && <span aria-hidden>/</span>}{c.href ? <Link href={c.href} className="inline-flex min-h-9 items-center hover:text-title hover:underline">{c.label}</Link> : <span>{c.label}</span>}</li>)}
           </ol></nav>
         )}
         <h1 className="flex flex-wrap items-center gap-3 text-2xl sm:text-[1.7rem]">{title}</h1>
@@ -69,7 +69,7 @@ export function Stat({ label, value, note, href, tone }: { label: string; value:
   const body = (
     <>
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className={cn("nums mt-1 text-lg font-bold sm:text-xl text-navy", tone === "bad" && "text-bad", tone === "wait" && "text-wait")}>{value}</dd>
+      <dd className={cn("nums mt-1 text-lg font-bold sm:text-xl text-title", tone === "bad" && "text-bad", tone === "wait" && "text-wait")}>{value}</dd>
       {note && <dd className="mt-1 text-xs text-muted">{note}</dd>}
     </>
   );
@@ -81,7 +81,7 @@ export const StatGrid = ({ children, className }: { children: React.ReactNode; c
 );
 
 export function Details({ items, className }: { items: [string, React.ReactNode][]; className?: string }) {
-  return <dl className={cn("grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2", className)}>{items.map(([k, v]) => <div key={k}><dt className="text-xs text-muted">{k}</dt><dd className="mt-0.5 break-words text-navy">{v || "-"}</dd></div>)}</dl>;
+  return <dl className={cn("grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2", className)}>{items.map(([k, v]) => <div key={k}><dt className="text-xs text-muted">{k}</dt><dd className="mt-0.5 break-words text-title">{v || "-"}</dd></div>)}</dl>;
 }
 export const Ltr = ({ children, className }: { children: React.ReactNode; className?: string }) => <bdi dir="ltr" className={cn("nums", className)}>{children}</bdi>;
 
@@ -91,7 +91,7 @@ export function Tabs<T extends string>({ value, onChange, items }: { value: T; o
     <div role="tablist" className="mb-4 flex gap-1 overflow-x-auto border-b">
       {items.map((t) => (
         <button key={t.value} type="button" role="tab" aria-selected={value === t.value} onClick={() => onChange(t.value)}
-          className="relative flex min-h-11 items-center gap-2 px-4 text-sm whitespace-nowrap text-muted transition-colors hover:text-navy aria-selected:font-bold aria-selected:text-navy">
+          className="relative flex min-h-11 items-center gap-2 px-4 text-sm whitespace-nowrap text-muted transition-colors hover:text-title aria-selected:font-bold aria-selected:text-title">
           {t.label}{t.count ? <span className="nums rounded bg-navy/8 px-1.5 text-xs">{t.count.toLocaleString("fa-IR")}</span> : null}
           {value === t.value && <motion.span layoutId={`tab-${group}`} transition={SPRING.soft} className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-orange" aria-hidden />}
         </button>

@@ -11,7 +11,7 @@ import { useMoney } from "@/lib/session";
 import { Button } from "./button";
 import { Popover } from "./overlay";
 
-const box = "w-full rounded-xl border border-[#c6cbe4] bg-white text-sm text-ink transition-colors placeholder:text-[#5d6482] hover:border-navy/50 focus:border-navy focus:outline-2 focus:outline-offset-0 focus:outline-orange/60 disabled:bg-page disabled:text-muted aria-invalid:border-bad";
+const box = "w-full rounded-xl border border-field-line bg-field text-sm text-field-ink transition-colors placeholder:text-muted hover:border-navy/50 focus:border-navy focus:outline-2 focus:outline-offset-0 focus:outline-orange/60 disabled:bg-page disabled:text-muted aria-invalid:border-bad";
 
 export function Input({ className, ...props }: React.ComponentProps<"input">) {
   return <input className={cn(box, "h-11 px-3", className)} {...props} />;
@@ -40,7 +40,7 @@ export function PasswordInput(props: React.ComponentProps<"input">) {
   return (
     <span className="relative block">
       <Input {...props} type={shown ? "text" : "password"} dir="ltr" className="pe-3 ps-11 text-start" />
-      <button type="button" onClick={() => setShown(!shown)} aria-label={shown ? "پنهان کردن رمز" : "نمایش رمز"} className="absolute inset-y-0 left-0 grid w-11 place-items-center text-muted hover:text-navy">
+      <button type="button" onClick={() => setShown(!shown)} aria-label={shown ? "پنهان کردن رمز" : "نمایش رمز"} className="absolute inset-y-0 left-0 grid w-11 place-items-center text-muted hover:text-title">
         {shown ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
     </span>
@@ -54,7 +54,7 @@ export function Field({ label, error, hint, required, children, className }: {
   const note = error ?? hint;
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-navy">{label}{!required && <span className="font-normal text-muted"> (اختیاری)</span>}</label>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-title">{label}{!required && <span className="font-normal text-muted"> (اختیاری)</span>}</label>
       {children({ id, ...(error ? { "aria-invalid": true as const } : {}), ...(note ? { "aria-describedby": `${id}-note` } : {}) })}
       {note && <p id={`${id}-note`} role={error ? "alert" : undefined} className={cn("mt-1.5 text-xs", error ? "text-bad" : "text-muted")}>{note}</p>}
     </div>
@@ -102,13 +102,13 @@ export function DateInput({ value, onChange, placeholder = "انتخاب تار�
     <Popover open={open} onOpenChange={(o) => { setOpen(o); if (o) setView(selected ?? today); }} className="w-76 p-3" align="start"
       trigger={
         <button type="button" {...props} className={cn(box, "flex h-11 items-center justify-between gap-2 px-3 text-start", props.className)}>
-          <span className={value ? "" : "text-[#5d6482]"}>{value ? formatDate(value) : placeholder}</span>
+          <span className={value ? "" : "text-muted"}>{value ? formatDate(value) : placeholder}</span>
           <CalendarDays className="size-4 shrink-0 text-muted" aria-hidden />
         </button>
       }>
       <div className="mb-2 flex items-center justify-between gap-1">
         <Button variant="ghost" size="iconSm" onClick={() => move(-1)} aria-label="ماه قبل"><ChevronRight /></Button>
-        <div className="flex gap-1 text-sm font-medium text-navy">
+        <div className="flex gap-1 text-sm font-medium text-title">
           <select aria-label="ماه" className="rounded-md px-1 py-1" value={view.m} onChange={(e) => setView({ ...view, m: Number(e.target.value) })}>{MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}</select>
           <select aria-label="سال" className="rounded-md px-1 py-1" value={view.y} onChange={(e) => setView({ ...view, y: Number(e.target.value) })}>
             {Array.from({ length: 16 }, (_, i) => today.y - 10 + i).concat(Math.abs(view.y - today.y) > 10 ? [view.y] : []).map((y) => <option key={y} value={y}>{toFa(y)}</option>)}
@@ -159,7 +159,7 @@ export function RemoteSelect({ source, value, onChange, initialLabel, placeholde
     <Popover open={open} onOpenChange={setOpen} align="start" className="w-(--radix-popover-trigger-width) min-w-72 p-2"
       trigger={
         <button type="button" {...props} aria-haspopup="listbox" className={cn(box, "flex h-11 items-center justify-between gap-2 px-3 text-start", props.className)}>
-          <span className={cn("truncate", !value && "text-[#5d6482]")}>{value ? label : placeholder}</span>
+          <span className={cn("truncate", !value && "text-muted")}>{value ? label : placeholder}</span>
           <ChevronsUpDown className="size-4 shrink-0 text-muted" aria-hidden />
         </button>
       }>
@@ -187,7 +187,7 @@ export function RemoteMultiSelect({ source, value, onChange, labels = {}, ...pro
       {value.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-1.5">
           {value.map((id) => (
-            <li key={id} className="flex items-center gap-1 rounded-md bg-navy/7 py-1 ps-2.5 pe-1 text-xs text-navy">
+            <li key={id} className="flex items-center gap-1 rounded-md bg-navy/7 py-1 ps-2.5 pe-1 text-xs text-title">
               {known[id] ?? labels[id] ?? toFa(id)}
               <button type="button" className="grid size-6 place-items-center rounded hover:bg-navy/10" aria-label={`حذف ${known[id] ?? labels[id] ?? id}`} onClick={() => onChange(value.filter((v) => v !== id))}><X className="size-3.5" /></button>
             </li>
@@ -203,7 +203,7 @@ export function FileInput({ value, onChange, accept = "image/jpeg,image/png,imag
     <div className={cn(box, "flex min-h-11 items-center gap-2 px-3 focus-within:outline-2 focus-within:outline-orange/60")}>
       <Paperclip className="size-4 shrink-0 text-muted" aria-hidden />
       <label className="min-w-0 flex-1 cursor-pointer truncate py-2.5">
-        <span className={value ? "" : "text-[#5d6482]"}>{value ? value.name : accept.includes("pdf") ? "انتخاب تصویر یا PDF" : accept.includes("image") ? "انتخاب تصویر" : "انتخاب فایل اکسل"}</span>
+        <span className={value ? "" : "text-muted"}>{value ? value.name : accept.includes("pdf") ? "انتخاب تصویر یا PDF" : accept.includes("image") ? "انتخاب تصویر" : "انتخاب فایل اکسل"}</span>
         <input {...props} type="file" accept={accept} className="sr-only" onChange={(e) => { onChange(e.target.files?.[0] ?? null); e.target.value = ""; }} />
       </label>
       {value && <button type="button" onClick={() => onChange(null)} aria-label="حذف فایل" className="text-muted hover:text-bad"><X className="size-4" /></button>}

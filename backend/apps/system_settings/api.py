@@ -16,8 +16,8 @@ from apps.common.viewsets import ReadViewSet
 from apps.permissions.services import user_codes
 
 from .models import ContactMessage, FileAttachment
-from .registry import GROUPS, HOME_GROUPS, SEO_GROUPS, SETTINGS
-from .services import all_settings, store_file, update_settings
+from .registry import GROUPS, HOME_GROUPS, SEO_GROUPS, SETTINGS, THEME_GROUPS
+from .services import all_settings, store_file, theme, update_settings
 
 STAFF_FILE_PERMISSION = {
     FileAttachment.Kind.CUSTOMER_DOCUMENT: {"registrations.review", "customers.update"},
@@ -121,6 +121,19 @@ class HomeSettingsView(SettingsView):
 class SeoSettingsView(SettingsView):
     permission_code = "seo.manage"
     groups = SEO_GROUPS
+
+
+class ThemeSettingsView(SettingsView):
+    permission_code = "theme.manage"
+    groups = THEME_GROUPS
+
+
+class PublicThemeView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(responses=dict)
+    def get(self, request):
+        return Response(theme())
 
 
 class PublicSettingsView(APIView):

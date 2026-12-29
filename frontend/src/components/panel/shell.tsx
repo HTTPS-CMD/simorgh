@@ -40,7 +40,7 @@ function Nav({ items, mini }: { items: NavItem[]; mini?: boolean }) {
           const inside = item.children?.some((c) => isOn(c.href)) ?? false;
           const open = toggled[item.label] ?? inside;
           const icon = Icon && <Icon className="size-4.5 shrink-0" strokeWidth={1.75} aria-hidden />;
-          const badge = (n?: number) => (n ? <span className="nums ms-auto rounded bg-orange px-1.5 text-xs font-bold text-navy-deep">{toFa(n)}</span> : null);
+          const badge = (n?: number) => (n ? <span className="nums ms-auto rounded bg-orange px-1.5 text-xs font-bold text-on-orange">{toFa(n)}</span> : null);
           if (!item.children || mini) {
             const href = item.href ?? item.children![0].href, on = item.children ? inside : isOn(href);
             return <li key={item.label}><Link href={href} title={mini ? item.label : undefined} aria-current={on ? "page" : undefined} className={cn(row, mini && "justify-center px-0", on && "bg-white/12 font-bold text-white shadow-[inset_-3px_0_0_var(--color-orange)]")}>{icon}<span className={mini ? "sr-only" : ""}>{item.label}</span>{!mini && badge(item.badge)}</Link></li>;
@@ -65,10 +65,10 @@ export function Notifications({ onDark }: { onDark?: boolean }) {
   const readAll = useAction(() => api("notifications/read-all/", { method: "POST" }));
   const unread = data?.unread ?? data?.results.filter((n) => !n.read_at).length ?? 0;
   return (
-    <Popover open={open} onOpenChange={setOpen} className="w-[min(24rem,calc(100vw-1.5rem))]" trigger={<Button variant={onDark ? "onDark" : "ghost"} size="icon" className={cn("relative size-11", onDark && "border-0")} aria-label={unread ? `اعلان‌ها، ${toFa(unread)} خوانده‌نشده` : "اعلان‌ها"}><Bell className="size-5!" />{unread > 0 && <span className="nums absolute start-5 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-orange px-1 text-[10px] font-bold text-navy-deep">{toFa(Math.min(unread, 99))}</span>}</Button>}>
+    <Popover open={open} onOpenChange={setOpen} className="w-[min(24rem,calc(100vw-1.5rem))]" trigger={<Button variant={onDark ? "onDark" : "ghost"} size="icon" className={cn("relative size-11", onDark && "border-0")} aria-label={unread ? `اعلان‌ها، ${toFa(unread)} خوانده‌نشده` : "اعلان‌ها"}><Bell className="size-5!" />{unread > 0 && <span className="nums absolute start-5 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-orange px-1 text-[10px] font-bold text-on-orange">{toFa(Math.min(unread, 99))}</span>}</Button>}>
       <div className="flex items-center justify-between border-b px-4 py-2.5"><h2 className="text-sm">اعلان‌ها</h2>{unread > 0 && <Button variant="ghost" size="sm" onClick={() => readAll.mutate()}>همه خوانده شد</Button>}</div>
       <ul className="max-h-96 divide-y overflow-y-auto">
-        {data?.results.map((n) => <li key={n.id}><button type="button" className={cn("block w-full px-4 py-3 text-start text-sm transition-colors hover:bg-page", !n.read_at && "bg-orange-soft")} onClick={() => { if (!n.read_at) read.mutate(n.id); if (n.link) { setOpen(false); router.push(n.link); } }}><span className="block font-medium text-navy">{n.title}</span>{n.body && <span className="mt-0.5 block text-muted">{toFa(n.body)}</span>}<span className="mt-1 block text-xs text-muted">{formatDateTime(n.created_at)}</span></button></li>)}
+        {data?.results.map((n) => <li key={n.id}><button type="button" className={cn("block w-full px-4 py-3 text-start text-sm transition-colors hover:bg-page", !n.read_at && "bg-orange-soft")} onClick={() => { if (!n.read_at) read.mutate(n.id); if (n.link) { setOpen(false); router.push(n.link); } }}><span className="block font-medium text-title">{n.title}</span>{n.body && <span className="mt-0.5 block text-muted">{toFa(n.body)}</span>}<span className="mt-1 block text-xs text-muted">{formatDateTime(n.created_at)}</span></button></li>)}
       </ul>
       {error ? <ErrorState error={error} /> : data?.results.length === 0 && <Empty title="اعلانی ندارید" icon={Bell} />}
     </Popover>
@@ -107,8 +107,8 @@ export function PanelShell({ items, header, children }: { items: NavItem[]; head
   const name = settings?.["company.name"] ?? "ایرانیان پارت سیمرغ";
   return (
     <div className="flex min-h-dvh">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">رفتن به محتوای صفحه</a>
-      <aside className={cn("no-print sticky top-0 hidden h-dvh shrink-0 flex-col bg-navy lg:flex", mini ? "w-18" : "w-66")}>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-card focus:px-4 focus:py-2">رفتن به محتوای صفحه</a>
+      <aside className={cn("no-print sticky top-0 hidden h-dvh shrink-0 flex-col area-side lg:flex", mini ? "w-18" : "w-66")}>
         <Link href={home} className="flex h-16 items-center border-b border-white/12 px-5 text-white">{mini ? <Mark className="size-8" /> : <Logo name={name} src={settings?.["company.logo"]} light />}</Link>
         <Nav items={allowed} mini={mini} />
         <button type="button" onClick={() => setMini(!mini)} aria-label={mini ? "باز کردن منو" : "جمع کردن منو"} className="flex h-12 items-center justify-center gap-2 border-t border-white/12 text-sm text-white/70 hover:text-white">{mini ? <PanelRightOpen className="size-4" /> : <><PanelRightClose className="size-4" />جمع کردن منو</>}</button>
@@ -118,7 +118,7 @@ export function PanelShell({ items, header, children }: { items: NavItem[]; head
         <Nav items={allowed} />
       </Sheet>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-white px-3 sm:px-6">
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-card px-3 sm:px-6">
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label="باز کردن منو" onClick={() => setDrawer(path)}><MenuIcon className="size-5!" /></Button>
           <div className="min-w-0 flex-1">{header}</div>
           <ClearCacheButton />

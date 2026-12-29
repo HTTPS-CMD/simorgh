@@ -26,8 +26,8 @@ export function MakerGrid({ taxonomy, limit }: { taxonomy: Taxonomy; limit?: num
                 <MakerLogo maker={maker} className="h-[58%] w-[62%] text-lg sm:text-2xl" />
               </Morph>
               <span className="flex items-end justify-between gap-2 px-1 pt-4 pb-1">
-                <span><span className="block font-extrabold text-navy sm:text-lg">{maker.name}</span><span className="text-xs text-muted sm:text-sm">{toFa(count)} مدل خودرو</span></span>
-                <span className="hidden size-10 shrink-0 place-items-center rounded-full bg-page text-navy transition-colors duration-300 group-hover:bg-orange group-hover:text-navy-deep sm:grid"><ArrowLeft className="size-4.5" aria-hidden /></span>
+                <span><span className="block font-extrabold text-title sm:text-lg">{maker.name}</span><span className="text-xs text-muted sm:text-sm">{toFa(count)} مدل خودرو</span></span>
+                <span className="hidden size-10 shrink-0 place-items-center rounded-full bg-page text-title transition-colors duration-300 group-hover:bg-orange group-hover:text-on-orange sm:grid"><ArrowLeft className="size-4.5" aria-hidden /></span>
               </span>
             </Link>
           </motion.div>
@@ -48,9 +48,9 @@ export function MakerRail({ taxonomy, current }: { taxonomy: Taxonomy; current: 
           const on = maker.id === current.id;
           return (
             <li key={maker.id}>
-              <Link href={makerPath(base, maker)} aria-current={on ? "page" : undefined} className={cn("relative flex h-14 items-center gap-2.5 rounded-2xl px-4 text-sm font-bold transition-colors", on ? "text-white" : "bg-white text-navy hover:bg-orange-soft")}>
+              <Link href={makerPath(base, maker)} aria-current={on ? "page" : undefined} className={cn("relative flex h-14 items-center gap-2.5 rounded-2xl px-4 text-sm font-bold transition-colors", on ? "text-white" : "bg-card text-title hover:bg-orange-soft")}>
                 {on && <motion.span layoutId="maker-rail" transition={SPRING.soft} className="absolute inset-0 rounded-2xl bg-navy" aria-hidden />}
-                {maker.logo && <span className="relative grid size-9 place-items-center rounded-lg bg-white p-1"><MakerLogo maker={maker} className="size-full" /></span>}
+                {maker.logo && <span className="relative grid size-9 place-items-center rounded-lg bg-card p-1"><MakerLogo maker={maker} className="size-full" /></span>}
                 <span className="relative">{maker.name}</span>
               </Link>
             </li>

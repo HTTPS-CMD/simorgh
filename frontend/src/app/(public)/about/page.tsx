@@ -19,7 +19,7 @@ export default async function AboutPage() {
         <div>
           <h1 className="text-3xl sm:text-5xl sm:leading-snug">{s["company.name"]}</h1>
           <p className="mt-5 leading-9 whitespace-pre-line">{s["company.about"] || "شرکت بازرگانی لوازم یدکی خودرو. قطعه را به‌صورت عمده به فروشگاه‌های یدکی و تعمیرگاه‌ها می‌فروشیم و سفارش، ارسال، فاکتور و حساب هر همکار را در یک پنل نگه می‌داریم."}</p>
-          {facts.length > 0 && <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-5">{facts.map(([n, l]) => <div key={l} className="flex flex-col"><dd className="nums text-4xl font-extrabold text-navy">{toFa(n)}</dd><dt className="text-sm text-muted">{l}</dt></div>)}</dl>}
+          {facts.length > 0 && <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-5">{facts.map(([n, l]) => <div key={l} className="flex flex-col"><dd className="nums text-4xl font-extrabold text-title">{toFa(n)}</dd><dt className="text-sm text-muted">{l}</dt></div>)}</dl>}
         </div>
         <div className="relative aspect-[4/3] overflow-hidden rounded-3xl"><Image src="/images/brake.jpg" alt="دیسک و کالیپر ترمز خودرو" fill priority sizes="(min-width:1024px) 600px, 100vw" className="object-cover" /></div>
       </div>

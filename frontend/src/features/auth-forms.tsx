@@ -25,7 +25,7 @@ export function LoginForm() {
         const home = homeFor(user);
         router.replace(next && next.startsWith(user.kind === "staff" ? "/admin" : "/portal") && home !== "/portal/registration" ? next : home);
       }}>
-      <Link href="/forgot-password" className="mt-3 inline-block text-sm text-muted hover:text-navy hover:underline">رمز را فراموش کرده‌ام</Link>
+      <Link href="/forgot-password" className="mt-3 inline-block text-sm text-muted hover:text-title hover:underline">رمز را فراموش کرده‌ام</Link>
     </AutoForm>
   );
 }

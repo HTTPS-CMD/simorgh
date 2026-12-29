@@ -7,6 +7,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
+from .colors import brand_colors
 from .jalali import to_jalali
 
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -32,9 +33,10 @@ def build_workbook(headers, rows, title="گزارش") -> bytes:
     ws.title = title[:31]
     ws.sheet_view.rightToLeft = True
     ws.append(headers)
+    brand = brand_colors()
     for cell in ws[1]:
-        cell.font = Font(bold=True, color="FFFFFF")
-        cell.fill = PatternFill("solid", fgColor="020C79")
+        cell.font = Font(bold=True, color=bytes(brand.on).hex())
+        cell.fill = PatternFill("solid", fgColor=bytes(brand.main).hex())
         cell.alignment = Alignment(horizontal="center")
     for row in rows:
         ws.append([_cell(v) for v in row])

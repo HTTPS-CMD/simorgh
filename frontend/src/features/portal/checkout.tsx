@@ -30,10 +30,10 @@ function Lines({ quote, onQuantity, busy }: { quote: Quote; onQuantity: (product
           <motion.li key={l.product} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={SPRING.soft} className="overflow-hidden border-b border-line/70 last:border-0">
             <div className="grid grid-cols-[5.5rem_minmax(0,1fr)_2.75rem] items-center gap-x-4 gap-y-3 p-4 sm:grid-cols-[7rem_minmax(0,1fr)_auto_9rem_auto] sm:px-5">
               <Link href={`/portal/products/${l.product}`} tabIndex={-1} aria-hidden data-mini><ProductImage src={l.image} category={l.category} className="rounded-xl" /></Link>
-              <div className="min-w-0"><Link href={`/portal/products/${l.product}`} className="font-extrabold text-navy hover:underline">{l.name}</Link><p className="text-xs text-muted"><Ltr>{l.sku}</Ltr>، {l.brand_name}</p>{l.unit_price && <p className="nums text-xs">هر {l.unit} {money(l.unit_price)}</p>}{l.campaign && <p className="text-xs text-orange-ink">{l.campaign}</p>}{l.problem && <p role="alert" className="text-xs font-medium text-bad">{toFa(l.problem)}</p>}</div>
+              <div className="min-w-0"><Link href={`/portal/products/${l.product}`} className="font-extrabold text-title hover:underline">{l.name}</Link><p className="text-xs text-muted"><Ltr>{l.sku}</Ltr>، {l.brand_name}</p>{l.unit_price && <p className="nums text-xs">هر {l.unit} {money(l.unit_price)}</p>}{l.campaign && <p className="text-xs text-orange-ink">{l.campaign}</p>}{l.problem && <p role="alert" className="text-xs font-medium text-bad">{toFa(l.problem)}</p>}</div>
               <Button variant="ghost" size="icon" className="self-start text-muted hover:text-bad sm:order-last sm:self-center" aria-label={`حذف ${l.name}`} onClick={() => onQuantity(l.product, 0)}><Trash2 /></Button>
               <div className="col-span-3 flex items-center justify-between gap-3 sm:contents"><Quantity label={`تعداد ${l.name}`} value={l.quantity} onChange={(q) => onQuantity(l.product, q)} />
-              <span className="nums text-end font-extrabold whitespace-nowrap text-navy">{money(l.line_total)}</span></div>
+              <span className="nums text-end font-extrabold whitespace-nowrap text-title">{money(l.line_total)}</span></div>
             </div>
           </motion.li>
         ))}
@@ -58,7 +58,7 @@ function Summary({ quote, submit, disabled }: { quote: Quote; submit: (body: { p
   const rows: [string, string][] = [["جمع کالا", quote.subtotal], ["تخفیف", quote.discount], [`مالیات (${formatNumber(quote.tax_rate)}٪)`, quote.tax], ["هزینهٔ حمل", quote.shipping]];
   return (
     <Card title="ثبت سفارش" className="lg:sticky lg:top-24">
-      <dl className="nums grid gap-2 text-sm">{rows.filter(([k, v]) => k === "جمع کالا" || Number(v)).map(([k, v]) => <div key={k} className="flex justify-between"><dt className="text-muted">{k}</dt><dd>{money(v)}</dd></div>)}<div className="flex justify-between border-t pt-3 text-base font-bold text-navy"><dt>مبلغ نهایی</dt><dd>{money(quote.total)}</dd></div></dl>
+      <dl className="nums grid gap-2 text-sm">{rows.filter(([k, v]) => k === "جمع کالا" || Number(v)).map(([k, v]) => <div key={k} className="flex justify-between"><dt className="text-muted">{k}</dt><dd>{money(v)}</dd></div>)}<div className="flex justify-between border-t pt-3 text-base font-bold text-title"><dt>مبلغ نهایی</dt><dd>{money(quote.total)}</dd></div></dl>
       {Number(quote.shipping) === 0 && <p className="mt-1 text-xs text-muted">هزینهٔ حمل را کارشناس فروش هنگام تأیید اضافه می‌کند.</p>}
       <div className="mt-5 grid gap-4">
         {hasCredit && <Field label="روش پرداخت" required error={short ? `اعتبار شما ${money(finance.data!.available_credit)} است و برای این سفارش کافی نیست.` : undefined} hint={`اعتبار باقی‌مانده: ${money(finance.data!.available_credit)}`}>{(p) => <Select {...p} value={method} onChange={(e) => setMethod(e.target.value)}><option value="cash">نقدی یا واریز بانکی</option><option value="credit">خرید اعتباری</option></Select>}</Field>}
@@ -140,7 +140,7 @@ export function QuickOrderPage() {
             </div>
             {problem && <p role="alert" className="mt-2 text-sm text-bad">{problem}</p>}
             {term.length >= 2 && found.data && found.data.results.length > 0 && (
-              <ul className="mt-3 divide-y border-t">{found.data.results.map((p) => <li key={p.id}><button type="button" onClick={() => { put(p.id, Math.max(Number(quantity) || 1, p.min_order_quantity ?? 1)); done(); }} disabled={!p.price} className="flex min-h-12 w-full items-center justify-between gap-4 rounded-lg px-2 py-2 text-start text-sm hover:bg-page disabled:opacity-50"><span><span className="font-medium text-navy">{p.name}</span><span className="block text-xs text-muted"><Ltr>{p.sku}</Ltr>، {p.brand_name}، {p.available_quantity > 0 ? `موجود ${formatNumber(p.available_quantity)}` : "ناموجود"}</span></span><span className="nums shrink-0">{p.price ? money(p.price.unit_price) : "بدون قیمت"}</span></button></li>)}</ul>
+              <ul className="mt-3 divide-y border-t">{found.data.results.map((p) => <li key={p.id}><button type="button" onClick={() => { put(p.id, Math.max(Number(quantity) || 1, p.min_order_quantity ?? 1)); done(); }} disabled={!p.price} className="flex min-h-12 w-full items-center justify-between gap-4 rounded-lg px-2 py-2 text-start text-sm hover:bg-page disabled:opacity-50"><span><span className="font-medium text-title">{p.name}</span><span className="block text-xs text-muted"><Ltr>{p.sku}</Ltr>، {p.brand_name}، {p.available_quantity > 0 ? `موجود ${formatNumber(p.available_quantity)}` : "ناموجود"}</span></span><span className="nums shrink-0">{p.price ? money(p.price.unit_price) : "بدون قیمت"}</span></button></li>)}</ul>
             )}
           </form>
           <Card title={`اقلام سفارش${lines.length ? ` (${toFa(lines.length)})` : ""}`} action={lines.length > 0 && <Button variant="ghost" size="sm" onClick={() => setLines([])}>پاک کردن همه</Button>} flush>

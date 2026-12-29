@@ -1,5 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
+import type { Theme } from "../theme";
 import type { HomeContent, PublicSettings } from "./types";
 
 export const BACKEND = process.env.BACKEND_URL ?? "http://localhost:8100";
@@ -26,6 +27,9 @@ export const getSettings = async (): Promise<PublicSettings> =>
     "company.name": "ایرانیان پارت سیمرغ", "company.legal_name": "", "company.phone": "", "company.mobile": "", "company.email": "", "company.address": "",
     "company.working_hours": "", "company.about": "", "company.logo": null, "distribution.provinces": [], "money.display_unit": "toman",
   };
+
+/** The colours chosen in the panel; empty means the original ones. */
+export const getTheme = async () => (await publicApi<Theme>("theme/")) ?? {};
 
 /** Shown only while no banner is active, so the page never starts empty. */
 const FIRST_BANNER: HomeContent["hero"][number] = {

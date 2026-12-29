@@ -17,7 +17,7 @@ export function ProductGallery({ images, name, category }: { images: readonly st
       </div>
       {images.length > 1 && (
         <ul className="mt-3 flex scroll-x gap-2 p-1">
-          {images.map((src, i) => <li key={src} className="shrink-0"><button type="button" onClick={() => setIndex(i)} aria-label={`عکس ${toFa(i + 1)}`} aria-pressed={i === index} className={cn("size-20 overflow-hidden rounded-xl bg-white p-1.5 shadow-card transition-shadow", i === index && "shadow-[0_0_0_2px_var(--color-orange)]")}><img src={src} alt="" loading="lazy" className="size-full object-contain" /></button></li>)}
+          {images.map((src, i) => <li key={src} className="shrink-0"><button type="button" onClick={() => setIndex(i)} aria-label={`عکس ${toFa(i + 1)}`} aria-pressed={i === index} className={cn("size-20 overflow-hidden rounded-xl bg-card p-1.5 shadow-card transition-shadow", i === index && "shadow-[0_0_0_2px_var(--color-orange)]")}><img src={src} alt="" loading="lazy" className="size-full object-contain" /></button></li>)}
         </ul>
       )}
     </div>

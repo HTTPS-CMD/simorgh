@@ -26,7 +26,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       <SeoCrumbs path={categoryPath(category)} items={[{ label: "همهٔ قطعات", href: "/products" }, ...(parent ? [{ label: parent.name, href: categoryPath(parent) }] : []), { label: category.name }]} />
       <h1 className="mt-2 text-3xl sm:text-5xl sm:leading-snug">{category.name}</h1>
       {category.description && <p className="mt-2 max-w-3xl leading-8 whitespace-pre-line text-muted sm:text-lg">{category.description}</p>}
-      {children.length > 0 && <ul className="mt-5 flex flex-wrap gap-2">{children.map((c) => <li key={c.id}><Link href={categoryPath(c)} className="inline-flex min-h-11 items-center rounded-full bg-white px-5 font-bold text-navy shadow-card transition-colors hover:bg-orange">{c.name}</Link></li>)}</ul>}
+      {children.length > 0 && <ul className="mt-5 flex flex-wrap gap-2">{children.map((c) => <li key={c.id}><Link href={categoryPath(c)} className="inline-flex min-h-11 items-center rounded-full bg-card px-5 font-bold text-title shadow-card transition-colors hover:bg-orange">{c.name}</Link></li>)}</ul>}
       <div className="mt-7"><ProductBrowser taxonomy={taxonomy} initial={initial} fixed={{ category: String(category.id) }} /></div>
     </div>
   );

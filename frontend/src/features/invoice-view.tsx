@@ -24,10 +24,10 @@ export function InvoiceView({ doc }: { doc: InvoiceDetail }) {
   const party = (rows: [string, string | undefined][]) => rows.filter(([, v]) => v).map(([k, v]) => <div key={k} className="flex gap-2"><dt className="shrink-0 text-muted">{k}:</dt><dd>{toFa(v!)}</dd></div>);
   const totals: [string, string | undefined][] = [["جمع کالا", doc.subtotal], ["تخفیف", doc.discount_total], [`مالیات (${formatNumber(doc.tax_rate)}٪)`, doc.tax_total], ["هزینهٔ حمل", doc.shipping_cost]];
   return (
-    <article className="mx-auto max-w-4xl rounded-xl border bg-white p-5 text-sm sm:p-10 print:border-0 print:p-0">
+    <article className="mx-auto max-w-4xl rounded-xl border bg-card p-5 text-sm sm:p-10 print:border-0 print:p-0">
       <header className="flex flex-wrap items-start justify-between gap-5 border-b-2 border-navy pb-5">
-        <div className="flex items-center gap-3">{c.logo ? <img src={c.logo.startsWith("/") ? c.logo : `/api/files/${c.logo}/`} alt="" className="h-12" /> : <Mark className="size-11 text-navy" />}<div><p className="text-lg font-bold text-navy">{c.legal_name || c.name}</p><p className="text-xs text-muted">{doc.document_type_display}</p></div></div>
-        <dl className="grid gap-1 text-end"><div><dt className="inline text-muted">شماره: </dt><dd className="inline font-bold text-navy"><Ltr>{doc.number}</Ltr></dd></div><div><dt className="inline text-muted">تاریخ: </dt><dd className="inline">{formatDate(doc.issued_on)}</dd></div>{doc.order_number && <div><dt className="inline text-muted">سفارش: </dt><dd className="inline"><Ltr>{doc.order_number}</Ltr></dd></div>}{doc.original_number && <div><dt className="inline text-muted">سند اصلی: </dt><dd className="inline"><Ltr>{doc.original_number}</Ltr></dd></div>}</dl>
+        <div className="flex items-center gap-3">{c.logo ? <img src={c.logo.startsWith("/") ? c.logo : `/api/files/${c.logo}/`} alt="" className="h-12" /> : <Mark className="size-11 text-title" />}<div><p className="text-lg font-bold text-title">{c.legal_name || c.name}</p><p className="text-xs text-muted">{doc.document_type_display}</p></div></div>
+        <dl className="grid gap-1 text-end"><div><dt className="inline text-muted">شماره: </dt><dd className="inline font-bold text-title"><Ltr>{doc.number}</Ltr></dd></div><div><dt className="inline text-muted">تاریخ: </dt><dd className="inline">{formatDate(doc.issued_on)}</dd></div>{doc.order_number && <div><dt className="inline text-muted">سفارش: </dt><dd className="inline"><Ltr>{doc.order_number}</Ltr></dd></div>}{doc.original_number && <div><dt className="inline text-muted">سند اصلی: </dt><dd className="inline"><Ltr>{doc.original_number}</Ltr></dd></div>}</dl>
       </header>
       {doc.status === "superseded" && <p className="mt-4 rounded-lg bg-wait-soft px-4 py-2 text-wait">این سند با نسخهٔ تازه‌تری جایگزین شده است.</p>}
       <div className="grid gap-6 py-5 sm:grid-cols-2">
@@ -37,12 +37,12 @@ export function InvoiceView({ doc }: { doc: InvoiceDetail }) {
       {doc.items.length > 0 && (
         <div className="overflow-x-auto"><table className="nums w-full min-w-[36rem] text-start">
           <thead><tr className="bg-page text-xs text-muted">{["ردیف", "شرح کالا", "تعداد", `قیمت واحد (${unitLabel})`, "تخفیف واحد", `مبلغ (${unitLabel})`].map((h, i) => <th key={h} scope="col" className={`px-3 py-2 font-medium ${i > 1 ? "text-end" : "text-start"}`}>{h}</th>)}</tr></thead>
-          <tbody>{doc.items.map((i, n) => <tr key={i.id} className="border-b"><td className="px-3 py-2.5">{toFa(n + 1)}</td><td className="px-3 py-2.5 text-navy">{i.name}<span className="block text-xs text-muted"><Ltr>{i.sku}</Ltr></span></td><td className="px-3 text-end">{formatNumber(i.quantity)} {i.unit}</td><td className="px-3 text-end">{money(i.list_price, false)}</td><td className="px-3 text-end">{Number(i.unit_discount) ? money(i.unit_discount, false) : "-"}</td><td className="px-3 text-end">{money(i.line_total, false)}</td></tr>)}</tbody>
+          <tbody>{doc.items.map((i, n) => <tr key={i.id} className="border-b"><td className="px-3 py-2.5">{toFa(n + 1)}</td><td className="px-3 py-2.5 text-title">{i.name}<span className="block text-xs text-muted"><Ltr>{i.sku}</Ltr></span></td><td className="px-3 text-end">{formatNumber(i.quantity)} {i.unit}</td><td className="px-3 text-end">{money(i.list_price, false)}</td><td className="px-3 text-end">{Number(i.unit_discount) ? money(i.unit_discount, false) : "-"}</td><td className="px-3 text-end">{money(i.line_total, false)}</td></tr>)}</tbody>
         </table></div>
       )}
       <dl className="nums ms-auto mt-5 grid max-w-sm gap-1.5">
         {doc.items.length > 0 && totals.filter(([, v]) => v && Number(v)).map(([k, v]) => <div key={k} className="flex justify-between"><dt className="text-muted">{k}</dt><dd>{money(v, false)}</dd></div>)}
-        <div className="flex justify-between border-t-2 border-navy pt-2 text-base font-bold text-navy"><dt>مبلغ نهایی</dt><dd>{money(doc.total)}</dd></div>
+        <div className="flex justify-between border-t-2 border-navy pt-2 text-base font-bold text-title"><dt>مبلغ نهایی</dt><dd>{money(doc.total)}</dd></div>
         {doc.document_type === "sales" && doc.amount_due !== null && <div className="flex justify-between"><dt className="text-muted">ماندهٔ قابل پرداخت سفارش</dt><dd>{money(doc.amount_due)}</dd></div>}
       </dl>
       {doc.note && <p className="mt-5 border-t pt-4">{toFa(doc.note)}</p>}

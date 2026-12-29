@@ -30,31 +30,31 @@ export function PartArt({ kind, className }: { kind: ArtKind; className?: string
     <svg viewBox="-60 -60 120 120" className={cn("overflow-visible", className)} aria-hidden>
       {kind === "disc" && <>
         <g className="moves animate-turn [animation-duration:14s]" style={spin}>
-          <circle r="50" fill="#d9ddf2" /><circle r="50" fill="none" stroke="#fff" strokeWidth="2" /><circle r="45" fill="#b9c0e4" />
-          {Array.from({ length: 30 }, (_, i) => <circle key={i} r="1.9" cx={i % 2 ? 39 : 33} transform={`rotate(${i * 12})`} fill="#01074d" />)}
-          <circle r="24" fill="#020c79" /><circle r="24" fill="none" stroke="#fff" strokeWidth="1.5" /><circle r="8" fill="#01074d" />
+          <circle r="50" fill="var(--color-steel-soft)" /><circle r="50" fill="none" stroke="#fff" strokeWidth="2" /><circle r="45" fill="var(--color-steel)" />
+          {Array.from({ length: 30 }, (_, i) => <circle key={i} r="1.9" cx={i % 2 ? 39 : 33} transform={`rotate(${i * 12})`} fill="var(--color-navy-deep)" />)}
+          <circle r="24" fill="var(--color-navy)" /><circle r="24" fill="none" stroke="#fff" strokeWidth="1.5" /><circle r="8" fill="var(--color-navy-deep)" />
           {[0, 72, 144, 216, 288].map((a) => <circle key={a} r="2.6" cy="-16" transform={`rotate(${a})`} fill="#fff" />)}
         </g>
-        <path d="M22-51C45-41 58-18 55 12L36 9C38-10 30-25 14-33Z" fill="var(--art, #ff7c01)" /><path d="M29-41C41-32 47-18 47-2" fill="none" stroke="#01074d" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M22-51C45-41 58-18 55 12L36 9C38-10 30-25 14-33Z" fill="var(--art, var(--color-orange))" /><path d="M29-41C41-32 47-18 47-2" fill="none" stroke="var(--color-navy-deep)" strokeWidth="2.4" strokeLinecap="round" />
       </>}
       {kind === "shock" && <g transform="rotate(24)">
-        <rect x="-5" y="-56" width="10" height="40" rx="3" fill="#b9c0e4" /><circle cy="-56" r="6" fill="#020c79" stroke="#fff" strokeWidth="2" />
-        <rect x="-11" y="6" width="22" height="42" rx="5" fill="#020c79" stroke="#fff" strokeWidth="1.5" /><circle cy="54" r="7" fill="#020c79" stroke="#fff" strokeWidth="2" />
+        <rect x="-5" y="-56" width="10" height="40" rx="3" fill="var(--color-steel)" /><circle cy="-56" r="6" fill="var(--color-navy)" stroke="#fff" strokeWidth="2" />
+        <rect x="-11" y="6" width="22" height="42" rx="5" fill="var(--color-navy)" stroke="#fff" strokeWidth="1.5" /><circle cy="54" r="7" fill="var(--color-navy)" stroke="#fff" strokeWidth="2" />
         <g className="moves animate-pump" style={{ transformBox: "fill-box", transformOrigin: "bottom" }}>
-          {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M-19 ${-38 + i * 11}L19 ${-31 + i * 11}`} stroke="var(--art, #ff7c01)" strokeWidth="6.5" strokeLinecap="round" />)}
+          {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M-19 ${-38 + i * 11}L19 ${-31 + i * 11}`} stroke="var(--art, var(--color-orange))" strokeWidth="6.5" strokeLinecap="round" />)}
           <rect x="-22" y="-47" width="44" height="6" rx="3" fill="#fff" />
         </g>
         <rect x="-22" y="28" width="44" height="6" rx="3" fill="#fff" />
       </g>}
       {kind === "plug" && <g transform="rotate(-24)">
-        <rect x="-4" y="-56" width="8" height="12" rx="2" fill="#b9c0e4" /><path d="M-9-44H9L11-10H-11Z" fill="#fff" /><path d="M-10-34H10M-10.500-25H10.500M-11-16H11" stroke="#b9c0e4" strokeWidth="2" />
-        <path d="M-18-10H18V4L12 8H-12L-18 4Z" fill="#020c79" stroke="#fff" strokeWidth="1.5" /><rect x="-11" y="8" width="22" height="24" fill="#b9c0e4" />
-        <path d="M-11 13H11M-11 19H11M-11 25H11" stroke="#020c79" strokeWidth="1.6" /><rect x="-2.500" y="32" width="5" height="7" fill="#fff" /><path d="M9 32V48H-3" fill="none" stroke="#b9c0e4" strokeWidth="4" />
-        <path className="moves animate-spark" style={spin} d="M0 38l3 6 8-3-5 7 6 6-8 0-3 8-3-8-8 0 6-6-5-7 7 3Z" fill="var(--art, #ff7c01)" />
+        <rect x="-4" y="-56" width="8" height="12" rx="2" fill="var(--color-steel)" /><path d="M-9-44H9L11-10H-11Z" fill="#fff" /><path d="M-10-34H10M-10.500-25H10.500M-11-16H11" stroke="var(--color-steel)" strokeWidth="2" />
+        <path d="M-18-10H18V4L12 8H-12L-18 4Z" fill="var(--color-navy)" stroke="#fff" strokeWidth="1.5" /><rect x="-11" y="8" width="22" height="24" fill="var(--color-steel)" />
+        <path d="M-11 13H11M-11 19H11M-11 25H11" stroke="var(--color-navy)" strokeWidth="1.6" /><rect x="-2.500" y="32" width="5" height="7" fill="#fff" /><path d="M9 32V48H-3" fill="none" stroke="var(--color-steel)" strokeWidth="4" />
+        <path className="moves animate-spark" style={spin} d="M0 38l3 6 8-3-5 7 6 6-8 0-3 8-3-8-8 0 6-6-5-7 7 3Z" fill="var(--art, var(--color-orange))" />
       </g>}
       {kind === "gears" && <>
-        <g transform="translate(-14 10)"><g className="moves animate-turn [animation-duration:18s]" style={spin} fill="var(--art, #ff7c01)">{teeth(12, 32)}<circle r="32" /><circle r="22" fill="#01074d" /><circle r="8" />{[0, 60, 120].map((a) => <rect key={a} x="-24" y="-3" width="48" height="6" transform={`rotate(${a})`} />)}</g></g>
-        <g transform="translate(29 -27)"><g className="moves animate-turn-back [animation-duration:12s]" style={spin} fill="#d9ddf2">{teeth(8, 20)}<circle r="20" /><circle r="8" fill="#020c79" /></g></g>
+        <g transform="translate(-14 10)"><g className="moves animate-turn [animation-duration:18s]" style={spin} fill="var(--art, var(--color-orange))">{teeth(12, 32)}<circle r="32" /><circle r="22" fill="var(--color-navy-deep)" /><circle r="8" />{[0, 60, 120].map((a) => <rect key={a} x="-24" y="-3" width="48" height="6" transform={`rotate(${a})`} />)}</g></g>
+        <g transform="translate(29 -27)"><g className="moves animate-turn-back [animation-duration:12s]" style={spin} fill="var(--color-steel-soft)">{teeth(8, 20)}<circle r="20" /><circle r="8" fill="var(--color-navy)" /></g></g>
       </>}
     </svg>
   );

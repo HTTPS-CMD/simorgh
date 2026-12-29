@@ -67,6 +67,28 @@ SETTINGS = {
 }
 
 
+# An empty colour means "original" for the main colours and "follows the main colours" for the areas (frontend/src/lib/theme.ts).
+_COLORS = {
+    "theme_main": {
+        "brand": "رنگ اصلی برند", "accent": "رنگ دوم (تأکیدی)", "page": "زمینهٔ صفحه‌ها", "card": "زمینهٔ کارت‌ها و پنجره‌ها",
+        "title": "تیترها و پیوندها", "ink": "متن", "muted": "متن کم‌رنگ", "line": "خط‌ها و جداکننده‌ها",
+    },
+    "theme_site": {
+        "header": "زمینهٔ سربرگ", "header_ink": "نوشتهٔ سربرگ", "notice": "زمینهٔ نوار اعلان", "notice_ink": "نوشتهٔ نوار اعلان",
+        "banner_blue": "زمینهٔ بنر آبی", "banner_orange": "زمینهٔ بنر نارنجی", "banner_light": "زمینهٔ بنر روشن",
+        "story": "بخش «هر قطعه، سر جای خودش»", "cta": "بخش «همکار ما شوید»", "map": "نقشهٔ ایران",
+        "footer": "زمینهٔ پابرگ", "footer_ink": "نوشتهٔ پابرگ",
+    },
+    "theme_controls": {
+        "button": "دکمهٔ اصلی", "button_ink": "نوشتهٔ دکمهٔ اصلی", "button2": "دکمهٔ دوم", "button2_ink": "نوشتهٔ دکمهٔ دوم",
+        "field": "زمینهٔ فیلدها", "field_line": "دور فیلدها",
+    },
+    "theme_panel": {"side": "زمینهٔ منوی پنل‌ها", "side_ink": "نوشتهٔ منوی پنل‌ها", "side_mark": "نشانگر و عدد منو", "chart": "نمودارها"},
+    "theme_status": {"ok": "موفق و تأییدشده", "bad": "خطا و ردشده", "wait": "در انتظار", "info": "اطلاع"},
+}
+SETTINGS |= {f"theme.{name}": (group, label, "color", "", False) for group, items in _COLORS.items() for name, label in items.items()}
+
+
 def _verification(value):
     """People paste the whole meta tag; only its content is needed."""
     found = re.search(r"""content=["']([^"']+)""", value)
@@ -112,4 +134,5 @@ CLEANERS = {
 }
 GROUPS = {"company": "مشخصات شرکت", "sales": "فروش و انبار", "finance": "مالی و فاکتور", "sms": "پیامک"}
 HOME_GROUPS = {"home": "حرکت بنر و نوار اعلان"}
+THEME_GROUPS = {"theme_main": "رنگ‌های اصلی", "theme_site": "بخش‌های سایت", "theme_controls": "دکمه‌ها و فیلدها", "theme_panel": "پنل‌ها", "theme_status": "وضعیت‌ها"}
 SEO_GROUPS = {"seo_titles": "عنوان و توضیح", "seo_social": "شبکه‌های اجتماعی", "seo_schema": "دادهٔ ساختاریافته", "seo_index": "ایندکس و نقشهٔ سایت", "seo_tools": "ابزار وبمستر"}

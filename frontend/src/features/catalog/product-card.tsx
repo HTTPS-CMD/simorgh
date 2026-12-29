@@ -46,12 +46,12 @@ export function ProductCard({ product: p, vehicle, eager }: { product: AnyProduc
         <span className="block overflow-hidden rounded-t-2xl bg-page"><TiltLayer depth={5} className="scale-[1.06]"><ProductImage src={p.images[0]} category={p.category} name={p.name} eager={eager} /></TiltLayer></span>
         <span className="flex flex-1 flex-col p-3 pb-2 sm:p-4 sm:pb-2">
           <span className="text-xs text-muted">{p.brand_name}</span>
-          <span className="mt-0.5 line-clamp-2 text-sm leading-6 font-extrabold text-navy sm:text-base sm:leading-7">{p.name}</span>
+          <span className="mt-0.5 line-clamp-2 text-sm leading-6 font-extrabold text-title sm:text-base sm:leading-7">{p.name}</span>
           <Ltr className="mt-1 text-end text-xs text-muted">{p.sku}</Ltr>
           {compatible && <span className="mt-2 line-clamp-1 text-xs">{compatible}</span>}
         </span>
       </Link>
-      <Button variant="outline" size="iconSm" aria-label={`نمایش سریع ${p.name}`} onClick={() => setOpen(true)} className="absolute end-2.5 top-2.5 hidden border-0 bg-white/95 opacity-0 shadow-card transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 md:inline-flex"><Eye /></Button>
+      <Button variant="outline" size="iconSm" aria-label={`نمایش سریع ${p.name}`} onClick={() => setOpen(true)} className="absolute end-2.5 top-2.5 hidden border-0 bg-card/95 opacity-0 shadow-card transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 md:inline-flex"><Eye /></Button>
       {isPriced(p) && (
         <div className="enter grid gap-2.5 px-3 pb-3 sm:px-4 sm:pb-4">
           <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1"><PriceTag product={p} /><Stock product={p} /></div>
@@ -70,7 +70,7 @@ export function ProductRow({ product: p, vehicle }: { product: AnyProduct; vehic
     <article className="surface grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 p-3 transition-shadow duration-300 hover:shadow-lift sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:gap-x-6 sm:p-4">
       <Link href={`${base}/products/${p.id}`} tabIndex={-1} aria-hidden data-mini><ProductImage src={p.images[0]} category={p.category} className="rounded-xl" /></Link>
       <div className="min-w-0">
-        <Link href={`${base}/products/${p.id}`} className="font-extrabold text-navy hover:underline sm:text-lg">{p.name}</Link>
+        <Link href={`${base}/products/${p.id}`} className="font-extrabold text-title hover:underline sm:text-lg">{p.name}</Link>
         <p className="text-xs text-muted sm:text-sm">{p.brand_name}، {p.category_name}، <Ltr>{p.sku}</Ltr></p>
         {compatible && <p className="mt-1 text-xs sm:text-sm">{compatible}</p>}
       </div>

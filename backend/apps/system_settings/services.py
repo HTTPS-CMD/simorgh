@@ -1,3 +1,4 @@
+import re
 from decimal import Decimal, InvalidOperation
 from io import BytesIO
 from pathlib import Path
@@ -28,6 +29,12 @@ def get_setting(key):
 
 def get_decimal(key) -> Decimal:
     return Decimal(str(get_setting(key) or 0))
+
+
+def theme() -> dict:
+    """The colours an administrator chose, without the ones left as they are."""
+    rows = SystemSetting.objects.filter(key__startswith="theme.")
+    return {r.key[6:]: r.value for r in rows if r.value and r.key in SETTINGS}
 
 
 def all_settings(public_only=False) -> dict:
@@ -79,6 +86,12 @@ def _validate_type(key, value):
         if value and not FileAttachment.objects.filter(pk=value, kind=FileAttachment.Kind.PUBLIC_IMAGE).exists():
             raise bad
         return value or None
+    elif kind == "color":
+        # Written into a style sheet, so nothing but a plain hex code gets through.
+        digits = value.strip().lstrip("#").lower() if isinstance(value, str) else None
+        if digits is None or not re.fullmatch(r"([0-9a-f]{3}|[0-9a-f]{6})?", digits):
+            raise bad
+        return "#" + (digits if len(digits) == 6 else "".join(c * 2 for c in digits)) if digits else ""
     elif kind == "provinces":
         if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
             raise bad

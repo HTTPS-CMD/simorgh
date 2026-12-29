@@ -8,6 +8,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.audit_logs.models import AuditLog
+from apps.common.colors import brand_colors
 from apps.content.models import Banner, Notice
 from apps.seo.models import MissingPage, Redirect, SeoMeta
 from apps.vehicles.models import VehicleManufacturer, VehicleModel
@@ -163,3 +164,19 @@ def test_indexnow(world, settings):
     responses.post("https://api.indexnow.org/indexnow", status=202)
     assert ok(admin.post(call))["count"] >= 7
     assert b"https://parts.example/catalog" in responses.calls[0].request.body
+
+
+def test_theme_colours(world):
+    admin, public = world.as_(world.admin), lambda: ok(APIClient().get("/api/public/theme/"))
+    assert public() == {}
+    ok(admin.patch("/api/admin/theme/", {"theme.brand": "FFE000", "theme.accent": "#F70", "theme.footer": ""}))
+    assert public() == {"brand": "#ffe000", "accent": "#ff7700"}
+    # The value ends up in a style sheet and in printed documents.
+    for bad in ("red", "#12", "#ffffff;}body{display:none", "#ffffff\n", 5, None):
+        assert admin.patch("/api/admin/theme/", {"theme.brand": bad}).status_code == (200 if bad == "#ffffff\n" else 400)
+    assert admin.patch("/api/admin/theme/", {"sales.tax_rate": "50"}).status_code == 400
+    ok(admin.patch("/api/admin/theme/", {"theme.brand": "#ffe000"}))
+    brand = brand_colors()
+    assert brand.main == (255, 224, 0) and brand.on == (17, 17, 17) and brand.text != brand.main
+    ok(admin.patch("/api/admin/theme/", {"theme.brand": "", "theme.accent": ""}))
+    assert public() == {} and brand_colors().main == (2, 12, 121)

@@ -93,7 +93,7 @@ class ClearCacheView(APIView):
     The Redis store is left alone on purpose: it holds no site data, only sign-in limits and job locks.
     """
 
-    permission_code = ("settings.manage", "content.manage", "seo.manage", "catalog.manage", "products.create", "products.update")
+    permission_code = ("settings.manage", "content.manage", "seo.manage", "theme.manage", "catalog.manage", "products.create", "products.update")
 
     @extend_schema(request=dict, responses=dict)
     def post(self, request):

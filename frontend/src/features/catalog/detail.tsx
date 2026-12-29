@@ -24,7 +24,7 @@ export function ProductDetail({ product: p, taxonomy, base }: { product: AnyProd
           <p className="text-sm text-muted">{p.brand_name}</p>
           <h1 className="mt-1 text-2xl sm:text-4xl sm:leading-snug">{p.name}</h1>
           <div className="mt-6"><BuyBox id={p.id} /></div>
-          <dl className="mt-6 text-sm">{facts.filter(([, v]) => v).map(([k, v]) => <div key={k} className="flex justify-between gap-6 border-b border-line/70 py-3 last:border-0"><dt className="shrink-0 text-muted">{k}</dt><dd className="text-end font-medium text-navy">{v}</dd></div>)}</dl>
+          <dl className="mt-6 text-sm">{facts.filter(([, v]) => v).map(([k, v]) => <div key={k} className="flex justify-between gap-6 border-b border-line/70 py-3 last:border-0"><dt className="shrink-0 text-muted">{k}</dt><dd className="text-end font-medium text-title">{v}</dd></div>)}</dl>
         </div>
       </div>
       {p.description && <section className="mt-10 max-w-3xl"><h2 className="text-xl">توضیح قطعه</h2><p className="mt-2 leading-8 whitespace-pre-line">{p.description}</p></section>}
@@ -33,7 +33,7 @@ export function ProductDetail({ product: p, taxonomy, base }: { product: AnyProd
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {p.vehicles.map((v) => {
               const image = taxonomy?.vehicles.find((x) => x.id === v.id)?.image;
-              return <li key={v.id}><Link href={vehicleHref(taxonomy, v.id, base)} className="surface flex h-full items-center gap-4 p-3 transition-shadow duration-300 hover:shadow-lift">{image && <img src={image} alt="" loading="lazy" className="aspect-[3/2] w-28 rounded-xl object-cover" />}<span><span className="block font-extrabold text-navy">{v.name}</span><span className="block text-xs text-muted">{[v.manufacturer, yearRange(v.year_from, v.year_to)].filter(Boolean).join("، ")}</span></span></Link></li>;
+              return <li key={v.id}><Link href={vehicleHref(taxonomy, v.id, base)} className="surface flex h-full items-center gap-4 p-3 transition-shadow duration-300 hover:shadow-lift">{image && <img src={image} alt="" loading="lazy" className="aspect-[3/2] w-28 rounded-xl object-cover" />}<span><span className="block font-extrabold text-title">{v.name}</span><span className="block text-xs text-muted">{[v.manufacturer, yearRange(v.year_from, v.year_to)].filter(Boolean).join("، ")}</span></span></Link></li>;
             })}
           </ul>
         </section>

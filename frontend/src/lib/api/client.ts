@@ -54,7 +54,7 @@ export async function api<T = unknown>(path: string, { method = "GET", body, par
 }
 
 /** Records that the public site shows. Saving one refreshes the site's cache at once, so the change is there on the next visit. */
-const ON_SITE = /^admin\/(banners|notices|home-settings|settings|seo\/(item|settings|redirects)|brands|categories|manufacturers|vehicles|products)\//;
+const ON_SITE = /^admin\/(banners|notices|home-settings|theme|settings|seo\/(item|settings|redirects)|brands|categories|manufacturers|vehicles|products)\//;
 async function refreshSite(path: string, method: string) {
   if (method === "GET" || !ON_SITE.test(path) || (path === "admin/seo/item/" && method === "POST")) return;
   // The save itself has worked; if this fails the site is still fresh within a minute.

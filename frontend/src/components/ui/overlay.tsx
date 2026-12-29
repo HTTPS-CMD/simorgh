@@ -17,7 +17,7 @@ export function Dialog({ open, onOpenChange, title, description, children, size 
         <RDialog.Content
           {...(description ? {} : { "aria-describedby": undefined })}
           onInteractOutside={(e) => { if (!light) e.preventDefault(); }}
-          className={cn("fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] w-full animate-drawer flex-col rounded-t-3xl bg-white shadow-float outline-none sm:inset-x-4 sm:top-1/2 sm:bottom-auto sm:mx-auto sm:w-auto sm:-translate-y-1/2 sm:animate-in sm:rounded-2xl", WIDTH[size])}
+          className={cn("fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] w-full animate-drawer flex-col rounded-t-3xl bg-card shadow-float outline-none sm:inset-x-4 sm:top-1/2 sm:bottom-auto sm:mx-auto sm:w-auto sm:-translate-y-1/2 sm:animate-in sm:rounded-2xl", WIDTH[size])}
         >
           <header className="flex items-start justify-between gap-4 border-b px-5 py-4">
             <div>
@@ -39,7 +39,7 @@ export function Sheet({ open, onOpenChange, title, children }: { open: boolean; 
     <RDialog.Root open={open} onOpenChange={onOpenChange}>
       <RDialog.Portal>
         <RDialog.Overlay className="fixed inset-0 z-50 animate-fade bg-navy-deep/50 backdrop-blur-[2px]" />
-        <RDialog.Content aria-describedby={undefined} className="fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] animate-sheet flex-col bg-navy text-white outline-none">
+        <RDialog.Content aria-describedby={undefined} className="fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] animate-sheet flex-col area-side outline-none">
           <RDialog.Title className="sr-only">{title}</RDialog.Title>
           {children}
         </RDialog.Content>
@@ -55,7 +55,7 @@ export function Popover({ trigger, children, className, open, onOpenChange, alig
     <RPopover.Root open={open} onOpenChange={onOpenChange}>
       <RPopover.Trigger asChild>{trigger}</RPopover.Trigger>
       <RPopover.Portal>
-        <RPopover.Content align={align} sideOffset={6} collisionPadding={12} className={cn("z-[60] animate-in rounded-2xl border border-line/70 bg-white shadow-float outline-none", className)}>{children}</RPopover.Content>
+        <RPopover.Content align={align} sideOffset={6} collisionPadding={12} className={cn("z-[60] animate-in rounded-2xl border border-line/70 bg-card shadow-float outline-none", className)}>{children}</RPopover.Content>
       </RPopover.Portal>
     </RPopover.Root>
   );
@@ -66,7 +66,7 @@ export function Menu({ trigger, children }: { trigger: React.ReactNode; children
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content align="end" sideOffset={6} collisionPadding={12} className="z-[60] min-w-48 animate-in rounded-2xl border border-line/70 bg-white p-1.5 text-sm shadow-float">{children}</DropdownMenu.Content>
+        <DropdownMenu.Content align="end" sideOffset={6} collisionPadding={12} className="z-[60] min-w-48 animate-in rounded-2xl border border-line/70 bg-card p-1.5 text-sm shadow-float">{children}</DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
   );
@@ -107,7 +107,7 @@ export function ConfirmButton({ label, title, description, confirmLabel, onConfi
       <Dialog open={open} onOpenChange={setOpen} title={title} description={description} size="sm">
         {reason && (
           <label className="mb-5 block text-sm">
-            <span className="mb-1.5 block font-medium text-navy">{reasonLabel}{reason === "optional" && <span className="font-normal text-muted"> (اختیاری)</span>}</span>
+            <span className="mb-1.5 block font-medium text-title">{reasonLabel}{reason === "optional" && <span className="font-normal text-muted"> (اختیاری)</span>}</span>
             <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} autoFocus />
           </label>
         )}

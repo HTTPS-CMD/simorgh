@@ -1,29 +1,85 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: var(--font-vazirmatn), Tahoma, sans-serif;
+/* The original colours. Every place on the site and in the panels takes its colour from here; /theme.css puts the codes chosen in the panel on top.
+   lib/theme.ts holds the same values and the rules for the ones that follow others. "white" is the ink on the brand colour. */
+@theme static {
   --color-navy: #020c79;
   --color-navy-deep: #01074d;
   --color-navy-soft: #1c2ab0;
+  --color-white: #ffffff;
+  --color-glow: #ff7c01;
   --color-orange: #ff7c01;
   --color-orange-deep: #e86f00;
+  --color-orange-light: #ffb066;
   --color-orange-ink: #ad4a00;
   --color-orange-soft: #fff1e2;
+  --color-on-orange: #01074d;
   --color-page: #f3f4fc;
+  --color-card: #ffffff;
+  --color-title: #020c79;
   --color-ink: #2a2f4a;
   --color-muted: #5d6482;
   --color-line: #dfe2f1;
+  --color-steel-soft: #d9ddf2;
+  --color-steel: #b9c0e4;
+  --color-steel-deep: #8f98d0;
+  --color-header: #ffffff;
+  --color-header-ink: #020c79;
+  --color-header-text: #2a2f4a;
+  --color-page-ink: #2a2f4a;
+  --color-notice: #ff7c01;
+  --color-notice-ink: #01074d;
+  --color-notice-alt: #020c79;
+  --color-notice-alt-ink: #ffffff;
+  --color-blue: #020c79;
+  --color-blue-ink: #ffffff;
+  --color-blue-glow: #ff7c01;
+  --color-flame: #ff7c01;
+  --color-flame-ink: #01074d;
+  --color-flame-glow: #ffffff;
+  --color-pale: #e6e9fb;
+  --color-pale-ink: #020c79;
+  --color-pale-glow: #ad4a00;
+  --color-story: #020c79;
+  --color-story-ink: #ffffff;
+  --color-story-glow: #ff7c01;
+  --color-cta: #ff7c01;
+  --color-cta-ink: #01074d;
+  --color-map: #020c79;
+  --color-map-off: #c9cfee;
+  --color-map-off-hover: #aab2e6;
+  --color-footer: #01074d;
+  --color-footer-ink: #ffffff;
+  --color-button: #ff7c01;
+  --color-button-ink: #01074d;
+  --color-button-hover: #ff9533;
+  --color-button2: #020c79;
+  --color-button2-ink: #ffffff;
+  --color-button2-hover: #1c2ab0;
+  --color-field: #ffffff;
+  --color-field-ink: #2a2f4a;
+  --color-field-line: #c6cbe4;
+  --color-side: #020c79;
+  --color-side-ink: #ffffff;
+  --color-side-mark: #ff7c01;
+  --color-side-mark-ink: #01074d;
+  --color-chart: #2236c0;
   --color-ok: #1f7a4d;
-  --color-ok-soft: #e7f4ed;
   --color-bad: #b3322b;
-  --color-bad-soft: #fbebea;
   --color-wait: #8a6100;
-  --color-wait-soft: #fdf5da;
   --color-info: #2440c4;
+  --color-ok-soft: #e7f4ed;
+  --color-bad-soft: #fbebea;
+  --color-wait-soft: #fdf5da;
   --color-info-soft: #e8ecfd;
-  --shadow-card: 0 1px 2px rgb(2 12 121 / 0.05), 0 10px 28px -18px rgb(2 12 121 / 0.22);
-  --shadow-lift: 0 2px 4px rgb(2 12 121 / 0.05), 0 22px 44px -22px rgb(2 12 121 / 0.38);
-  --shadow-float: 0 24px 60px -20px rgb(1 7 77 / 0.45);
+  --color-on-bad: #ffffff;
+}
+
+@theme {
+  --font-sans: var(--font-vazirmatn), Tahoma, sans-serif;
+  --shadow-card: 0 1px 2px color-mix(in srgb, var(--color-navy) 5%, transparent), 0 10px 28px -18px color-mix(in srgb, var(--color-navy) 22%, transparent);
+  --shadow-lift: 0 2px 4px color-mix(in srgb, var(--color-navy) 5%, transparent), 0 22px 44px -22px color-mix(in srgb, var(--color-navy) 38%, transparent);
+  --shadow-float: 0 24px 60px -20px color-mix(in srgb, var(--color-navy-deep) 45%, transparent);
   /* A damped spring sampled as a CSS easing, so server-rendered lists animate before any script runs. */
   --ease-spring: linear(0, 0.036 3.2%, 0.137 6.8%, 0.547 17.6%, 0.739 23.4%, 0.881 29.4%, 0.968 35.6%, 1.012 43%, 1.02 51%, 1.004 72%, 1);
   --animate-enter: enter 520ms var(--ease-spring) backwards;
@@ -58,11 +114,11 @@
   * { border-color: var(--color-line); }
   html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
   body { background: var(--color-page); color: var(--color-ink); font-family: var(--font-sans); line-height: 1.75; -webkit-font-smoothing: antialiased; }
-  h1, h2, h3, h4 { color: var(--color-navy); line-height: 1.45; font-weight: 800; text-wrap: balance; }
+  h1, h2, h3, h4 { color: var(--color-title); line-height: 1.45; font-weight: 800; text-wrap: balance; }
   button:not(:disabled), [role="button"], summary, label:has(input[type="checkbox"]) { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--color-orange); outline-offset: 2px; }
   p, dd, li { text-wrap: pretty; }
-  ::selection { background: #ffd0a3; }
+  ::selection { background: color-mix(in srgb, var(--color-orange) 35%, var(--color-card)); }
 }
 
 @utility wrap { width: 100%; max-width: 86rem; margin-inline: auto; padding-inline: 1rem; @media (width >= 48rem) { padding-inline: 2rem; } }
@@ -72,9 +128,20 @@
 /* The house shape: two round corners and two tight ones, like a feather. */
 @utility leaf { border-radius: 1.25rem clamp(3rem, 9vw, 8rem) 1.25rem clamp(3rem, 9vw, 8rem); }
 @utility leaf-sm { border-radius: 1.25rem 3rem 1.25rem 3rem; }
+/* Grounds with a colour of their own. Inside, "white", "glow" and "orange" mean what can be read there. */
+@utility area-blue { background-color: var(--color-blue); color: var(--color-blue-ink); --color-white: var(--color-blue-ink); --color-glow: var(--color-blue-glow); }
+@utility area-flame { background-color: var(--color-flame); color: var(--color-flame-ink); --color-glow: var(--color-flame-glow); }
+@utility area-pale { background-color: var(--color-pale); color: var(--color-pale-ink); --color-title: var(--color-pale-ink); --color-glow: var(--color-pale-glow); }
+@utility area-story { background-color: var(--color-story); color: var(--color-story-ink); --color-white: var(--color-story-ink); --color-glow: var(--color-story-glow); }
+@utility area-cta { background-color: var(--color-cta); color: var(--color-cta-ink); }
+@utility area-header { background-color: color-mix(in srgb, var(--color-header) 92%, transparent); --color-title: var(--color-header-ink); --color-ink: var(--color-header-text); }
+@utility area-footer { background-color: var(--color-footer); --color-white: var(--color-footer-ink); color: color-mix(in srgb, var(--color-footer-ink) 75%, transparent); }
+@utility area-side { background-color: var(--color-side); color: var(--color-side-ink); --color-white: var(--color-side-ink); --color-orange: var(--color-side-mark); --color-on-orange: var(--color-side-mark-ink); }
+/* Text on a darkened photo is white whatever the theme is. */
+@utility on-photo { --color-white: #fff; }
 /* Anything that keeps moving by itself. The pause button on the home page and reduced motion both stop it. */
 @utility moves { [data-still] & { animation-play-state: paused; } @media (prefers-reduced-motion: reduce) { animation: none !important; } }
-@utility surface { border-radius: 1rem; background: #fff; box-shadow: var(--shadow-card); }
+@utility surface { border-radius: 1rem; background: var(--color-card); box-shadow: var(--shadow-card); }
 @utility scroll-x { overflow-x: auto; scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 /* Fixed-width digits line up in tables; elsewhere they only look loose. */
 @utility nums { table & { font-variant-numeric: tabular-nums; } }

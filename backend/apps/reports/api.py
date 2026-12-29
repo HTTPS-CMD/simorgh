@@ -11,7 +11,7 @@ from apps.campaigns.selectors import active_campaigns
 from apps.common.excel import xlsx_response
 from apps.common.jalali import fa, money_fa, to_jalali
 from apps.common.openapi import ROWS
-from apps.common.pdf import INK, NAVY, PersianPDF, pdf_response
+from apps.common.pdf import INK, PersianPDF, pdf_response
 from apps.orders.api import PortalMixin
 from apps.permissions.services import user_codes
 from apps.system_settings.services import get_setting
@@ -76,7 +76,7 @@ def _pdf(title, result, filters):
     pdf = PersianPDF("L" if len(result.columns) > 5 else "P")
     pdf.footer_text = get_setting("company.name")
     pdf.add_page()
-    pdf.ink(NAVY, 14, True)
+    pdf.ink(pdf.brand.text, 14, True)
     pdf.cell(0, 8, title, align="R")
     pdf.ln(8)
     pdf.ink(INK, 8.5)

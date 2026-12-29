@@ -81,7 +81,7 @@ export function CustomerPage() {
     </>
   );
 }
-const Documents = ({ files }: { files: Schema["CustomerDocument"][] }) => <ul className="divide-y">{files.map((d) => <li key={d.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm"><span>{d.kind_display}<span className="block text-xs text-muted">{d.name}، {formatDate(d.created_at)}</span></span><a href={d.url} target="_blank" rel="noreferrer" className="font-medium text-navy underline underline-offset-4">دیدن فایل</a></li>)}</ul>;
+const Documents = ({ files }: { files: Schema["CustomerDocument"][] }) => <ul className="divide-y">{files.map((d) => <li key={d.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm"><span>{d.kind_display}<span className="block text-xs text-muted">{d.name}، {formatDate(d.created_at)}</span></span><a href={d.url} target="_blank" rel="noreferrer" className="font-medium text-title underline underline-offset-4">دیدن فایل</a></li>)}</ul>;
 
 export function CustomerPrices({ customer }: { customer?: number }) {
   const { money } = useMoney();
@@ -122,7 +122,7 @@ export function RegistrationPage() {
       <div className="grid gap-4 lg:grid-cols-[1fr_22rem] lg:items-start">
         <div className="grid gap-4"><Card title="مشخصات"><Details items={[["مسئول", c.full_name], ["موبایل", <Ltr key="m">{c.mobile}</Ltr>], ["کد ملی", <Ltr key="n">{c.national_id}</Ltr>], ["نوع فعالیت", c.activity_type], ["تلفن", c.phone], ["ایمیل", c.email], ["نشانی", `${c.province_name}، ${c.city}، ${c.address}`], ["کد پستی", c.postal_code], ["توضیح متقاضی", r.description]]} /></Card>
           <Card title="مدارک" flush>{r.documents.length ? <Documents files={r.documents} /> : <Empty title="مدرکی نفرستاده است" />}</Card></div>
-        <Card title="تاریخچه"><ol className="grid gap-4 text-sm">{r.history.map((h) => <li key={h.id} className="border-s-2 border-line ps-4"><p className="font-medium text-navy">{h.to_status_display}</p>{h.note && <p>{h.note}</p>}<p className="text-xs text-muted">{formatDateTime(h.created_at)}{h.user_name && `، ${h.user_name}`}</p></li>)}</ol></Card>
+        <Card title="تاریخچه"><ol className="grid gap-4 text-sm">{r.history.map((h) => <li key={h.id} className="border-s-2 border-line ps-4"><p className="font-medium text-title">{h.to_status_display}</p>{h.note && <p>{h.note}</p>}<p className="text-xs text-muted">{formatDateTime(h.created_at)}{h.user_name && `، ${h.user_name}`}</p></li>)}</ol></Card>
       </div>
       {approving && <FormDialog open onClose={() => setApproving(false)} title="تأیید و فعال‌سازی" description="نوع مشتری، قیمت‌ها و پنل را تعیین می‌کند." path={`admin/registrations/${id}/status/`} submitLabel="تأیید" success="حساب مشتری فعال شد." extra={{ status: "approved" }} initial={{ customer_type: r.requested_type }} fields={[{ name: "customer_type", label: "نوع مشتری", type: "select", required: true, options: CUSTOMER_TYPES }, { name: "note", label: "پیام برای مشتری", type: "textarea" }]} />}
     </>

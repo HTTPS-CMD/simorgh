@@ -26,7 +26,7 @@ export function PortalOrders() {
   ];
   return (
     <><PageHeader title="سفارش‌ها"><Button asChild><Link href="/portal/quick-order">سفارش جدید</Link></Button></PageHeader>
-      <DataTable endpoint="portal/orders/" columns={columns} href={(o) => `/portal/orders/${o.id}`} search="شماره سفارش یا کالا" empty="هنوز سفارشی ثبت نکرده‌اید" emptyHint={<Link href="/portal/catalog" className="text-navy underline">کاتالوگ را ببینید</Link>}
+      <DataTable endpoint="portal/orders/" columns={columns} href={(o) => `/portal/orders/${o.id}`} search="شماره سفارش یا کالا" empty="هنوز سفارشی ثبت نکرده‌اید" emptyHint={<Link href="/portal/catalog" className="text-title underline">کاتالوگ را ببینید</Link>}
         filters={[{ name: "status", label: "وضعیت", type: "select", options: ORDER_STATUS }, { name: "payment_status", label: "پرداخت", type: "select", options: PAYMENT_STATUS }, { name: "created_at__date__gte", label: "از تاریخ", type: "date" }, { name: "created_at__date__lte", label: "تا تاریخ", type: "date" }]} /></>
   );
 }
@@ -72,7 +72,7 @@ export function PortalOrderPage() {
         <div className="grid gap-4 lg:grid-cols-[1fr_22rem] lg:items-start">
           <div className="grid gap-4">
             <OrderItems order={order} />
-            {order.change_requests.length > 0 && <Card title="درخواست‌های تغییر" flush><ul className="divide-y">{order.change_requests.map((c) => <li key={c.id} className="flex flex-wrap justify-between gap-2 px-5 py-3 text-sm"><span><span className="font-medium text-navy">{c.kind_display}</span>{c.reason && `، ${c.reason}`}{c.response && <span className="block text-muted">پاسخ: {c.response}</span>}</span><Status value={c.status} label={c.status_display} /></li>)}</ul></Card>}
+            {order.change_requests.length > 0 && <Card title="درخواست‌های تغییر" flush><ul className="divide-y">{order.change_requests.map((c) => <li key={c.id} className="flex flex-wrap justify-between gap-2 px-5 py-3 text-sm"><span><span className="font-medium text-title">{c.kind_display}</span>{c.reason && `، ${c.reason}`}{c.response && <span className="block text-muted">پاسخ: {c.response}</span>}</span><Status value={c.status} label={c.status_display} /></li>)}</ul></Card>}
           </div>
           <div className="grid gap-4">
             <Card title="ارسال"><Details className="sm:grid-cols-1" items={[["نشانی تحویل", order.shipping_address], ["شرکت حمل", order.carrier], ["کد رهگیری", order.tracking_code && <span className="inline-flex items-center gap-1.5"><Truck className="size-4" aria-hidden /><Ltr>{order.tracking_code}</Ltr></span>], ["تحویل‌گیرنده", order.receiver_name], ["روش پرداخت", order.payment_method_display], ["توضیح شما", order.customer_note]].filter(([, v]) => v) as [string, React.ReactNode][]} /></Card>

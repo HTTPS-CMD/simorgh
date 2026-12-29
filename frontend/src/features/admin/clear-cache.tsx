@@ -6,10 +6,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/display";
-import { clearSiteCache } from "@/lib/cache";
+import { api } from "@/lib/api/client";
+import { clearSiteCache, showColors } from "@/lib/cache";
+import type { Theme } from "@/lib/theme";
 import { useSession } from "@/lib/session";
 
-const NEED = ["settings.manage", "content.manage", "seo.manage", "catalog.manage", "products.update"];
+const NEED = ["settings.manage", "content.manage", "seo.manage", "theme.manage", "catalog.manage", "products.update"];
 
 function useClear() {
   const client = useQueryClient(), router = useRouter(), [busy, setBusy] = useState(false);
@@ -18,6 +20,7 @@ function useClear() {
     try {
       await clearSiteCache();
       await client.invalidateQueries();
+      showColors(await api<Theme>("public/theme/"));
       router.refresh();
       toast.success("کش سایت صفر شد. همهٔ صفحه‌ها دادهٔ تازه را نشان می‌دهند.");
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }

@@ -15,7 +15,7 @@ function Picture({ src, alt, className, eager, fallback }: { src?: string | null
 export function MakerLogo({ maker, className }: { maker: Maker; className?: string }) {
   return (
     <span className={cn("relative grid place-items-center", className)}>
-      <Picture src={maker.logo} alt="" eager className="absolute inset-0 size-full object-contain" fallback={<span className="line-clamp-2 text-center text-[0.95em] leading-snug font-extrabold text-navy" aria-hidden>{maker.name}</span>} />
+      <Picture src={maker.logo} alt="" eager className="absolute inset-0 size-full object-contain" fallback={<span className="line-clamp-2 text-center text-[0.95em] leading-snug font-extrabold text-title" aria-hidden>{maker.name}</span>} />
     </span>
   );
 }
@@ -36,7 +36,7 @@ export function ProductImage({ src, category, name = "", className, eager }: { s
     <span className={cn("relative grid aspect-[4/3] place-items-center overflow-hidden bg-page", className)}>
       <Picture src={src} alt={name} eager={eager} className="size-full object-contain p-[5%] mix-blend-multiply" fallback={
         <><Picture src={group} alt="" eager={eager} className="size-full object-cover" fallback={<Cog className="size-1/4 max-w-16 text-navy/20" strokeWidth={1.2} aria-hidden />} />
-          {group && <span className="absolute start-4 bottom-4 rounded-full bg-white/90 px-2 py-0.5 text-[0.68rem] leading-5 text-ink in-data-mini:hidden">عکس دسته</span>}</>} />
+          {group && <span className="absolute start-4 bottom-4 rounded-full bg-card/90 px-2 py-0.5 text-[0.68rem] leading-5 text-ink in-data-mini:hidden">عکس دسته</span>}</>} />
     </span>
   );
 }

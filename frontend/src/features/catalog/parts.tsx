@@ -17,7 +17,7 @@ export function PartStep({ taxonomy, maker, vehicle, initial, categories, portal
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 sm:gap-8">
       <header className="relative grid overflow-hidden rounded-3xl bg-navy text-white sm:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
         <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
-          <p className="flex items-center gap-3 text-sm text-white/80">{maker.logo && <span className="grid size-10 place-items-center rounded-xl bg-white p-1.5"><MakerLogo maker={maker} className="size-full" /></span>}{[maker.name, years && `مدل ${years}`].filter(Boolean).join("، ")}</p>
+          <p className="flex items-center gap-3 text-sm text-white/80">{maker.logo && <span className="grid size-10 place-items-center rounded-xl bg-card p-1.5"><MakerLogo maker={maker} className="size-full" /></span>}{[maker.name, years && `مدل ${years}`].filter(Boolean).join("، ")}</p>
           <h1 className="mt-3 text-2xl text-white sm:text-4xl">قطعات یدکی {vehicle.name}</h1>
           <p className="mt-2 text-sm leading-7 text-white/80 sm:text-base">تمامی قطعات سازگار با خودروی انتخابی را مشاهده کنید.</p>
           <div className="mt-5"><Button asChild variant="onDark"><Link href={makerPath(base, maker)}><ArrowRight />تغییر خودرو</Link></Button></div>

@@ -1,7 +1,7 @@
 from io import BytesIO
 
 from apps.common.jalali import fa, money_fa, to_jalali
-from apps.common.pdf import INK, LIGHT, MUTED, NAVY, ORANGE, PersianPDF
+from apps.common.pdf import INK, LIGHT, MUTED, PersianPDF
 from apps.system_settings.models import FileAttachment
 from apps.system_settings.services import get_setting
 
@@ -14,7 +14,7 @@ def _money(value, unit):
 
 def _party(pdf, title, rows, x, y, width):
     pdf.set_xy(x, y)
-    pdf.ink(NAVY, 9, True)
+    pdf.ink(pdf.brand.text, 9, True)
     pdf.cell(width, 6, title, align="R")
     for i, text in enumerate(t for t in rows if t):
         pdf.set_xy(x, y + 7 + i * 5.2)
@@ -31,9 +31,9 @@ def render_invoice(invoice) -> bytes:
     pdf.footer_text = f"{company.get('name', '')}   {fa(invoice.number)}"
     pdf.add_page()
 
-    pdf.set_fill_color(*NAVY)
+    pdf.set_fill_color(*pdf.brand.main)
     pdf.rect(0, 0, pdf.w, 27, "F")
-    pdf.set_fill_color(*ORANGE)
+    pdf.set_fill_color(*pdf.brand.accent)
     pdf.rect(0, 27, pdf.w, 1.2, "F")
     right = 12
     logo = FileAttachment.objects.filter(pk=company["logo"]).first() if company.get("logo") else None
@@ -42,16 +42,16 @@ def render_invoice(invoice) -> bytes:
             pdf.image(BytesIO(handle.read()), x=pdf.w - 12 - 17, y=5, w=17, h=17, keep_aspect_ratio=True)
         right = 32
     pdf.set_xy(12, 6)
-    pdf.ink((255, 255, 255), 15, True)
+    pdf.ink(pdf.brand.on, 15, True)
     pdf.cell(pdf.w - 12 - right, 8, company.get("legal_name") or company.get("name", ""), align="R")
     pdf.set_xy(12, 15)
-    pdf.ink((205, 214, 226), 8.5)
+    pdf.ink(pdf.brand.on_soft, 8.5)
     pdf.cell(pdf.w - 12 - right, 6, "بازرگانی و توزیع قطعات خودرو", align="R")
     pdf.set_xy(12, 6)
-    pdf.ink((255, 255, 255), 13, True)
+    pdf.ink(pdf.brand.on, 13, True)
     pdf.cell(70, 8, invoice.get_document_type_display(), align="L")
     pdf.set_xy(12, 15)
-    pdf.ink((205, 214, 226), 8.5)
+    pdf.ink(pdf.brand.on_soft, 8.5)
     pdf.cell(90, 6, fa(f"تاریخ {to_jalali(invoice.issued_on)}"), align="L")
 
     pdf.set_y(33)
@@ -100,7 +100,7 @@ def render_invoice(invoice) -> bytes:
     pdf.ln(3)
     for label, value, strong in totals:
         y = pdf.get_y()
-        pdf.ink(NAVY if strong else INK, 9.5 if strong else 8.5, strong)
+        pdf.ink(pdf.brand.text if strong else INK, 9.5 if strong else 8.5, strong)
         if strong:
             pdf.set_fill_color(*LIGHT)
             pdf.rect(12, y, 82, 7.5, "F")

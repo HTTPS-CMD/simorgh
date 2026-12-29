@@ -187,7 +187,7 @@ export function ImageInput({ value, onChange, ...props }: Partial<Control> & { v
   };
   return (
     <div className="flex items-center gap-3">
-      {value && <img src={value} alt="" className="size-14 rounded-lg border bg-white object-contain" />}
+      {value && <img src={value} alt="" className="size-14 rounded-lg border bg-card object-contain" />}
       <div className="flex-1"><FileInput {...props} value={null} onChange={pick} accept="image/jpeg,image/png,image/webp" disabled={busy} />{busy && <p className="mt-1 text-xs text-muted" role="status">در حال بارگذاری…</p>}</div>
       {value && <Button variant="ghost" size="sm" onClick={() => onChange(null)}>حذف</Button>}
     </div>

@@ -21,7 +21,7 @@ export function InventoryPage() {
   const { can } = useSession();
   const [editing, setEditing] = useState<Schema["Inventory"] | null>(null);
   const columns: Column<Schema["Inventory"]>[] = [item, { key: "brand", header: "برند", cell: (i) => i.brand_name, hideOnMobile: true }, { key: "warehouse", header: "انبار", cell: (i) => i.warehouse_name }, { key: "physical", header: "فیزیکی", sort: "physical", end: true, cell: (i) => formatNumber(i.physical) }, { key: "reserved", header: "رزروشده", sort: "reserved", end: true, cell: (i) => formatNumber(i.reserved) },
-    { key: "safety", header: "ذخیرهٔ اطمینان", end: true, cell: (i) => formatNumber(i.safety_stock), hideOnMobile: true }, { key: "available", header: "قابل فروش", end: true, cell: (i) => <strong className={i.available <= 0 ? "text-bad" : "text-navy"}>{formatNumber(i.available)}</strong> }, { key: "low", header: "هشدار", cell: (i) => (i.available <= 0 ? <Badge tone="bad">ناموجود</Badge> : i.is_low ? <Badge tone="wait">کم‌موجود</Badge> : "-") }];
+    { key: "safety", header: "ذخیرهٔ اطمینان", end: true, cell: (i) => formatNumber(i.safety_stock), hideOnMobile: true }, { key: "available", header: "قابل فروش", end: true, cell: (i) => <strong className={i.available <= 0 ? "text-bad" : "text-title"}>{formatNumber(i.available)}</strong> }, { key: "low", header: "هشدار", cell: (i) => (i.available <= 0 ? <Badge tone="bad">ناموجود</Badge> : i.is_low ? <Badge tone="wait">کم‌موجود</Badge> : "-") }];
   return (
     <>
       <PageHeader title="موجودی انبار" description="قابل فروش یعنی موجودی فیزیکی منهای رزروشده و ذخیرهٔ اطمینان." />

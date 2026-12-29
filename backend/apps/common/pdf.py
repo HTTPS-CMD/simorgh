@@ -5,16 +5,18 @@ from django.conf import settings
 from django.http import HttpResponse
 from fpdf import FPDF
 
+from .colors import brand_colors
 from .jalali import fa
 
 FONTS = Path(settings.BASE_DIR) / "assets" / "fonts"
-NAVY, ORANGE, INK, MUTED, LIGHT = (2, 12, 121), (255, 124, 1), (52, 60, 71), (110, 119, 131), (244, 246, 248)
+INK, MUTED, LIGHT = (52, 60, 71), (110, 119, 131), (244, 246, 248)
 
 
 class PersianPDF(FPDF):
     footer_text = ""
 
     def __init__(self, orientation="P"):
+        self.brand = brand_colors()
         super().__init__(orientation=orientation, format="A4")
         self.add_font("Vazir", "", str(FONTS / "Vazirmatn-Regular.ttf"))
         self.add_font("Vazir", "B", str(FONTS / "Vazirmatn-Bold.ttf"))
@@ -58,8 +60,8 @@ class PersianPDF(FPDF):
 
     def table(self, headers, rows, widths, *, aligns=None, height=7, size=8):
         def head():
-            self.ink((255, 255, 255), size, True)
-            self.rtl_row(headers, widths, height + 1, aligns=dict.fromkeys(range(len(headers)), "C"), fill=NAVY, border=0)
+            self.ink(self.brand.on, size, True)
+            self.rtl_row(headers, widths, height + 1, aligns=dict.fromkeys(range(len(headers)), "C"), fill=self.brand.main, border=0)
             self.ink(INK, size)
 
         self.set_draw_color(218, 223, 229)

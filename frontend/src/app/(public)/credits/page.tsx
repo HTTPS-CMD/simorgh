@@ -24,5 +24,5 @@ const ROWS = [
   ["مرز استان‌ها", "Natural Earth", "Public domain", "https://www.naturalearthdata.com/"],
 ];
 export default function CreditsPage() {
-  return <><PageTitle title="منبع عکس‌ها و نقشه">عکس‌ها با مجوز آزاد استفاده و برش داده شده‌اند (در بعضی، پلاک خودرو محو شده است) و تصویر انبار یا کارکنان این شرکت نیستند.</PageTitle><ul className="wrap grid gap-x-10 py-10 md:grid-cols-2">{ROWS.map(([t, a, l, u]) => <li key={u} className="border-b py-4 last:border-0"><a href={u} rel="noreferrer" className="font-medium text-navy hover:underline">{t}</a><span className="block text-sm text-muted"><bdi>{a}</bdi>، <bdi>{l}</bdi></span></li>)}</ul></>;
+  return <><PageTitle title="منبع عکس‌ها و نقشه">عکس‌ها با مجوز آزاد استفاده و برش داده شده‌اند (در بعضی، پلاک خودرو محو شده است) و تصویر انبار یا کارکنان این شرکت نیستند.</PageTitle><ul className="wrap grid gap-x-10 py-10 md:grid-cols-2">{ROWS.map(([t, a, l, u]) => <li key={u} className="border-b py-4 last:border-0"><a href={u} rel="noreferrer" className="font-medium text-title hover:underline">{t}</a><span className="block text-sm text-muted"><bdi>{a}</bdi>، <bdi>{l}</bdi></span></li>)}</ul></>;
 }

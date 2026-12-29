@@ -11,12 +11,12 @@ export const buttonStyles = cva(
   {
     variants: {
       variant: {
-        primary: "bg-orange font-bold text-navy-deep hover:bg-[#ff9533] hover:shadow-[0_10px_24px_-12px_var(--color-orange)]",
-        navy: "bg-navy text-white hover:bg-navy-soft",
-        outline: "border border-line bg-white text-navy hover:border-navy/40 hover:bg-page",
-        ghost: "text-navy hover:bg-navy/6",
-        danger: "bg-bad text-white hover:bg-bad/90",
-        dangerOutline: "border border-bad/30 bg-white text-bad hover:bg-bad-soft",
+        primary: "bg-button font-bold text-button-ink hover:bg-button-hover hover:shadow-[0_10px_24px_-12px_var(--color-button)]",
+        navy: "bg-button2 text-button2-ink hover:bg-button2-hover",
+        outline: "border border-line bg-card text-title hover:border-navy/40 hover:bg-page",
+        ghost: "text-title hover:bg-navy/6",
+        danger: "bg-bad text-on-bad hover:bg-bad/90",
+        dangerOutline: "border border-bad/30 bg-card text-bad hover:bg-bad-soft",
         onDark: "border border-white/30 text-white hover:bg-white/10",
       },
       size: { sm: "h-9 px-3 text-sm", md: "h-11 px-5 text-sm", lg: "h-12 px-6 text-base", icon: "size-10", iconSm: "size-9" },

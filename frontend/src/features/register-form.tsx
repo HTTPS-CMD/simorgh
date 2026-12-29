@@ -57,9 +57,9 @@ export function RegisterForm({ provinces }: { provinces: Schema["Province"][] })
         router.push("/portal/registration");
       }}>
       <fieldset className="mt-8 border-t pt-6">
-        <legend className="float-start mb-1 w-full text-lg font-bold text-navy">تصویر مدارک</legend>
+        <legend className="float-start mb-1 w-full text-lg font-bold text-title">تصویر مدارک</legend>
         <p className="mb-4 text-sm text-muted">JPG، PNG یا PDF تا ۸ مگابایت. اگر الان آماده نیست، بعداً از پنل بفرستید.</p>
-        <div className="grid gap-4 sm:grid-cols-2">{DOCUMENT_KINDS.map(([kind, label]) => <div key={kind}><span className="mb-1.5 block text-sm font-medium text-navy">{label}</span><FileInput value={files[kind] ?? null} onChange={(file) => setFiles((f) => ({ ...f, [kind]: file }))} /></div>)}</div>
+        <div className="grid gap-4 sm:grid-cols-2">{DOCUMENT_KINDS.map(([kind, label]) => <div key={kind}><span className="mb-1.5 block text-sm font-medium text-title">{label}</span><FileInput value={files[kind] ?? null} onChange={(file) => setFiles((f) => ({ ...f, [kind]: file }))} /></div>)}</div>
       </fieldset>
     </AutoForm>
   );

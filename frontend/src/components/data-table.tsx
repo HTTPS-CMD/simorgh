@@ -84,7 +84,7 @@ export function DataTable<T extends { id: number | string }>({
     if (href) router.push(href(row));
     else onRow?.(row);
   };
-  const title = (c: Column<T>, row: T) => (href ? <Link href={href(row)} className="font-medium text-navy hover:underline">{c.cell(row)}</Link> : onRow ? <button type="button" onClick={() => onRow(row)} className="text-start font-medium text-navy hover:underline">{c.cell(row)}</button> : c.cell(row));
+  const title = (c: Column<T>, row: T) => (href ? <Link href={href(row)} className="font-medium text-title hover:underline">{c.cell(row)}</Link> : onRow ? <button type="button" onClick={() => onRow(row)} className="text-start font-medium text-title hover:underline">{c.cell(row)}</button> : c.cell(row));
   const main = columns.find((c) => c.primary) ?? columns[0];
 
   return (
@@ -127,7 +127,7 @@ export function DataTable<T extends { id: number | string }>({
                   {columns.map((c) => (
                     <th key={c.key} scope="col" className={cn("px-4 py-2.5 text-start font-medium whitespace-nowrap", c.end && "text-end")} aria-sort={c.sort ? (sort === c.sort ? "ascending" : sort === `-${c.sort}` ? "descending" : "none") : undefined}>
                       {c.sort ? (
-                        <button type="button" className="inline-flex items-center gap-1 hover:text-navy" onClick={() => update({ sort: sort === `-${c.sort}` ? c.sort! : `-${c.sort}` })}>
+                        <button type="button" className="inline-flex items-center gap-1 hover:text-title" onClick={() => update({ sort: sort === `-${c.sort}` ? c.sort! : `-${c.sort}` })}>
                           {c.header}{sort === c.sort ? <ArrowUp className="size-3.5" /> : sort === `-${c.sort}` ? <ArrowDown className="size-3.5" /> : <ArrowUpDown className="size-3.5 opacity-40" />}
                         </button>
                       ) : c.header}

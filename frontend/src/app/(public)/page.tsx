@@ -37,7 +37,7 @@ function Head({ id, title, text, href, link }: { id: string; title: string; text
   return (
     <Reveal className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 sm:mb-8">
       <div><h2 id={id} className="text-[1.7rem] font-black sm:text-5xl sm:leading-snug">{title}</h2>{text && <p className="mt-1.5 max-w-2xl text-muted sm:text-lg">{text}</p>}</div>
-      {href && <Link href={href} className="group inline-flex min-h-11 items-center gap-2 font-bold text-navy transition-colors hover:text-orange-ink">{link}<ArrowLeft className="size-4 transition-transform duration-300 group-hover:-translate-x-1" aria-hidden /></Link>}
+      {href && <Link href={href} className="group inline-flex min-h-11 items-center gap-2 font-bold text-title transition-colors hover:text-orange-ink">{link}<ArrowLeft className="size-4 transition-transform duration-300 group-hover:-translate-x-1" aria-hidden /></Link>}
     </Reveal>
   );
 }
@@ -69,8 +69,8 @@ export default async function HomePage() {
             {cars.map((v) => (
               <li key={v.id} className="w-60 shrink-0 ps-4 sm:w-80 sm:ps-6">
                 <Link href={vehicleHref(taxonomy, v.id)} className="group surface block overflow-hidden transition-shadow duration-300 hover:shadow-lift">
-                  <span className="block overflow-hidden bg-white"><img src={v.image!} alt={`${v.brand} ${v.name}`} loading="lazy" className="aspect-[3/2] w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105" /></span>
-                  <span className="flex items-center justify-between gap-2 bg-navy px-5 py-4 text-white transition-colors duration-300 group-hover:bg-orange group-hover:text-navy-deep"><span className="font-extrabold sm:text-lg">{v.name}</span><span className="text-sm">{v.product_count ? `${toFa(v.product_count)} قطعه` : v.brand}</span></span>
+                  <span className="block overflow-hidden bg-card"><img src={v.image!} alt={`${v.brand} ${v.name}`} loading="lazy" className="aspect-[3/2] w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105" /></span>
+                  <span className="flex items-center justify-between gap-2 bg-navy px-5 py-4 text-white transition-colors duration-300 group-hover:bg-orange group-hover:text-on-orange"><span className="font-extrabold sm:text-lg">{v.name}</span><span className="text-sm">{v.product_count ? `${toFa(v.product_count)} قطعه` : v.brand}</span></span>
                 </Link>
               </li>
             ))}
@@ -81,7 +81,7 @@ export default async function HomePage() {
       {facts.length > 0 && (
         <section className="wrap pt-10 sm:pt-14" aria-label="کاتالوگ در یک نگاه">
           <dl className="grid grid-cols-2 gap-y-8 border-y-2 border-navy/10 py-8 sm:py-12 lg:flex lg:justify-between">
-            {facts.map(([n, l]) => <div key={l} className="flex flex-col-reverse items-center gap-1 text-center lg:flex-1"><dt className="font-medium text-muted">{l}</dt><dd className="text-5xl font-black text-navy sm:text-7xl"><Count value={n} /></dd></div>)}
+            {facts.map(([n, l]) => <div key={l} className="flex flex-col-reverse items-center gap-1 text-center lg:flex-1"><dt className="font-medium text-muted">{l}</dt><dd className="text-5xl font-black text-title sm:text-7xl"><Count value={n} /></dd></div>)}
           </dl>
         </section>
       )}
@@ -101,7 +101,7 @@ export default async function HomePage() {
                     {c.image && <img src={c.image} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-108" />}
                     <span className="absolute inset-0 bg-linear-to-t from-navy-deep via-navy-deep/35 to-transparent" />
                     <span className="absolute inset-x-0 bottom-0 h-1.5 origin-right scale-x-0 bg-orange transition-transform duration-500 group-hover:scale-x-100" />
-                    <span className="absolute inset-x-0 bottom-0 p-4 text-white sm:p-6"><span className="block text-lg font-black sm:text-2xl">{c.name}</span><span className="mt-0.5 hidden truncate text-sm text-white/90 sm:block">{categories.filter((x) => x.parent === c.id).map((x) => x.name).join("، ")}</span></span>
+                    <span className="on-photo absolute inset-x-0 bottom-0 p-4 text-white sm:p-6"><span className="block text-lg font-black sm:text-2xl">{c.name}</span><span className="mt-0.5 hidden truncate text-sm text-white/90 sm:block">{categories.filter((x) => x.parent === c.id).map((x) => x.name).join("، ")}</span></span>
                   </Link>
                 </Reveal>
               </li>
@@ -123,14 +123,14 @@ export default async function HomePage() {
           <Glide seconds={brands.length * 7} back className="items-center">
             {[...brands, ...brands].map((b, i) => (
               <li key={i} className="shrink-0" aria-hidden={i >= brands.length || undefined}>
-                <Link href={brandPath(b)} tabIndex={i >= brands.length ? -1 : undefined} className="flex h-20 items-center gap-6 px-6 text-3xl font-black whitespace-nowrap text-navy transition-colors duration-200 hover:text-orange-ink sm:text-5xl">{b.logo ? <img src={b.logo} alt={b.name} loading="lazy" className="max-h-14 max-w-40 object-contain" /> : b.name}<Wheel feathers={10} className="moves size-7 animate-turn text-orange [animation-duration:9s] sm:size-9" /></Link>
+                <Link href={brandPath(b)} tabIndex={i >= brands.length ? -1 : undefined} className="flex h-20 items-center gap-6 px-6 text-3xl font-black whitespace-nowrap text-title transition-colors duration-200 hover:text-orange-ink sm:text-5xl">{b.logo ? <img src={b.logo} alt={b.name} loading="lazy" className="max-h-14 max-w-40 object-contain" /> : b.name}<Wheel feathers={10} className="moves size-7 animate-turn text-orange [animation-duration:9s] sm:size-9" /></Link>
               </li>
             ))}
           </Glide>
         </section>
       )}
 
-      <section className="mt-14 bg-white sm:mt-20" aria-labelledby="about">
+      <section className="mt-14 bg-card sm:mt-20" aria-labelledby="about">
         <div className="wrap grid gap-10 py-14 sm:py-24 lg:grid-cols-2 lg:items-center lg:gap-20">
           <Reveal className="relative">
             <Wheel lit={8} className="moves absolute -start-16 -bottom-16 size-64 animate-turn text-navy/12 [animation-duration:50s] sm:size-96" />
@@ -152,17 +152,17 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className={cn("relative isolate overflow-hidden bg-orange text-navy-deep", !covered.length && "mt-14")} aria-labelledby="contact">
-        <Wheel className="moves absolute -end-40 -bottom-72 -z-10 size-[52rem] animate-turn text-navy/8 [animation-duration:110s]" />
+      <section className={cn("relative isolate overflow-hidden area-cta", !covered.length && "mt-14")} aria-labelledby="contact">
+        <Wheel className="moves absolute -end-40 -bottom-72 -z-10 size-[52rem] animate-turn text-current/8 [animation-duration:110s]" />
         <div className="wrap grid gap-10 py-14 sm:py-24 lg:grid-cols-2 lg:gap-16">
           <Reveal>
-            <h2 id="contact" className="text-4xl font-black text-navy sm:text-7xl sm:leading-tight">همکار ما شوید</h2>
+            <h2 id="contact" className="text-4xl font-black text-current sm:text-7xl sm:leading-tight">همکار ما شوید</h2>
             <p className="mt-4 max-w-lg leading-8 font-medium sm:text-xl sm:leading-9">پیش از ثبت درخواست سؤالی دارید؟ پیام بگذارید تا واحد فروش پاسخ بدهد.</p>
             <div className="mt-7 flex flex-wrap gap-3"><Button asChild size="lg" variant="navy" className="h-14 px-8 text-lg"><Link href="/cooperate">ثبت درخواست همکاری</Link></Button><Button asChild size="lg" variant="outline" className="h-14 border-0 px-8 text-lg"><Link href="/contact">فرستادن پیام</Link></Button></div>
             {contacts.length > 0 && <dl className="mt-8 grid gap-4">{contacts.map((r) => <div key={r.label}><dt className="text-sm">{r.label}</dt><dd className="mt-0.5 font-bold">{r.href ? <a href={r.href} className="hover:underline"><bdi>{r.value}</bdi></a> : r.value}</dd></div>)}</dl>}
           </Reveal>
           <div className="grid gap-4 sm:grid-cols-2">
-            {GROUPS.map((g, i) => <Reveal key={g.title} delay={0.1 + i * 0.08} className="h-full"><div className="leaf-sm h-full bg-navy p-7 text-white"><h3 className="text-xl text-white">{g.title}</h3><ul className="mt-4 grid gap-2.5 leading-7 text-white/90">{g.items.map((x) => <li key={x} className="flex gap-3"><Wheel feathers={10} className="mt-1.5 size-4 shrink-0 text-orange" />{x}</li>)}</ul></div></Reveal>)}
+            {GROUPS.map((g, i) => <Reveal key={g.title} delay={0.1 + i * 0.08} className="h-full"><div className="leaf-sm h-full bg-navy p-7 text-white"><h3 className="text-xl text-white">{g.title}</h3><ul className="mt-4 grid gap-2.5 leading-7 text-white/90">{g.items.map((x) => <li key={x} className="flex gap-3"><Wheel feathers={10} className="mt-1.5 size-4 shrink-0 text-glow" />{x}</li>)}</ul></div></Reveal>)}
           </div>
         </div>
       </section>

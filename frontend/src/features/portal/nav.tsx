@@ -46,7 +46,7 @@ function TopNav({ items }: { items: NavItem[] }) {
             <li key={item.label}>
               {item.children ? (
                 <Menu trigger={<button type="button" className={row(on)}>{on && mark}<span className="relative">{item.label}</span><ChevronDown className="relative size-4 opacity-70" aria-hidden /></button>}>
-                  {item.children.map((c) => <MenuItem key={c.href} asChild><Link href={c.href} aria-current={under(path, c.href) ? "page" : undefined} className={under(path, c.href) ? "font-bold text-navy" : undefined}>{c.label}</Link></MenuItem>)}
+                  {item.children.map((c) => <MenuItem key={c.href} asChild><Link href={c.href} aria-current={under(path, c.href) ? "page" : undefined} className={under(path, c.href) ? "font-bold text-title" : undefined}>{c.label}</Link></MenuItem>)}
                 </Menu>
               ) : <Link href={item.href!} aria-current={on ? "page" : undefined} className={row(on)}>{on && mark}<span className="relative">{item.label}</span></Link>}
             </li>
@@ -62,15 +62,15 @@ function BottomNav({ onMore }: { onMore: () => void }) {
   const items: [string, string, LucideIcon][] = [["/portal", "خانه", House], ["/portal/catalog", "کاتالوگ", PackageSearch], ["/portal/cart", "سبد", ShoppingCart], ["/portal/orders", "سفارش‌ها", ReceiptText]];
   const cell = "relative flex h-15 w-full flex-col items-center justify-center gap-0.5 text-[0.7rem]";
   return (
-    <nav aria-label="دسترسی سریع" className="no-print fixed inset-x-0 bottom-0 z-40 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_rgb(2_12_121/0.08),0_-12px_32px_-20px_rgb(2_12_121/0.4)] backdrop-blur-md lg:hidden">
+    <nav aria-label="دسترسی سریع" className="no-print fixed inset-x-0 bottom-0 z-40 bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_color-mix(in_srgb,var(--color-navy)_8%,transparent),0_-12px_32px_-20px_color-mix(in_srgb,var(--color-navy)_40%,transparent)] backdrop-blur-md lg:hidden">
       <ul className="mx-auto grid max-w-xl grid-cols-5">
         {items.map(([href, label, Icon]) => {
           const on = under(path, href) || (href === "/portal/catalog" && under(path, "/portal/products"));
           return (
             <li key={href}>
-              <Link href={href} aria-current={on ? "page" : undefined} className={cn(cell, on ? "font-bold text-navy" : "text-muted")}>
+              <Link href={href} aria-current={on ? "page" : undefined} className={cn(cell, on ? "font-bold text-title" : "text-muted")}>
                 {on && <motion.span layoutId="bottom-nav" transition={SPRING.soft} className="absolute inset-x-4 top-0 h-0.75 rounded-b-full bg-orange" aria-hidden />}
-                <span className="relative"><Icon className="size-5.5" strokeWidth={on ? 2.1 : 1.7} aria-hidden />{href === "/portal/cart" && count > 0 && <span className="nums absolute -end-3 -top-1.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-orange px-1 text-[0.65rem] font-bold text-navy-deep"><Ticker value={toFa(count)} /></span>}</span>
+                <span className="relative"><Icon className="size-5.5" strokeWidth={on ? 2.1 : 1.7} aria-hidden />{href === "/portal/cart" && count > 0 && <span className="nums absolute -end-3 -top-1.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-orange px-1 text-[0.65rem] font-bold text-on-orange"><Ticker value={toFa(count)} /></span>}</span>
                 {label}
               </Link>
             </li>
@@ -96,8 +96,8 @@ export function PortalLayout({ children }: { children: React.ReactNode }) {
   const items = visibleItems(approved ? (user.customer?.customer_type === "technician" ? TECHNICIAN : RETAILER) : [{ label: "وضعیت ثبت‌نام", href: "/portal/registration" }], can);
   return (
     <div className="flex min-h-dvh flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">رفتن به محتوای صفحه</a>
-      <motion.header layoutRoot className="no-print sticky top-0 z-40 bg-navy text-white">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-card focus:px-4 focus:py-2">رفتن به محتوای صفحه</a>
+      <motion.header layoutRoot className="no-print sticky top-0 z-40 area-side">
         <div className="wrap flex h-16 items-center gap-3 lg:h-18">
           <Link href={approved ? "/portal" : "/portal/registration"} className="min-w-0 shrink-0 lg:me-3"><Logo name={name} src={settings?.["company.logo"]} light /></Link>
           <TopNav items={items} />
@@ -107,7 +107,7 @@ export function PortalLayout({ children }: { children: React.ReactNode }) {
             <Notifications onDark />
             {approved && <span className="hidden lg:block"><CartLink onDark /></span>}
             <Menu trigger={<Button variant="onDark" className="h-11 border-0 px-2" aria-label="حساب کاربری"><CircleUserRound className="size-6!" strokeWidth={1.5} /><span className="hidden max-w-40 truncate xl:block">{user.customer?.business_name || user.full_name}</span><ChevronDown className="hidden xl:block" /></Button>}>
-              <div className="border-b px-3 pt-1.5 pb-2.5"><p className="font-bold text-navy">{user.customer?.business_name || user.full_name}</p><p className="text-xs text-muted">{user.role_name}</p></div>
+              <div className="border-b px-3 pt-1.5 pb-2.5"><p className="font-bold text-title">{user.customer?.business_name || user.full_name}</p><p className="text-xs text-muted">{user.role_name}</p></div>
               <MenuItem asChild><Link href="/portal/profile"><KeyRound />حساب و رمز عبور</Link></MenuItem>
               <MenuItem asChild><Link href="/"><House />سایت شرکت</Link></MenuItem>
               <MenuItem onSelect={signOut} danger><LogOut />خروج</MenuItem>

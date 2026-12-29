@@ -27,10 +27,10 @@ export function VehicleCard({ vehicle: v, maker, index = 0 }: { vehicle: Taxonom
       <Link href={vehiclePath(base, maker, v)} className="group surface flex h-full flex-col overflow-hidden transition-shadow duration-300 hover:shadow-lift">
         <Morph id={`vehicle-${v.id}`} className="overflow-hidden"><VehicleImage src={v.image} name={`${maker.name} ${v.name}`} eager={index < 4} className="transition-transform duration-500 ease-out group-hover:scale-[1.035]" /></Morph>
         <span className="flex flex-1 flex-col p-3.5 sm:p-5">
-          <span className="text-base font-extrabold text-navy sm:text-xl">{v.name}</span>
+          <span className="text-base font-extrabold text-title sm:text-xl">{v.name}</span>
           {years && <span className="mt-0.5 text-xs text-muted sm:text-sm">مدل {years}</span>}
           {v.description && <span className="mt-2 line-clamp-2 text-sm leading-6">{v.description}</span>}
-          <span className={cn("mt-auto pt-3 text-xs font-bold sm:text-sm", v.product_count ? "text-navy" : "font-normal text-muted")}>{v.product_count ? `${toFa(v.product_count)} قطعهٔ سازگار` : "هنوز قطعه‌ای ثبت نشده"}</span>
+          <span className={cn("mt-auto pt-3 text-xs font-bold sm:text-sm", v.product_count ? "text-title" : "font-normal text-muted")}>{v.product_count ? `${toFa(v.product_count)} قطعهٔ سازگار` : "هنوز قطعه‌ای ثبت نشده"}</span>
         </span>
       </Link>
     </motion.div>
@@ -45,7 +45,7 @@ export function VehicleStep({ taxonomy, maker }: { taxonomy: Taxonomy; maker: Ma
     <div className="grid gap-6 sm:gap-8">
       <MakerRail taxonomy={taxonomy} current={maker} />
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-        <Morph id={`maker-${maker.id}`} className="grid size-18 shrink-0 place-items-center rounded-2xl bg-white shadow-card sm:size-24"><MakerLogo maker={maker} className="size-[62%] text-sm" /></Morph>
+        <Morph id={`maker-${maker.id}`} className="grid size-18 shrink-0 place-items-center rounded-2xl bg-card shadow-card sm:size-24"><MakerLogo maker={maker} className="size-[62%] text-sm" /></Morph>
         <div className="min-w-0 flex-1"><h1 className="text-2xl sm:text-4xl">خودروهای {maker.name}</h1><p className="mt-1 text-sm text-muted sm:text-base">{toFa(models.length)} مدل. خودرو را انتخاب کنید تا قطعات سازگار با آن را ببینید.</p></div>
         <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto">
           <label className="relative min-w-48 flex-1 lg:w-72"><span className="sr-only">جستجوی خودرو</span><Search className="pointer-events-none absolute start-3.5 top-1/2 size-4.5 -translate-y-1/2 text-muted" aria-hidden /><Input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="جستجوی خودرو" className="ps-10" /></label>

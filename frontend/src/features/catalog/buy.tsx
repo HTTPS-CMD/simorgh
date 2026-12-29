@@ -19,9 +19,9 @@ export function Quantity({ value, onChange, min = 1, max, label, className }: { 
   const commit = () => { if (draft !== null) { const n = Number(draft); if (n >= min) onChange(n); setDraft(null); } };
   return (
     <span className={cn("inline-flex items-center rounded-xl bg-page p-0.5", className)} onBlur={commit} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commit(); } }}>
-      <Button variant="ghost" size="icon" className="rounded-[0.65rem] bg-white shadow-card" aria-label="یکی بیشتر" disabled={max !== undefined && value >= max} onClick={() => onChange(value + 1)}><Plus /></Button>
+      <Button variant="ghost" size="icon" className="rounded-[0.65rem] bg-card shadow-card" aria-label="یکی بیشتر" disabled={max !== undefined && value >= max} onClick={() => onChange(value + 1)}><Plus /></Button>
       <NumberInput aria-label={label} value={draft ?? String(value)} onChange={setDraft} className="nums h-10 w-12 min-w-0 flex-1 border-0 bg-transparent px-0 text-center font-bold" />
-      <Button variant="ghost" size="icon" className="rounded-[0.65rem] bg-white shadow-card" aria-label="یکی کمتر" disabled={value <= min} onClick={() => onChange(value - 1)}><Minus /></Button>
+      <Button variant="ghost" size="icon" className="rounded-[0.65rem] bg-card shadow-card" aria-label="یکی کمتر" disabled={value <= min} onClick={() => onChange(value - 1)}><Minus /></Button>
     </span>
   );
 }
@@ -36,7 +36,7 @@ export function PriceTag({ product: p, large }: { product: PortalProduct; large?
   return (
     <span className="nums block">
       {Number(p.price.discount) > 0 && <s className="block text-xs text-muted">{money(p.price.list_price, false)}</s>}
-      <strong className={cn("block font-extrabold text-navy", large ? "text-3xl" : "text-[0.95rem] sm:text-lg")}>{money(p.price.unit_price)}</strong>
+      <strong className={cn("block font-extrabold text-title", large ? "text-3xl" : "text-[0.95rem] sm:text-lg")}>{money(p.price.unit_price)}</strong>
     </span>
   );
 }
@@ -59,7 +59,7 @@ function GuestBox({ id }: { id: number }) {
   const { user } = useSession();
   return (
     <div className="rounded-2xl bg-page p-5 sm:p-6">
-      <p className="flex items-start gap-3 font-bold text-navy"><LockKeyhole className="mt-1 size-5 shrink-0 text-orange-ink" aria-hidden />قیمت همکاری و موجودی فقط برای حساب‌های تأییدشده نمایش داده می‌شود.</p>
+      <p className="flex items-start gap-3 font-bold text-title"><LockKeyhole className="mt-1 size-5 shrink-0 text-orange-ink" aria-hidden />قیمت همکاری و موجودی فقط برای حساب‌های تأییدشده نمایش داده می‌شود.</p>
       <div className="mt-4 flex flex-wrap gap-2">
         {user ? <Button asChild variant="navy"><Link href={user.kind === "staff" ? "/admin" : "/portal/registration"}>{user.kind === "staff" ? "پنل مدیریت" : "وضعیت درخواست همکاری"}</Link></Button>
           : <><Button asChild><Link href={`/login?next=${encodeURIComponent(`/portal/products/${id}`)}`}>ورود و دیدن قیمت</Link></Button><Button asChild variant="outline"><Link href="/cooperate">درخواست همکاری</Link></Button></>}
@@ -80,13 +80,13 @@ function BuyPanel({ id }: { id: number }) {
     <div className="enter rounded-2xl bg-page p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3"><PriceTag product={p} large /><Stock product={p} className="text-sm" /></div>
       {p.price?.campaign && <p className="mt-2 text-sm font-medium text-orange-ink">{p.price.campaign}</p>}
-      {p.price && p.price.tiers.length > 0 && <table className="nums mt-4 w-full overflow-hidden rounded-xl bg-white text-sm"><caption className="mb-1.5 text-start text-xs text-muted">قیمت در خرید بیشتر</caption><tbody>{p.price.tiers.map((t) => <tr key={t.min_quantity} className="border-b last:border-0"><th scope="row" className="px-4 py-2.5 text-start font-normal">از {toFa(t.min_quantity)} {p.unit}</th><td className="px-4 py-2.5 text-end font-bold text-navy">{money(t.unit_price)}</td></tr>)}</tbody></table>}
+      {p.price && p.price.tiers.length > 0 && <table className="nums mt-4 w-full overflow-hidden rounded-xl bg-card text-sm"><caption className="mb-1.5 text-start text-xs text-muted">قیمت در خرید بیشتر</caption><tbody>{p.price.tiers.map((t) => <tr key={t.min_quantity} className="border-b last:border-0"><th scope="row" className="px-4 py-2.5 text-start font-normal">از {toFa(t.min_quantity)} {p.unit}</th><td className="px-4 py-2.5 text-end font-bold text-title">{money(t.unit_price)}</td></tr>)}</tbody></table>}
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <Quantity label="تعداد" value={quantity} min={minimum} onChange={setPicked} className="bg-white" />
+        <Quantity label="تعداد" value={quantity} min={minimum} onChange={setPicked} className="bg-card" />
         <Button size="lg" className="min-w-48 flex-1" loading={busy} disabled={!p.price || quantity > p.available_quantity} onClick={() => add(p, quantity)}>{!busy && <ShoppingCart />}افزودن به سبد</Button>
       </div>
       {quantity > p.available_quantity && p.available_quantity > 0 && <p className="mt-2 text-sm text-bad">موجودی قابل فروش {formatNumber(p.available_quantity)} {p.unit} است.</p>}
-      {have > 0 && <p className="enter mt-4 flex items-center gap-2 text-sm"><Check className="size-4 text-ok" aria-hidden /><span><Ticker value={toFa(have)} /> {p.unit} در سبد دارید.</span><Link href="/portal/cart" className="font-bold text-navy underline underline-offset-4">دیدن سبد</Link></p>}
+      {have > 0 && <p className="enter mt-4 flex items-center gap-2 text-sm"><Check className="size-4 text-ok" aria-hidden /><span><Ticker value={toFa(have)} /> {p.unit} در سبد دارید.</span><Link href="/portal/cart" className="font-bold text-title underline underline-offset-4">دیدن سبد</Link></p>}
     </div>
   );
 }

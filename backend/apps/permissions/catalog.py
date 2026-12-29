@@ -69,6 +69,7 @@ PERMISSIONS = {
     "site": ("سایت", {
         "content.manage": "مدیریت بنر و نوار اعلان",
         "seo.manage": "مدیریت سئو",
+        "theme.manage": "تغییر رنگ‌بندی سایت و پنل‌ها",
     }),
     "notifications": ("اطلاع‌رسانی", {"notifications.manage": "مدیریت پیامک و قالب‌ها"}),
     "integration": ("پارسیان", {

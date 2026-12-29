@@ -29,7 +29,7 @@ const SIZE = 24;
 const SORTS = [["", "تازه‌ترین"], ["name", "نام، الف تا ی"], ["-name", "نام، ی تا الف"], ["sku", "کد قطعه"]] as const;
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  return <fieldset className="border-t border-line/70 pt-5 first:border-0 first:pt-0"><legend className="float-start mb-2 w-full font-extrabold text-navy">{title}</legend><div className="clear-both">{children}</div></fieldset>;
+  return <fieldset className="border-t border-line/70 pt-5 first:border-0 first:pt-0"><legend className="float-start mb-2 w-full font-extrabold text-title">{title}</legend><div className="clear-both">{children}</div></fieldset>;
 }
 /** One choice in the category tree; the highlight slides to the active one. */
 function Choice({ on, onPick, label, count, group, inset }: { on: boolean; onPick: () => void; label: string; count?: number; group: string; inset?: boolean }) {
@@ -114,22 +114,22 @@ export function ProductBrowser({ taxonomy, vehicle, initial, categories, portal,
       <div id="results" className="scroll-mt-24">
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <SearchBox key={values.search ? "s" : "e"} value={values.search} onChange={(search) => set({ search })} placeholder="جستجو با نام یا کد قطعه" className="min-w-0 flex-[1_1_100%] sm:w-auto sm:flex-1" />
-          <Button variant="outline" className="flex-1 px-3 sm:flex-none sm:px-4 lg:hidden" onClick={() => setDrawer(true)}><SlidersHorizontal />فیلتر{chips.length > 0 && <span className="nums grid size-5 place-items-center rounded-full bg-orange text-xs font-bold text-navy-deep">{toFa(chips.length)}</span>}</Button>
+          <Button variant="outline" className="flex-1 px-3 sm:flex-none sm:px-4 lg:hidden" onClick={() => setDrawer(true)}><SlidersHorizontal />فیلتر{chips.length > 0 && <span className="nums grid size-5 place-items-center rounded-full bg-orange text-xs font-bold text-on-orange">{toFa(chips.length)}</span>}</Button>
           <span className="min-w-0 flex-1 sm:w-40 sm:flex-none"><Select aria-label="مرتب‌سازی" value={values.ordering} onChange={(e) => set({ ordering: e.target.value })}>{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></span>
-          <div role="group" aria-label="نوع نمایش" className="flex h-11 rounded-xl bg-white p-1 shadow-card">
+          <div role="group" aria-label="نوع نمایش" className="flex h-11 rounded-xl bg-card p-1 shadow-card">
             {([["", "نمایش کارتی", LayoutGrid], ["list", "نمایش فهرستی", Rows3]] as const).map(([view, label, Icon]) => {
               const on = list === (view === "list");
-              return <button key={label} type="button" aria-label={label} aria-pressed={on} onClick={() => set({ view })} className={cn("relative grid w-10 place-items-center rounded-lg transition-colors", on ? "text-white" : "text-muted hover:text-navy")}>{on && <motion.span layoutId="view" transition={SPRING.press} className="absolute inset-0 rounded-lg bg-navy" aria-hidden />}<Icon className="relative size-4.5" aria-hidden /></button>;
+              return <button key={label} type="button" aria-label={label} aria-pressed={on} onClick={() => set({ view })} className={cn("relative grid w-10 place-items-center rounded-lg transition-colors", on ? "text-white" : "text-muted hover:text-title")}>{on && <motion.span layoutId="view" transition={SPRING.press} className="absolute inset-0 rounded-lg bg-navy" aria-hidden />}<Icon className="relative size-4.5" aria-hidden /></button>;
             })}
           </div>
         </div>
         <div className="mb-4 flex min-h-9 flex-wrap items-center gap-2 text-sm">
-          <span className="me-1 font-bold text-navy" role="status">{data ? `${formatNumber(data.count)} قطعه` : "در حال جستجو…"}</span>
+          <span className="me-1 font-bold text-title" role="status">{data ? `${formatNumber(data.count)} قطعه` : "در حال جستجو…"}</span>
           <AnimatePresence mode="popLayout" initial={false}>
             {chips.map(([key, label, rest]) => (
-              <motion.button layout key={`${key}-${label}`} type="button" initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.85 }} transition={SPRING.press} onClick={() => set({ [key]: rest })} aria-label={`حذف فیلتر ${label}`} className="flex min-h-9 items-center gap-1.5 rounded-full bg-navy/8 ps-3.5 pe-2.5 text-navy transition-colors hover:bg-navy/14">{label}<X className="size-3.5" aria-hidden /></motion.button>
+              <motion.button layout key={`${key}-${label}`} type="button" initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.85 }} transition={SPRING.press} onClick={() => set({ [key]: rest })} aria-label={`حذف فیلتر ${label}`} className="flex min-h-9 items-center gap-1.5 rounded-full bg-navy/8 ps-3.5 pe-2.5 text-title transition-colors hover:bg-navy/14">{label}<X className="size-3.5" aria-hidden /></motion.button>
             ))}
-            {chips.length > 1 && <motion.button layout key="all" type="button" onClick={reset} className="min-h-9 px-2 font-medium text-muted underline underline-offset-4 hover:text-navy">حذف همه</motion.button>}
+            {chips.length > 1 && <motion.button layout key="all" type="button" onClick={reset} className="min-h-9 px-2 font-medium text-muted underline underline-offset-4 hover:text-title">حذف همه</motion.button>}
           </AnimatePresence>
         </div>
 

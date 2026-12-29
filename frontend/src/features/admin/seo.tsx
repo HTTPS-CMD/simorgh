@@ -71,14 +71,14 @@ function OverviewTab({ onEdit, onTab, onSettings }: { onEdit: (t: Target) => voi
       <div className="grid gap-6 xl:grid-cols-2">
         <Card title="سلامت سئوی سایت">
           <div className="flex flex-wrap items-center gap-6"><Ring value={data.score} /><ul className="grid min-w-60 flex-1 gap-2.5 text-sm">{data.checks.map((c) => (
-            <li key={c.text} className="flex items-start gap-2.5">{c.ok ? <CircleCheck className="mt-1 size-4.5 shrink-0 text-ok" aria-label="خوب" /> : <CircleAlert className="mt-1 size-4.5 shrink-0 text-bad" aria-label="نیاز به اقدام" />}<span className="flex-1">{c.text}</span>{!c.ok && c.tab.startsWith("seo_") && <button type="button" onClick={() => onSettings(c.tab)} className="shrink-0 font-bold text-navy underline underline-offset-4">درست کردن</button>}</li>
+            <li key={c.text} className="flex items-start gap-2.5">{c.ok ? <CircleCheck className="mt-1 size-4.5 shrink-0 text-ok" aria-label="خوب" /> : <CircleAlert className="mt-1 size-4.5 shrink-0 text-bad" aria-label="نیاز به اقدام" />}<span className="flex-1">{c.text}</span>{!c.ok && c.tab.startsWith("seo_") && <button type="button" onClick={() => onSettings(c.tab)} className="shrink-0 font-bold text-title underline underline-offset-4">درست کردن</button>}</li>
           ))}</ul></div>
         </Card>
         <Card title="امتیاز هر بخش"><ul className="grid gap-4">{data.kinds.map((k) => (
-          <li key={k.kind}><div className="flex justify-between gap-3 text-sm"><span className="font-bold text-navy">{KIND[k.kind]}</span><span className="text-muted">{toFa(k.with_keyword)} از {toFa(k.count)} کلیدواژه دارد، امتیاز {toFa(k.score)}</span></div><div className="mt-1.5 h-2 overflow-hidden rounded-full bg-page"><div className="h-full rounded-full bg-navy" style={{ width: `${k.score}%` }} /></div></li>
+          <li key={k.kind}><div className="flex justify-between gap-3 text-sm"><span className="font-bold text-title">{KIND[k.kind]}</span><span className="text-muted">{toFa(k.with_keyword)} از {toFa(k.count)} کلیدواژه دارد، امتیاز {toFa(k.score)}</span></div><div className="mt-1.5 h-2 overflow-hidden rounded-full bg-page"><div className="h-full rounded-full bg-navy" style={{ width: `${k.score}%` }} /></div></li>
         ))}</ul></Card>
       </div>
-      <Card title="از این‌ها شروع کنید" action={<Button variant="ghost" size="sm" onClick={() => onTab("items")}>همهٔ صفحه‌ها</Button>}><ul className="divide-y">{data.weak.map((w) => <li key={`${w.kind}-${w.key}`} className="flex items-center gap-4 py-2.5"><span className="min-w-0 flex-1"><span className="block font-medium text-navy">{w.name}</span><bdi dir="ltr" className="block text-end truncate text-xs text-muted">{readable(w.path)}</bdi></span><Score value={w.score} /><Button variant="outline" size="sm" onClick={() => onEdit(w)}><Pencil />ویرایش</Button></li>)}</ul></Card>
+      <Card title="از این‌ها شروع کنید" action={<Button variant="ghost" size="sm" onClick={() => onTab("items")}>همهٔ صفحه‌ها</Button>}><ul className="divide-y">{data.weak.map((w) => <li key={`${w.kind}-${w.key}`} className="flex items-center gap-4 py-2.5"><span className="min-w-0 flex-1"><span className="block font-medium text-title">{w.name}</span><bdi dir="ltr" className="block text-end truncate text-xs text-muted">{readable(w.path)}</bdi></span><Score value={w.score} /><Button variant="outline" size="sm" onClick={() => onEdit(w)}><Pencil />ویرایش</Button></li>)}</ul></Card>
     </div>
   );
 }
@@ -130,14 +130,14 @@ function Bulk() {
         const set = (name: keyof typeof own, value: string) => setDraft((d) => { const next = { ...d[r.key], [name]: value }; if (value === own[name]) delete next[name]; const all = { ...d, [r.key]: next }; if (!Object.keys(next).length) delete all[r.key]; return all; });
         return (
           <div key={r.key} className={cn("surface grid items-start gap-3 p-4 lg:grid-cols-[13rem_1.3fr_2fr_1fr]", draft[r.key] && "outline-2 outline-orange")}>
-            <div><p className="font-bold text-navy">{r.name}</p><div className="mt-1"><Score value={r.score} /></div></div>
+            <div><p className="font-bold text-title">{r.name}</p><div className="mt-1"><Score value={r.score} /></div></div>
             <Input aria-label={`عنوان ${r.name}`} maxLength={200} value={now.title} placeholder={r.title} onChange={(e) => set("title", e.target.value)} />
             <Textarea aria-label={`توضیح ${r.name}`} rows={2} maxLength={400} value={now.description} placeholder={r.description} onChange={(e) => set("description", e.target.value)} />
             <Input aria-label={`کلیدواژهٔ ${r.name}`} maxLength={100} value={now.keyword} placeholder="کلیدواژه" onChange={(e) => set("keyword", e.target.value)} />
           </div>
         );
       })}</div>
-      <div className="sticky bottom-3 z-10 mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3 shadow-lift">
+      <div className="sticky bottom-3 z-10 mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-card p-3 shadow-lift">
         <Button loading={busy} disabled={!changed} onClick={save}>ذخیرهٔ {changed ? `${toFa(changed)} صفحه` : "تغییرها"}</Button>{changed > 0 && <Button variant="ghost" onClick={() => setDraft({})}>کنار گذاشتن</Button>}
         {pages > 1 && <span className="ms-auto flex items-center gap-2 text-sm"><Button variant="outline" size="sm" disabled={page <= 1} onClick={() => move(() => setPage(page - 1))}>قبلی</Button>{toFa(page)} از {toFa(pages)}<Button variant="outline" size="sm" disabled={page >= pages} onClick={() => move(() => setPage(page + 1))}>بعدی</Button></span>}
       </div>
@@ -183,7 +183,7 @@ const ICON = { good: [CircleCheck, "text-ok", "خوب"], ok: [CircleMinus, "text
 const GROUP: Record<string, string> = { keyword: "کلیدواژه", title: "عنوان", description: "توضیح", content: "محتوا", social: "اشتراک‌گذاری", index: "ایندکس" };
 
 const Counter = ({ text, low, high }: { text: string; low: number; high: number }) => <span className={cn("text-xs", text.length < low || text.length > high ? "text-wait" : "text-ok")}>{toFa(text.length)} نویسه، بهتر است {toFa(low)} تا {toFa(high)} باشد</span>;
-const Tokens = ({ onPick }: { onPick: (variable: string) => void }) => <div className="mt-2 flex flex-wrap gap-1.5">{VARIABLES.map(([v, label]) => <button key={v} type="button" onClick={() => onPick(v)} className="min-h-7 rounded-full bg-page px-2.5 text-xs text-navy transition-colors hover:bg-orange-soft">{label}</button>)}</div>;
+const Tokens = ({ onPick }: { onPick: (variable: string) => void }) => <div className="mt-2 flex flex-wrap gap-1.5">{VARIABLES.map(([v, label]) => <button key={v} type="button" onClick={() => onPick(v)} className="min-h-7 rounded-full bg-page px-2.5 text-xs text-title transition-colors hover:bg-orange-soft">{label}</button>)}</div>;
 
 function Editor({ target, onClose }: { target: Target; onClose: () => void }) {
   const client = useQueryClient(), params = { kind: target.kind, key: target.key };
@@ -219,7 +219,7 @@ function Editor({ target, onClose }: { target: Target; onClose: () => void }) {
           <Tabs value={tab} onChange={setTab} items={[{ value: "main", label: "عمومی" }, { value: "social", label: "شبکه‌های اجتماعی" }, { value: "advanced", label: "پیشرفته" }]} />
           {tab === "main" ? (
             <div className="grid gap-4">
-              <div className="rounded-xl border bg-white p-4" aria-label="پیش‌نمایش گوگل" role="group"><p className="truncate text-xs text-muted" dir="ltr"><bdi>{typeof window === "undefined" ? "" : window.location.host}{readable(stored.path)}</bdi></p><p className="mt-1 line-clamp-2 text-lg leading-7 text-[#1a0dab]">{seen.title}</p><p className="mt-1 line-clamp-3 text-sm leading-6 text-ink">{seen.description}</p></div>
+              <div className="rounded-xl border bg-card p-4" aria-label="پیش‌نمایش گوگل" role="group"><p className="truncate text-xs text-muted" dir="ltr"><bdi>{typeof window === "undefined" ? "" : window.location.host}{readable(stored.path)}</bdi></p><p className="mt-1 line-clamp-2 text-lg leading-7 text-[#1a0dab]">{seen.title}</p><p className="mt-1 line-clamp-3 text-sm leading-6 text-ink">{seen.description}</p></div>
               <Field label="کلیدواژهٔ اصلی" hint="عبارتی که دوست دارید این صفحه با آن پیدا شود." error={errors.keyword}>{(p) => <Input {...p} maxLength={100} value={now.keyword} onChange={(e) => set({ keyword: e.target.value })} />}</Field>
               <div><Field label="عنوان سئو" error={errors.title}>{(p) => <Input {...p} maxLength={200} value={now.title} placeholder={seen.title} onChange={(e) => set({ title: e.target.value })} />}</Field><Counter text={seen.title} low={30} high={60} /><Tokens onPick={(v) => insert("title", v)} /></div>
               <div><Field label="توضیح متا" error={errors.description}>{(p) => <Textarea {...p} rows={3} maxLength={400} value={now.description} placeholder={seen.description} onChange={(e) => set({ description: e.target.value })} />}</Field><Counter text={seen.description} low={80} high={160} /><Tokens onPick={(v) => insert("description", v)} /></div>
@@ -227,7 +227,7 @@ function Editor({ target, onClose }: { target: Target; onClose: () => void }) {
             </div>
           ) : tab === "social" ? (
             <div className="grid gap-4">
-              <div className="overflow-hidden rounded-xl border bg-white" role="group" aria-label="پیش‌نمایش شبکه‌های اجتماعی">{seen.image ? <img src={seen.image} alt="" className="aspect-[1.91/1] w-full object-cover" /> : <div className="grid aspect-[1.91/1] place-items-center bg-page text-sm text-muted">تصویری انتخاب نشده است</div>}<div className="p-4"><p className="font-bold text-navy">{seen.og_title}</p><p className="mt-1 line-clamp-2 text-sm text-muted">{seen.og_description}</p></div></div>
+              <div className="overflow-hidden rounded-xl border bg-card" role="group" aria-label="پیش‌نمایش شبکه‌های اجتماعی">{seen.image ? <img src={seen.image} alt="" className="aspect-[1.91/1] w-full object-cover" /> : <div className="grid aspect-[1.91/1] place-items-center bg-page text-sm text-muted">تصویری انتخاب نشده است</div>}<div className="p-4"><p className="font-bold text-title">{seen.og_title}</p><p className="mt-1 line-clamp-2 text-sm text-muted">{seen.og_description}</p></div></div>
               <Field label="تصویر اشتراک‌گذاری" hint="۱۲۰۰ در ۶۳۰ پیکسل.">{(p) => <ImageInput {...p} value={now.og_image} onChange={(og_image) => set({ og_image })} />}</Field>
               <Field label="عنوان اشتراک‌گذاری">{(p) => <Input {...p} maxLength={200} value={now.og_title} placeholder={seen.title} onChange={(e) => set({ og_title: e.target.value })} />}</Field>
               <Field label="توضیح اشتراک‌گذاری">{(p) => <Textarea {...p} rows={3} maxLength={400} value={now.og_description} placeholder={seen.description} onChange={(e) => set({ og_description: e.target.value })} />}</Field>

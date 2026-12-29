@@ -2941,6 +2941,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/theme/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin_theme_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["admin_theme_partial_update"];
+        trace?: never;
+    };
     "/api/admin/uploads/": {
         parameters: {
             query?: never;
@@ -4044,6 +4060,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/theme/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["public_theme_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/vehicles/{id}/categories/": {
         parameters: {
             query?: never;
@@ -4871,9 +4903,10 @@ export interface components {
          *     * `roles.manage` - roles.manage
          *     * `seo.manage` - seo.manage
          *     * `settings.manage` - settings.manage
+         *     * `theme.manage` - theme.manage
          * @enum {string}
          */
-        ExtraPermissionsEnum: "accounting.close" | "accounting.post" | "accounting.view" | "audit.view" | "bank.manage" | "bank.view" | "campaigns.manage" | "campaigns.view" | "catalog.manage" | "checks.manage" | "checks.view" | "contact.view" | "content.manage" | "credits.manage" | "credits.view" | "customers.create" | "customers.update" | "customers.view" | "employees.manage" | "finance.view" | "integration.manage" | "integration.view" | "inventory.adjust" | "inventory.issue" | "inventory.receive" | "inventory.settings" | "inventory.view" | "invoices.create" | "invoices.return" | "invoices.view" | "notifications.manage" | "orders.approve" | "orders.cancel" | "orders.changes" | "orders.create" | "orders.fulfill" | "orders.notes" | "orders.reject" | "orders.view" | "payments.approve" | "payments.create" | "payments.view" | "prices.update" | "prices.view" | "products.create" | "products.delete" | "products.import" | "products.update" | "products.view" | "registrations.review" | "reports.employees" | "reports.finance" | "reports.inventory" | "reports.sales" | "roles.manage" | "seo.manage" | "settings.manage";
+        ExtraPermissionsEnum: "accounting.close" | "accounting.post" | "accounting.view" | "audit.view" | "bank.manage" | "bank.view" | "campaigns.manage" | "campaigns.view" | "catalog.manage" | "checks.manage" | "checks.view" | "contact.view" | "content.manage" | "credits.manage" | "credits.view" | "customers.create" | "customers.update" | "customers.view" | "employees.manage" | "finance.view" | "integration.manage" | "integration.view" | "inventory.adjust" | "inventory.issue" | "inventory.receive" | "inventory.settings" | "inventory.view" | "invoices.create" | "invoices.return" | "invoices.view" | "notifications.manage" | "orders.approve" | "orders.cancel" | "orders.changes" | "orders.create" | "orders.fulfill" | "orders.notes" | "orders.reject" | "orders.view" | "payments.approve" | "payments.create" | "payments.view" | "prices.update" | "prices.view" | "products.create" | "products.delete" | "products.import" | "products.update" | "products.view" | "registrations.review" | "reports.employees" | "reports.finance" | "reports.inventory" | "reports.sales" | "roles.manage" | "seo.manage" | "settings.manage" | "theme.manage";
         History: {
             readonly id: number;
             from_status?: string;
@@ -13277,6 +13310,60 @@ export interface operations {
             };
         };
     };
+    admin_theme_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    admin_theme_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+                "application/x-www-form-urlencoded": {
+                    [key: string]: unknown;
+                };
+                "multipart/form-data": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     admin_uploads_create: {
         parameters: {
             query?: never;
@@ -15168,6 +15255,27 @@ export interface operations {
         };
     };
     public_taxonomy_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    public_theme_retrieve: {
         parameters: {
             query?: never;
             header?: never;

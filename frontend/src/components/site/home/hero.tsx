@@ -12,9 +12,9 @@ import { toFa } from "@/lib/format";
 import { StillButton } from "./still";
 
 const LOOK = {
-  blue: { bg: "#020c79", text: "text-white", accent: "text-orange", soft: "text-white/85", wheel: "text-white/7", ring: "border-white/25 hover:bg-white/12", track: "bg-white/25" },
-  orange: { bg: "#ff7c01", text: "text-navy-deep", accent: "text-white", soft: "text-navy-deep", wheel: "text-navy/12", ring: "border-navy/30 hover:bg-navy/10", track: "bg-navy/25" },
-  light: { bg: "#e6e9fb", text: "text-navy", accent: "text-orange-ink", soft: "text-ink", wheel: "text-navy/8", ring: "border-navy/20 hover:bg-navy/8", track: "bg-navy/15" },
+  blue: { area: "area-blue", accent: "text-glow", soft: "text-white/85", wheel: "text-white/7", ring: "border-white/25 hover:bg-white/12", track: "bg-white/25" },
+  orange: { area: "area-flame", accent: "text-glow", soft: "", wheel: "text-current/12", ring: "border-current/30 hover:bg-current/10", track: "bg-current/25" },
+  light: { area: "area-pale", accent: "text-glow", soft: "text-ink", wheel: "text-navy/8", ring: "border-navy/20 hover:bg-navy/8", track: "bg-navy/15" },
 } as const;
 const line = { hidden: { opacity: 0, y: 36 }, shown: { opacity: 1, y: 0, transition: SPRING.soft } };
 
@@ -25,7 +25,7 @@ export function Hero({ banners, seconds, notices, noticeSeconds, heading }: { ba
   const go = (step: number) => setAt((i) => (i + step + banners.length) % banners.length);
   return (
     <section aria-roledescription={many ? "carousel" : undefined} aria-label="پیشنهادها و خبرها" className="group/hero relative overflow-x-clip">
-      <motion.div className={cn("relative isolate touch-pan-y overflow-hidden pb-14 sm:pb-20", look.text)} initial={false} animate={{ backgroundColor: look.bg }} transition={{ duration: 0.6 }}
+      <motion.div className={cn("relative isolate touch-pan-y overflow-hidden pb-14 transition-colors duration-500 sm:pb-20", look.area)}
         onPanEnd={(_, info) => { if (many && Math.abs(info.offset.x) > 70 && Math.abs(info.offset.x) > Math.abs(info.offset.y) * 1.5) go(info.offset.x > 0 ? 1 : -1); }}>
         <div className="pointer-events-none absolute -end-[22rem] -top-[14rem] -z-10 size-[58rem] sm:-end-52 lg:-end-32 lg:-top-32"><Wheel className={cn("moves size-full animate-turn transition-colors duration-500 [animation-duration:120s]", look.wheel)} /></div>
         <div className="wrap pt-6 sm:pt-9"><h1 className={cn("text-sm font-bold sm:text-base", look.soft)}>{heading}</h1></div>
@@ -48,7 +48,7 @@ export function Hero({ banners, seconds, notices, noticeSeconds, heading }: { ba
                 {(slide.image || slide.art !== "none") && (
                   <motion.div variants={{ hidden: { opacity: 0, scale: 0.9, rotate: -4 }, shown: { opacity: 1, scale: 1, rotate: 0, transition: SPRING.soft } }} className="relative mx-auto w-full max-w-[36rem]">
                     {slide.image && <picture>{slide.mobile_image && <source media="(max-width: 640px)" srcSet={slide.mobile_image} />}<img src={slide.image} alt="" fetchPriority={at === 0 ? "high" : undefined} className="leaf aspect-[16/10] w-full object-cover lg:aspect-[5/4]" /></picture>}
-                    <PartArt kind={slide.art} className={cn(slide.theme === "orange" && !slide.image && "[--art:#020c79]", "drop-shadow-[0_18px_24px_rgb(1_7_77/0.35)]", slide.image ? "absolute -start-2 -bottom-8 w-[38%] sm:-start-10 lg:-start-14" : "mx-auto w-3/5")} />
+                    <PartArt kind={slide.art} className={cn(slide.theme === "orange" && !slide.image && "[--art:var(--color-flame-ink)]", "drop-shadow-[0_18px_24px_color-mix(in_srgb,var(--color-navy-deep)_35%,transparent)]", slide.image ? "absolute -start-2 -bottom-8 w-[38%] sm:-start-10 lg:-start-14" : "mx-auto w-3/5")} />
                   </motion.div>
                 )}
               </div>
@@ -96,7 +96,7 @@ function NoticeBar({ notices, seconds, dark }: { notices: Notice[]; seconds: num
     </ul>
   );
   return (
-    <div role="region" aria-label="اعلان‌ها" className={cn("relative z-10 -mt-7 w-full overflow-hidden text-base font-extrabold whitespace-nowrap shadow-lift transition-colors duration-500 sm:-ms-[1%] sm:w-[102%] sm:-rotate-1 sm:text-lg", dark ? "bg-navy text-white" : "bg-orange text-navy-deep")}>
+    <div role="region" aria-label="اعلان‌ها" className={cn("relative z-10 -mt-7 w-full overflow-hidden text-base font-extrabold whitespace-nowrap shadow-lift transition-colors duration-500 sm:-ms-[1%] sm:w-[102%] sm:-rotate-1 sm:text-lg", dark ? "bg-notice-alt text-notice-alt-ink" : "bg-notice text-notice-ink")}>
       <div className="moves flex w-max animate-glide focus-within:[animation-play-state:paused] hover:[animation-play-state:paused]" style={{ animationDuration: `${seconds}s` }}>{copy(false)}{copy(true)}</div>
     </div>
   );

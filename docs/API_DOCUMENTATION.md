@@ -1,6 +1,6 @@
 # مستندات API
 
-سند کامل و آزمایش‌پذیر (Swagger) در `/api/docs/` و فایل OpenAPI در `/api/schema/` است. فهرست پایین از همان تولید شده و 315 عملیات دارد.
+سند کامل و آزمایش‌پذیر (Swagger) در `/api/docs/` و فایل OpenAPI در `/api/schema/` است. فهرست پایین از همان تولید شده و 318 عملیات دارد.
 
 ## قراردادها
 
@@ -469,3 +469,11 @@
 - `GET` `/api/public/seo/meta/`
 - `GET POST` `/api/public/seo/redirects/`
 - `GET` `/api/public/seo/sitemap/`
+
+**public/theme**
+
+- `GET` `/api/public/theme/`
+
+**admin/theme**
+
+- `GET PATCH` `/api/admin/theme/`

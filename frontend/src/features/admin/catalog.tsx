@@ -24,7 +24,7 @@ type Prices = { base: string | null; retailer: string | null; technician: string
 type Product = Omit<Schema["Product"], "prices"> & { prices: Prices | null };
 const PRODUCT_STATUS = [["active", "فعال"], ["inactive", "غیرفعال"], ["discontinued", "توقف عرضه"]] as const;
 const active = <T extends { is_active?: boolean }>(): Column<T> => ({ key: "active", header: "وضعیت", cell: (r) => <Status value={r.is_active ? "active" : "off"} label={r.is_active ? "فعال" : "غیرفعال"} /> });
-const thumb = (src?: string | null) => (src ? <img src={src} alt="" className="size-9 rounded-lg border bg-white object-contain" /> : null);
+const thumb = (src?: string | null) => (src ? <img src={src} alt="" className="size-9 rounded-lg border bg-card object-contain" /> : null);
 const withImage = (src: string | null | undefined, name: string) => <span className="inline-flex items-center gap-3">{thumb(src)}{name}</span>;
 
 export function Brands() {
