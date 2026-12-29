@@ -2,7 +2,7 @@ import uuid
 
 from django.db.models import DecimalField, Q, Sum, Value
 from django.db.models.functions import Coalesce
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_serializer
 from rest_framework import mixins, serializers, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -17,6 +17,7 @@ from .services import bank_balances, set_period_closed
 ZERO = Value(0, DecimalField(max_digits=20, decimal_places=0))
 
 
+@extend_schema_serializer(component_name="ChartAccount")
 class AccountSerializer(serializers.ModelSerializer):
     account_type_display = serializers.CharField(source="get_account_type_display", read_only=True)
     debit = serializers.DecimalField(20, 0, read_only=True, default=0)

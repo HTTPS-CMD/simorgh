@@ -63,7 +63,11 @@ class OrderListSerializer(serializers.ModelSerializer):
     status_display = serializers.CharField(source="get_status_display")
     payment_status_display = serializers.CharField(source="get_payment_status_display")
     payment_method_display = serializers.CharField(source="get_payment_method_display")
-    item_count = serializers.IntegerField(default=0)
+    item_count = serializers.SerializerMethodField()
+
+    def get_item_count(self, obj) -> int:
+        annotated = getattr(obj, "item_count", None)
+        return len(obj.items.all()) if annotated is None else annotated
 
     class Meta:
         model = Order
