@@ -1,0 +1,46 @@
+[project]
+name = "simorgh-backend"
+version = "1.0.0"
+description = "Iranian Part Simorgh B2B commerce and ERP backend"
+requires-python = ">=3.12"
+dependencies = [
+    "celery>=5.7.0",
+    "cryptography>=51.0.1",
+    "django>=5.2,<5.3",
+    "django-environ>=0.14.0",
+    "django-filter>=26.2",
+    "djangorestframework>=3.18.3",
+    "drf-spectacular>=0.30.0",
+    "fpdf2>=2.9.0",
+    "gunicorn>=27.0.1",
+    "jdatetime>=6.1.1",
+    "openpyxl>=3.1.5",
+    "pillow>=13.0.0",
+    "psycopg[binary]>=3.3.11",
+    "redis>=8.2.1",
+    "requests>=2.34.2",
+    "tzdata>=2026.6",
+    "uharfbuzz>=0.57.0",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+extend-exclude = ["*/migrations/*"]
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ"]
+ignore = ["E501", "DJ001", "B904"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-django>=4.14.0",
+    "pytest-xdist>=3.9.0",
+    "responses>=0.26.3",
+    "ruff>=0.17.8",
+]

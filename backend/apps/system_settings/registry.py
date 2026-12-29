@@ -1,0 +1,30 @@
+"""Declares every setting: key -> (group, label, type, default, public)."""
+
+SETTINGS = {
+    "company.name": ("company", "نام شرکت", "text", "ایرانیان پارت سیمرغ", True),
+    "company.legal_name": ("company", "نام حقوقی", "text", "", True),
+    "company.national_id": ("company", "شناسه ملی", "text", "", False),
+    "company.economic_code": ("company", "کد اقتصادی", "text", "", False),
+    "company.registration_number": ("company", "شماره ثبت", "text", "", False),
+    "company.phone": ("company", "تلفن", "text", "", True),
+    "company.mobile": ("company", "موبایل پشتیبانی", "text", "", True),
+    "company.email": ("company", "ایمیل", "text", "", True),
+    "company.address": ("company", "نشانی", "textarea", "", True),
+    "company.postal_code": ("company", "کد پستی", "text", "", False),
+    "company.working_hours": ("company", "ساعات کاری", "text", "", True),
+    "company.about": ("company", "متن معرفی شرکت", "textarea", "", True),
+    "company.logo": ("company", "لوگوی رسمی", "image", None, True),
+    "distribution.provinces": ("company", "استان‌های تحت پوشش", "provinces", [], True),
+    "money.display_unit": ("sales", "واحد نمایش پول", "choice:toman|تومان,rial|ریال", "toman", True),
+    "sales.tax_rate": ("sales", "نرخ مالیات (درصد)", "decimal", "0", False),
+    "sales.default_shipping": ("sales", "هزینه حمل پیش‌فرض (ریال)", "decimal", "0", False),
+    "sales.auto_invoice_on_ship": ("sales", "صدور خودکار فاکتور هنگام ارسال", "boolean", True, False),
+    "inventory.deduct_on": ("sales", "زمان کسر قطعی موجودی", "choice:shipment|حواله خروج,invoice|صدور فاکتور", "shipment", False),
+    "checks.reminder_days": ("finance", "یادآوری چک، چند روز قبل", "integer", 3, False),
+    "invoice.footer": ("finance", "یادداشت پایین فاکتور", "textarea", "", False),
+    "sms.enabled": ("sms", "ارسال پیامک فعال باشد", "boolean", False, False),
+    "sms.provider": ("sms", "سرویس پیامک", "choice:kavenegar|کاوه‌نگار", "kavenegar", False),
+    "sms.sender": ("sms", "شماره فرستنده", "text", "", False),
+    "sms.api_key": ("sms", "کلید سرویس پیامک", "secret", "", False),
+}
+GROUPS = {"company": "مشخصات شرکت", "sales": "فروش و انبار", "finance": "مالی و فاکتور", "sms": "پیامک"}
