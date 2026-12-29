@@ -8,3 +8,6 @@ PARSIAN_ALLOW_MOCK = True
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"].update(  # noqa: F405
     {"anon": "3000/min", "user": "6000/min", "login": "100/min", "registration": "200/hour"}
 )
+
+# runserver uses a new thread per browser connection; persistent connections would pile up until PostgreSQL refuses more.
+DATABASES["default"]["CONN_MAX_AGE"] = 0  # noqa: F405

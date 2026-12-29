@@ -1,3 +1,4 @@
+import re
 from datetime import date, datetime, timedelta
 
 import jdatetime
@@ -7,8 +8,16 @@ FA_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"]
 
 
+CODE = re.compile(r"[0-9.,/_-]*[A-Za-z][A-Za-z0-9./_-]*")
+
+
 def fa(value) -> str:
-    return str(value).translate(FA_DIGITS)
+    """Persian digits, except inside codes such as INV-1405-000012, which people search for and retype."""
+    text, out, end = str(value), [], 0
+    for match in CODE.finditer(text):
+        out += [text[end:match.start()].translate(FA_DIGITS), match.group()]
+        end = match.end()
+    return "".join([*out, text[end:].translate(FA_DIGITS)])
 
 
 def _local_date(value) -> date:

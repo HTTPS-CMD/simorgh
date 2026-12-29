@@ -89,7 +89,7 @@ def render_invoice(invoice) -> bytes:
         if invoice.discount_total:
             totals.append(("تخفیف", invoice.discount_total, False))
         if invoice.tax_total:
-            totals.append((f"مالیات ({fa(invoice.tax_rate.normalize().to_integral() if invoice.tax_rate == int(invoice.tax_rate) else invoice.tax_rate)}٪)", invoice.tax_total, False))
+            totals.append((f"مالیات ({fa(f'{invoice.tax_rate:f}'.rstrip('0').rstrip('.'))}٪)", invoice.tax_total, False))
         if invoice.shipping_cost:
             totals.append(("هزینه حمل", invoice.shipping_cost, False))
         totals.append((f"مبلغ کل ({unit_name})", invoice.total, True))

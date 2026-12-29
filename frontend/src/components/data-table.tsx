@@ -1,5 +1,5 @@
 "use client";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Download, Search, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -54,7 +54,8 @@ export function DataTable<T extends { id: number | string }>({
   const { data, error, refetch, isPending, isPlaceholderData } = useQuery({
     queryKey: ["list", endpoint, query, page, size],
     queryFn: ({ signal }) => api<Page<T>>(endpoint, { params: { ...query, page, page_size: size }, signal }),
-    placeholderData: keepPreviousData,
+    // Keep the old rows while paging or filtering, but never show the rows of another list.
+    placeholderData: (previous, last) => (last?.queryKey[1] === endpoint ? previous : undefined),
   });
   const rows = data?.results ?? [];
   const pages = Math.max(1, Math.ceil((data?.count ?? 0) / size));
@@ -117,7 +118,7 @@ export function DataTable<T extends { id: number | string }>({
         <div className="grid gap-3 p-4" role="status" aria-label="در حال بارگذاری">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-9" />)}</div>
       ) : rows.length === 0 ? <Empty title={used || read("q") ? "با این جستجو و فیلتر موردی پیدا نشد" : empty}>{!used && !read("q") && emptyHint}</Empty> : (
         <div className={cn("transition-opacity", isPlaceholderData && "opacity-60")}>
-          <div className="hidden overflow-x-auto md:block">
+          <div className="hidden overflow-x-auto lg:block">
             <table className="w-full text-sm">
               <thead className="bg-page/70 text-xs text-muted">
                 <tr>
@@ -146,7 +147,7 @@ export function DataTable<T extends { id: number | string }>({
               </tbody>
             </table>
           </div>
-          <ul className="divide-y md:hidden">
+          <ul className="divide-y md:grid md:grid-cols-2 md:gap-x-6 lg:hidden">
             {rows.map((row) => (
               <li key={row.id} onClick={(e) => open(e, row)} className="p-4">
                 <div className="flex items-start gap-3">
