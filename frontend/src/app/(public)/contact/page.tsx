@@ -3,8 +3,9 @@ import { contactRows } from "@/components/site/footer";
 import { PageTitle } from "@/components/site/page-title";
 import { ContactForm } from "@/features/contact-form";
 import { getSettings } from "@/lib/api/server";
+import { seoMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "تماس با ما" };
+export const generateMetadata = (): Promise<Metadata> => seoMeta("page", "/contact");
 export default async function ContactPage() {
   const rows = contactRows(await getSettings());
   return (

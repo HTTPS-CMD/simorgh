@@ -7,8 +7,8 @@ import { useMoney } from "@/lib/session";
 
 export type Point = { label: string; value: number };
 type ChartProps = { data: Point[]; name: string; money?: boolean; kind?: "line" | "bar" | "rank"; height?: number; labelTitle?: string };
-const INK = { fontSize: 12, fill: "#667080" };
-const SERIES = "#24508a";
+const INK = { fontSize: 12, fill: "#5d6482" };
+const SERIES = "#2236c0";
 
 /** One measure, one axis. "rank" is for long names: horizontal bars, largest first. */
 export function Chart({ data, name, money: isMoney, kind = "line", height = 260, labelTitle = "عنوان" }: ChartProps) {
@@ -16,7 +16,7 @@ export function Chart({ data, name, money: isMoney, kind = "line", height = 260,
   const { money, unit, unitLabel } = useMoney();
   const short = (v: number) => (isMoney ? compactMoney(v, unit) : formatNumber(v));
   const full = (v: number) => (isMoney ? money(v) : formatNumber(v));
-  const tip = <Tooltip cursor={{ fill: "#172d4d0d", stroke: "#c9d0d9" }} content={({ active, payload }) => (active && payload?.[0] ? <div className="rounded-lg border bg-white px-3 py-2 text-xs shadow-lg"><p className="text-muted">{(payload[0].payload as Point).label}</p><p className="nums font-bold text-navy">{full((payload[0].payload as Point).value)}</p></div> : null)} />;
+  const tip = <Tooltip cursor={{ fill: "#020c790d", stroke: "#c6cbe4" }} content={({ active, payload }) => (active && payload?.[0] ? <div className="rounded-lg border bg-white px-3 py-2 text-xs shadow-lg"><p className="text-muted">{(payload[0].payload as Point).label}</p><p className="nums font-bold text-navy">{full((payload[0].payload as Point).value)}</p></div> : null)} />;
   return (
     <figure>
       <figcaption className="mb-3 flex items-center justify-between text-xs text-muted"><span>{name}{isMoney && ` (${unitLabel})`}</span><Button variant="ghost" size="sm" onClick={() => setTable(!table)}>{table ? "نمودار" : "جدول"}</Button></figcaption>

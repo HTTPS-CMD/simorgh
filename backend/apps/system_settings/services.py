@@ -12,7 +12,7 @@ from apps.common.crypto import decrypt, encrypt
 from apps.common.exceptions import BusinessError
 
 from .models import FileAttachment, SystemSetting
-from .registry import SETTINGS
+from .registry import CLEANERS, SETTINGS
 
 Image.MAX_IMAGE_PIXELS = 50_000_000
 MAX_SIDE = 2400
@@ -45,8 +45,22 @@ def all_settings(public_only=False) -> dict:
 
 
 def _validate(key, value):
-    label, kind = SETTINGS[key][1], SETTINGS[key][2]
-    bad = BusinessError(f"مقدار «{label}» معتبر نیست.", fields={key: ["مقدار معتبر نیست."]})
+    value = _validate_type(key, value)
+    if clean := CLEANERS.get(key):
+        try:
+            value = clean(value)
+        except ValueError:
+            raise _bad_value(key) from None
+    return value
+
+
+def _bad_value(key):
+    return BusinessError(f"مقدار «{SETTINGS[key][1]}» معتبر نیست.", fields={key: ["مقدار معتبر نیست."]})
+
+
+def _validate_type(key, value):
+    kind = SETTINGS[key][2]
+    bad = _bad_value(key)
     if kind == "boolean":
         if not isinstance(value, bool):
             raise bad
@@ -74,9 +88,10 @@ def _validate(key, value):
 
 
 @transaction.atomic
-def update_settings(values: dict):
+def update_settings(values: dict, groups=None):
+    """`groups` limits a caller to the settings its permission covers."""
     for key, value in values.items():
-        if key not in SETTINGS:
+        if key not in SETTINGS or (groups is not None and SETTINGS[key][0] not in groups):
             raise BusinessError("تنظیم ناشناخته است.", fields={key: ["ناشناخته"]})
         value = _validate(key, value)
         secret = SETTINGS[key][2] == "secret"

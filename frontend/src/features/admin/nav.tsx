@@ -1,6 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { BadgePercent, Bell, Boxes, Building2, Calculator, Car, ChartColumn, FileText, History, LayoutDashboard, Link2, Package, Settings, ShieldCheck, Tags, UserCog, Users, Warehouse } from "lucide-react";
+import { BadgePercent, Bell, Boxes, Building2, Calculator, Car, ChartColumn, FileText, History, Images, LayoutDashboard, Link2, Package, SearchCheck, Settings, ShieldCheck, Tags, UserCog, Users, Warehouse } from "lucide-react";
 import { type NavItem, PanelShell } from "@/components/panel/shell";
 import { api } from "@/lib/api/client";
 import { useSession } from "@/lib/session";
@@ -46,6 +46,8 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
       { label: "دفتر حساب", href: "/admin/finance/ledger", need: ["accounting.view"] }, { label: "اسناد حسابداری", href: "/admin/finance/journal", need: ["accounting.view"] }, { label: "سرفصل‌ها و دوره‌ها", href: "/admin/finance/chart", need: ["accounting.view"] }] },
     { label: "فاکتورها", href: "/admin/invoices", icon: FileText, need: ["invoices.view"] },
     { label: "جشنواره‌ها", href: "/admin/campaigns", icon: BadgePercent, need: ["campaigns.view"] },
+    { label: "بنر و نوار اعلان", href: "/admin/site", icon: Images, need: ["content.manage"] },
+    { label: "سئو", href: "/admin/seo", icon: SearchCheck, need: ["seo.manage"] },
     { label: "گزارش‌ها", href: "/admin/reports", icon: ChartColumn, need: ["reports.sales", "reports.finance", "reports.inventory", "reports.employees"] },
     { label: "اطلاع‌رسانی و پیامک", href: "/admin/notifications", icon: Bell, need: ["notifications.manage"] },
     { label: "اتصال پارسیان", href: "/admin/integration", icon: Link2, need: ["integration.view"] },

@@ -57,10 +57,10 @@ services:
     depends_on: *ready
 
   frontend:
-    build: { context: ./frontend, args: { BACKEND_URL: "http://backend:8000" } }
+    build: { context: ./frontend, args: { BACKEND_URL: "http://backend:8000", SITE_URL: "https://${DOMAIN}" } }
     image: simorgh-frontend
     restart: unless-stopped
-    environment: { BACKEND_URL: "http://backend:8000" }
+    environment: { BACKEND_URL: "http://backend:8000", SITE_URL: "https://${DOMAIN}", CACHE_PEERS: "${CACHE_PEERS:-}" }
     depends_on: { backend: { condition: service_healthy } }
 
   nginx:

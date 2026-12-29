@@ -62,7 +62,7 @@ function BottomNav({ onMore }: { onMore: () => void }) {
   const items: [string, string, LucideIcon][] = [["/portal", "خانه", House], ["/portal/catalog", "کاتالوگ", PackageSearch], ["/portal/cart", "سبد", ShoppingCart], ["/portal/orders", "سفارش‌ها", ReceiptText]];
   const cell = "relative flex h-15 w-full flex-col items-center justify-center gap-0.5 text-[0.7rem]";
   return (
-    <nav aria-label="دسترسی سریع" className="no-print fixed inset-x-0 bottom-0 z-40 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_rgb(23_45_77/0.08),0_-12px_32px_-20px_rgb(23_45_77/0.4)] backdrop-blur-md lg:hidden">
+    <nav aria-label="دسترسی سریع" className="no-print fixed inset-x-0 bottom-0 z-40 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_rgb(2_12_121/0.08),0_-12px_32px_-20px_rgb(2_12_121/0.4)] backdrop-blur-md lg:hidden">
       <ul className="mx-auto grid max-w-xl grid-cols-5">
         {items.map(([href, label, Icon]) => {
           const on = under(path, href) || (href === "/portal/catalog" && under(path, "/portal/products"));

@@ -20,7 +20,7 @@ export function SearchForm({ target, label = "جستجو در سایت", classNa
   return (
     <form role="search" aria-label={label} className={cn("relative", className)} action={target} onSubmit={(e) => { e.preventDefault(); const text = toEn(String(new FormData(e.currentTarget).get("search") ?? "")).trim(); router.push(text ? `${target}?search=${encodeURIComponent(text)}` : target); onDone?.(); }}>
       <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4.5 -translate-y-1/2 text-muted" aria-hidden />
-      <input name="search" type="search" autoFocus={autoFocus} aria-label="جستجوی قطعه" placeholder="کد یا نام قطعه" className="h-11 w-full rounded-xl bg-page ps-10 pe-3 text-sm text-ink transition-[background-color,box-shadow] outline-none placeholder:text-[#667080] focus:bg-white focus:shadow-[0_0_0_2px_var(--color-orange)]" />
+      <input name="search" type="search" autoFocus={autoFocus} aria-label="جستجوی قطعه" placeholder="کد یا نام قطعه" className="h-11 w-full rounded-xl bg-page ps-10 pe-3 text-sm text-ink transition-[background-color,box-shadow] outline-none placeholder:text-[#5d6482] focus:bg-white focus:shadow-[0_0_0_2px_var(--color-orange)]" />
     </form>
   );
 }
@@ -44,7 +44,7 @@ export function SiteHeader({ name, logo }: { name: string; logo: string | null }
   const { user, isPending } = useSession(), approved = useIsApproved();
   const on = (href: string) => path === href || path.startsWith(`${href}/`);
   return (
-    <motion.header layoutRoot className="no-print sticky top-0 z-40 bg-white/92 shadow-[0_1px_0_rgb(23_45_77/0.07)] backdrop-blur-md">
+    <motion.header layoutRoot className="no-print sticky top-0 z-40 bg-white/92 shadow-[0_1px_0_rgb(2_12_121/0.07)] backdrop-blur-md">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-navy focus:px-4 focus:py-2 focus:text-white">رفتن به محتوای صفحه</a>
       <div className="wrap flex h-16 items-center gap-3 lg:h-18 lg:gap-6">
         <Link href="/" className="shrink-0"><Logo name={name} src={logo} /></Link>

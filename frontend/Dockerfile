@@ -6,7 +6,9 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 # Next writes the rewrite target into the build.
 ARG BACKEND_URL=http://backend:8000
-ENV BACKEND_URL=$BACKEND_URL NEXT_TELEMETRY_DISABLED=1
+# The public address, used in canonical links, the sitemap and share tags.
+ARG SITE_URL
+ENV BACKEND_URL=$BACKEND_URL SITE_URL=$SITE_URL NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build
 
 FROM node:22-alpine

@@ -10,6 +10,7 @@ from apps.campaigns.api import CampaignViewSet
 from apps.categories.api import CategoryViewSet
 from apps.checks import api as checks
 from apps.common.views import HealthView
+from apps.content import api as content
 from apps.customers import api as customers
 from apps.employees import api as employees
 from apps.finance import api as finance
@@ -23,6 +24,7 @@ from apps.permissions import api as permissions
 from apps.pricing import api as pricing
 from apps.products import api as products
 from apps.reports import api as reports
+from apps.seo import api as seo
 from apps.system_settings import api as settings_api
 from apps.vehicles import api as vehicles
 
@@ -40,6 +42,7 @@ for prefix, viewset in {
     "periods": accounting.PeriodViewSet, "invoices": invoices.InvoiceViewSet, "notification-templates": notifications.TemplateViewSet,
     "sms": notifications.SmsViewSet, "audit-logs": AuditLogViewSet, "contact-messages": settings_api.ContactMessageViewSet,
     "integration/jobs": integrations.JobViewSet, "integration/mappings": integrations.MappingViewSet,
+    "banners": content.BannerViewSet, "notices": content.NoticeViewSet, "seo/redirects": seo.RedirectViewSet, "seo/missing": seo.MissingPageViewSet,
     "integration/discrepancies": integrations.DiscrepancyViewSet, "integration/history": integrations.SyncHistoryViewSet,
 }.items():
     admin.register(prefix, viewset, basename=f"admin-{prefix.replace('/', '-')}")
@@ -72,6 +75,11 @@ api = [
     path("public/products/", products.PublicProductListView.as_view()),
     path("public/products/<int:pk>/", products.PublicProductDetailView.as_view()),
     path("public/vehicles/<int:pk>/categories/", products.VehicleCategoriesView.as_view()),
+    path("public/home/", content.PublicHomeView.as_view()),
+    path("public/seo/", seo.PublicSeoView.as_view()),
+    path("public/seo/meta/", seo.PublicSeoMetaView.as_view()),
+    path("public/seo/sitemap/", seo.PublicSitemapView.as_view()),
+    path("public/seo/redirects/", seo.PublicRedirectsView.as_view()),
     path("public/documents/<str:token>/", invoices.SharedInvoiceView.as_view()),
     path("public/documents/<str:token>/pdf/", invoices.SharedInvoicePdfView.as_view()),
     path("portal/registration/", customers.MyRegistrationView.as_view()),
@@ -89,6 +97,13 @@ api = [
     path("admin/reports/", reports.ReportListView.as_view()),
     path("admin/reports/<slug:key>/", reports.ReportView.as_view()),
     path("admin/settings/", settings_api.SettingsView.as_view()),
+    path("admin/home-settings/", settings_api.HomeSettingsView.as_view()),
+    path("admin/cache/clear/", content.ClearCacheView.as_view()),
+    path("admin/seo/", seo.SeoOverviewView.as_view()),
+    path("admin/seo/settings/", settings_api.SeoSettingsView.as_view()),
+    path("admin/seo/items/", seo.SeoItemsView.as_view()),
+    path("admin/seo/item/", seo.SeoItemView.as_view()),
+    path("admin/seo/indexnow/", seo.IndexNowView.as_view()),
     path("admin/uploads/", settings_api.PublicImageUploadView.as_view()),
     path("admin/products/<int:pk>/prices/", pricing.ProductPriceView.as_view()),
     path("admin/inventory/receive/", inventory.ReceiveView.as_view()),

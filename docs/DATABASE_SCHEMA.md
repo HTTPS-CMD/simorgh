@@ -204,3 +204,18 @@
 | `integrations_integrationlog` | id، job → IntegrationJob، operation، success، message، duration_ms، created_at | - |
 | `integrations_synchistory` | id، trigger، success، received، matched، updated، discrepancies، error، user → User، started_at، finished_at | - |
 | `integrations_discrepancy` | id، created_at، updated_at، kind، external_code، external_name، product → Product، local_quantity، remote_quantity، note، is_open | `uniq_open_discrepancy` |
+
+### content
+
+| جدول | ستون‌ها | قیدها |
+|---|---|---|
+| `content_banner` | id، created_at، updated_at، link، starts_at، ends_at، sort_order، is_active، position، title، highlight، subtitle، button_label، image → FileAttachment، mobile_image → FileAttachment، image_only، theme، art | `banner_dates_ordered` |
+| `content_notice` | id، created_at، updated_at، link، starts_at، ends_at، sort_order، is_active، text | `notice_dates_ordered` |
+
+### seo
+
+| جدول | ستون‌ها | قیدها |
+|---|---|---|
+| `seo_seometa` | id، created_at، updated_at، kind، key، title، description، keyword، canonical، noindex، nofollow، in_sitemap، cornerstone، og_title، og_description، og_image → FileAttachment | `seo_meta_unique_target` |
+| `seo_redirect` | id، created_at، updated_at، source (یکتا)، target، match، code، is_active، hits، last_hit_at | - |
+| `seo_missingpage` | id، path (یکتا)، referrer، hits، first_seen، last_seen | - |

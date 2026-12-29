@@ -34,7 +34,7 @@ def build_workbook(headers, rows, title="گزارش") -> bytes:
     ws.append(headers)
     for cell in ws[1]:
         cell.font = Font(bold=True, color="FFFFFF")
-        cell.fill = PatternFill("solid", fgColor="172D4D")
+        cell.fill = PatternFill("solid", fgColor="020C79")
         cell.alignment = Alignment(horizontal="center")
     for row in rows:
         ws.append([_cell(v) for v in row])

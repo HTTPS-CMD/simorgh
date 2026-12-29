@@ -297,6 +297,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/banners/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        get: operations["admin_banners_list"];
+        put?: never;
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        post: operations["admin_banners_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/banners/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        get: operations["admin_banners_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        delete: operations["admin_banners_destroy"];
+        options?: never;
+        head?: never;
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        patch: operations["admin_banners_partial_update"];
+        trace?: never;
+    };
+    "/api/admin/banners/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        get: operations["admin_banners_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/brands/": {
         parameters: {
             query?: never;
@@ -345,6 +399,27 @@ export interface paths {
         get: operations["admin_brands_export_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/cache/clear/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Checks the permission and records who did it. The site's page cache lives in the web server, which calls this first.
+         *
+         *     The Redis store is left alone on purpose: it holds no site data, only sign-in limits and job locks.
+         */
+        post: operations["admin_cache_clear_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1030,6 +1105,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/home-settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin_home_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["admin_home_settings_partial_update"];
+        trace?: never;
+    };
     "/api/admin/integration/": {
         parameters: {
             query?: never;
@@ -1705,6 +1796,60 @@ export interface paths {
         };
         /** @description CRUD for master data. Every write is recorded with the old and new values. */
         get: operations["admin_manufacturers_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/notices/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        get: operations["admin_notices_list"];
+        put?: never;
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        post: operations["admin_notices_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/notices/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        get: operations["admin_notices_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        delete: operations["admin_notices_destroy"];
+        options?: never;
+        head?: never;
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        patch: operations["admin_notices_partial_update"];
+        trace?: never;
+    };
+    "/api/admin/notices/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        get: operations["admin_notices_export_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2470,6 +2615,195 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/admin/seo/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin_seo_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/seo/indexnow/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Tells Bing, Yandex and the other IndexNow engines about every page in the sitemap. */
+        post: operations["admin_seo_indexnow_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/seo/item/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin_seo_item_retrieve"];
+        put: operations["admin_seo_item_update"];
+        /** @description Score and preview of what is being typed. Nothing is saved. */
+        post: operations["admin_seo_item_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/seo/items/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every public page of one kind with what search engines see and its score. */
+        get: operations["admin_seo_items_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/seo/missing/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        get: operations["admin_seo_missing_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/seo/missing/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        get: operations["admin_seo_missing_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        delete: operations["admin_seo_missing_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/seo/missing/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        get: operations["admin_seo_missing_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/seo/redirects/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        get: operations["admin_seo_redirects_list"];
+        put?: never;
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        post: operations["admin_seo_redirects_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/seo/redirects/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        get: operations["admin_seo_redirects_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        delete: operations["admin_seo_redirects_destroy"];
+        options?: never;
+        head?: never;
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        patch: operations["admin_seo_redirects_partial_update"];
+        trace?: never;
+    };
+    "/api/admin/seo/redirects/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        get: operations["admin_seo_redirects_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/seo/settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin_seo_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["admin_seo_settings_partial_update"];
         trace?: never;
     };
     "/api/admin/settings/": {
@@ -3530,6 +3864,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/home/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Everything on the home page that administrators arrange. */
+        get: operations["public_home_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/products/": {
         parameters: {
             query?: never;
@@ -3588,6 +3939,72 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["public_register_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/seo/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Site-wide values for the head of every page, robots.txt and llms.txt. */
+        get: operations["public_seo_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/seo/meta/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["public_seo_meta_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/seo/redirects/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["public_seo_redirects_retrieve"];
+        put?: never;
+        /** @description The web server reports a used redirect or an address it could not find. */
+        post: operations["public_seo_redirects_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/seo/sitemap/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["public_seo_sitemap_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3736,6 +4153,15 @@ export interface components {
             shipping_cost?: string | null;
         };
         /**
+         * @description * `none` - بدون طرح
+         *     * `disc` - دیسک و کالیپر ترمز
+         *     * `shock` - کمک‌فنر
+         *     * `plug` - شمع
+         *     * `gears` - چرخ‌دنده
+         * @enum {string}
+         */
+        ArtEnum: "none" | "disc" | "shock" | "plug" | "gears";
+        /**
          * @description * `all` - همه مشتریان
          *     * `retailer` - فروشندگان
          *     * `technician` - تعمیرکاران
@@ -3842,6 +4268,52 @@ export interface components {
          * @enum {string}
          */
         BankTransactionStatusEnum: "pending" | "verified" | "rejected";
+        Banner: {
+            readonly id: number;
+            position?: components["schemas"]["PositionEnum"];
+            readonly position_display: string;
+            title: string;
+            /** بخش رنگی عنوان */
+            highlight?: string;
+            subtitle?: string;
+            button_label?: string;
+            /** نشانی مقصد */
+            link?: string;
+            image?: string | null;
+            mobile_image?: string | null;
+            /** تصویر آماده است و متن روی آن نوشته نشود */
+            image_only?: boolean;
+            theme?: components["schemas"]["ThemeEnum"];
+            art?: components["schemas"]["ArtEnum"];
+            /** Format: date-time */
+            starts_at?: string | null;
+            /** Format: date-time */
+            ends_at?: string | null;
+            sort_order?: number;
+            is_active?: boolean;
+        };
+        BannerRequest: {
+            position?: components["schemas"]["PositionEnum"];
+            title: string;
+            /** بخش رنگی عنوان */
+            highlight?: string;
+            subtitle?: string;
+            button_label?: string;
+            /** نشانی مقصد */
+            link?: string;
+            image?: string | null;
+            mobile_image?: string | null;
+            /** تصویر آماده است و متن روی آن نوشته نشود */
+            image_only?: boolean;
+            theme?: components["schemas"]["ThemeEnum"];
+            art?: components["schemas"]["ArtEnum"];
+            /** Format: date-time */
+            starts_at?: string | null;
+            /** Format: date-time */
+            ends_at?: string | null;
+            sort_order?: number;
+            is_active?: boolean;
+        };
         /** @enum {unknown} */
         BlankEnum: "";
         /** @description Serializer mixin: the slug is generated once and stays stable so public links do not break. */
@@ -4052,6 +4524,14 @@ export interface components {
             note?: string;
             bank_account?: number | null;
         };
+        /**
+         * @description * `301` - ۳۰۱، انتقال دائمی
+         *     * `302` - ۳۰۲، انتقال موقت
+         *     * `307` - ۳۰۷، موقت با حفظ روش
+         *     * `410` - ۴۱۰، محتوا حذف شده
+         * @enum {integer}
+         */
+        CodeEnum: 301 | 302 | 307 | 410;
         ContactHandle: {
             is_handled?: boolean;
         };
@@ -4346,6 +4826,7 @@ export interface components {
          *     * `checks.manage` - checks.manage
          *     * `checks.view` - checks.view
          *     * `contact.view` - contact.view
+         *     * `content.manage` - content.manage
          *     * `credits.manage` - credits.manage
          *     * `credits.view` - credits.view
          *     * `customers.create` - customers.create
@@ -4388,10 +4869,11 @@ export interface components {
          *     * `reports.inventory` - reports.inventory
          *     * `reports.sales` - reports.sales
          *     * `roles.manage` - roles.manage
+         *     * `seo.manage` - seo.manage
          *     * `settings.manage` - settings.manage
          * @enum {string}
          */
-        ExtraPermissionsEnum: "accounting.close" | "accounting.post" | "accounting.view" | "audit.view" | "bank.manage" | "bank.view" | "campaigns.manage" | "campaigns.view" | "catalog.manage" | "checks.manage" | "checks.view" | "contact.view" | "credits.manage" | "credits.view" | "customers.create" | "customers.update" | "customers.view" | "employees.manage" | "finance.view" | "integration.manage" | "integration.view" | "inventory.adjust" | "inventory.issue" | "inventory.receive" | "inventory.settings" | "inventory.view" | "invoices.create" | "invoices.return" | "invoices.view" | "notifications.manage" | "orders.approve" | "orders.cancel" | "orders.changes" | "orders.create" | "orders.fulfill" | "orders.notes" | "orders.reject" | "orders.view" | "payments.approve" | "payments.create" | "payments.view" | "prices.update" | "prices.view" | "products.create" | "products.delete" | "products.import" | "products.update" | "products.view" | "registrations.review" | "reports.employees" | "reports.finance" | "reports.inventory" | "reports.sales" | "roles.manage" | "settings.manage";
+        ExtraPermissionsEnum: "accounting.close" | "accounting.post" | "accounting.view" | "audit.view" | "bank.manage" | "bank.view" | "campaigns.manage" | "campaigns.view" | "catalog.manage" | "checks.manage" | "checks.view" | "contact.view" | "content.manage" | "credits.manage" | "credits.view" | "customers.create" | "customers.update" | "customers.view" | "employees.manage" | "finance.view" | "integration.manage" | "integration.view" | "inventory.adjust" | "inventory.issue" | "inventory.receive" | "inventory.settings" | "inventory.view" | "invoices.create" | "invoices.return" | "invoices.view" | "notifications.manage" | "orders.approve" | "orders.cancel" | "orders.changes" | "orders.create" | "orders.fulfill" | "orders.notes" | "orders.reject" | "orders.view" | "payments.approve" | "payments.create" | "payments.view" | "prices.update" | "prices.view" | "products.create" | "products.delete" | "products.import" | "products.update" | "products.view" | "registrations.review" | "reports.employees" | "reports.finance" | "reports.inventory" | "reports.sales" | "roles.manage" | "seo.manage" | "settings.manage";
         History: {
             readonly id: number;
             from_status?: string;
@@ -4728,6 +5210,12 @@ export interface components {
             external_name?: string;
             product: number;
         };
+        /**
+         * @description * `exact` - همین نشانی
+         *     * `prefix` - این نشانی و زیرشاخه‌هایش
+         * @enum {string}
+         */
+        MatchEnum: "exact" | "prefix";
         Me: {
             id: number;
             mobile: string;
@@ -4756,6 +5244,16 @@ export interface components {
          * @enum {string}
          */
         MethodD7cEnum: "cash" | "card" | "bank" | "check";
+        MissingPage: {
+            readonly id: number;
+            path: string;
+            referrer?: string;
+            hits?: number;
+            /** Format: date-time */
+            readonly first_seen: string;
+            /** Format: date-time */
+            readonly last_seen: string;
+        };
         Movement: {
             readonly id: number;
             product: number;
@@ -4790,6 +5288,29 @@ export interface components {
         MovementTypeEnum: "receipt" | "issue" | "adjustment" | "reserve" | "release" | "shipment" | "return" | "sync";
         NoteRequest: {
             note?: string;
+        };
+        Notice: {
+            readonly id: number;
+            text: string;
+            /** نشانی مقصد */
+            link?: string;
+            /** Format: date-time */
+            starts_at?: string | null;
+            /** Format: date-time */
+            ends_at?: string | null;
+            sort_order?: number;
+            is_active?: boolean;
+        };
+        NoticeRequest: {
+            text: string;
+            /** نشانی مقصد */
+            link?: string;
+            /** Format: date-time */
+            starts_at?: string | null;
+            /** Format: date-time */
+            ends_at?: string | null;
+            sort_order?: number;
+            is_active?: boolean;
         };
         Notification: {
             readonly id: number;
@@ -4916,6 +5437,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["BankTransaction"][];
+        };
+        PaginatedBannerList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Banner"][];
         };
         PaginatedBrandList: {
             /** @example 123 */
@@ -5232,6 +5768,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Mapping"][];
         };
+        PaginatedMissingPageList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["MissingPage"][];
+        };
         PaginatedMovementList: {
             /** @example 123 */
             count: number;
@@ -5246,6 +5797,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Movement"][];
+        };
+        PaginatedNoticeList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Notice"][];
         };
         PaginatedNotificationList: {
             /** @example 123 */
@@ -5381,6 +5947,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["PublicProduct"][];
+        };
+        PaginatedRedirectList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Redirect"][];
         };
         PaginatedRegistrationList: {
             /** @example 123 */
@@ -5555,6 +6136,28 @@ export interface components {
             show_to_customers?: boolean;
             is_active?: boolean;
         };
+        PatchedBannerRequest: {
+            position?: components["schemas"]["PositionEnum"];
+            title?: string;
+            /** بخش رنگی عنوان */
+            highlight?: string;
+            subtitle?: string;
+            button_label?: string;
+            /** نشانی مقصد */
+            link?: string;
+            image?: string | null;
+            mobile_image?: string | null;
+            /** تصویر آماده است و متن روی آن نوشته نشود */
+            image_only?: boolean;
+            theme?: components["schemas"]["ThemeEnum"];
+            art?: components["schemas"]["ArtEnum"];
+            /** Format: date-time */
+            starts_at?: string | null;
+            /** Format: date-time */
+            ends_at?: string | null;
+            sort_order?: number;
+            is_active?: boolean;
+        };
         /** @description Serializer mixin: the slug is generated once and stays stable so public links do not break. */
         PatchedBrandRequest: {
             name?: string;
@@ -5675,6 +6278,17 @@ export interface components {
             external_name?: string;
             product?: number;
         };
+        PatchedNoticeRequest: {
+            text?: string;
+            /** نشانی مقصد */
+            link?: string;
+            /** Format: date-time */
+            starts_at?: string | null;
+            /** Format: date-time */
+            ends_at?: string | null;
+            sort_order?: number;
+            is_active?: boolean;
+        };
         PatchedProductWriteRequest: {
             name?: string;
             /** کد محصول */
@@ -5695,6 +6309,13 @@ export interface components {
             prices?: {
                 [key: string]: string | null;
             };
+        };
+        PatchedRedirectRequest: {
+            source?: string;
+            target?: string;
+            match?: components["schemas"]["MatchEnum"];
+            code?: components["schemas"]["CodeEnum"];
+            is_active?: boolean;
         };
         PatchedRoleRequest: {
             name?: string;
@@ -5961,6 +6582,12 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /**
+         * @description * `hero` - اسلایدر بالای صفحه
+         *     * `promo` - کارت‌های تبلیغاتی
+         * @enum {string}
+         */
+        PositionEnum: "hero" | "promo";
         PriceSetRequest: {
             /** Format: decimal */
             base?: string | null;
@@ -6066,6 +6693,25 @@ export interface components {
         };
         ReasonRequest: {
             reason: string;
+        };
+        Redirect: {
+            readonly id: number;
+            source: string;
+            target?: string;
+            match?: components["schemas"]["MatchEnum"];
+            readonly match_display: string;
+            code?: components["schemas"]["CodeEnum"];
+            is_active?: boolean;
+            readonly hits: number;
+            /** Format: date-time */
+            readonly last_hit_at: string | null;
+        };
+        RedirectRequest: {
+            source: string;
+            target?: string;
+            match?: components["schemas"]["MatchEnum"];
+            code?: components["schemas"]["CodeEnum"];
+            is_active?: boolean;
         };
         Registration: {
             readonly id: number;
@@ -6188,6 +6834,22 @@ export interface components {
          * @enum {string}
          */
         ScopeEnum: "all" | "products" | "brands" | "categories";
+        SeoSaveRequest: {
+            title?: string;
+            description?: string;
+            /** کلیدواژهٔ اصلی */
+            keyword?: string;
+            canonical?: string;
+            noindex?: boolean;
+            nofollow?: boolean;
+            in_sitemap?: boolean;
+            /** محتوای کلیدی */
+            cornerstone?: boolean;
+            og_title?: string;
+            og_description?: string;
+            og_image?: string | null;
+            slug?: string;
+        };
         Session: {
             user: components["schemas"]["Me"] | null;
         };
@@ -6480,6 +7142,13 @@ export interface components {
             readonly variables: string[];
         };
         /**
+         * @description * `blue` - آبی
+         *     * `orange` - نارنجی
+         *     * `light` - روشن
+         * @enum {string}
+         */
+        ThemeEnum: "blue" | "orange" | "light";
+        /**
          * @description * `pending` - در انتظار بررسی
          *     * `under_review` - در حال بررسی
          *     * `approved` - تأییدشده
@@ -6555,6 +7224,10 @@ export interface components {
             manufacturer: string;
             year_from?: number | null;
             year_to?: number | null;
+        };
+        VisitRequest: {
+            path: string;
+            referrer?: string;
         };
         Warehouse: {
             readonly id: number;
@@ -7137,6 +7810,155 @@ export interface operations {
             };
         };
     };
+    admin_banners_list: {
+        parameters: {
+            query?: {
+                is_active?: boolean;
+                /** @description کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود. */
+                ordering?: string;
+                /** @description یک شماره صفحه‌ در مجموعه نتایج صفحه‌بندی شده. */
+                page?: number;
+                /** @description تعداد نتایج برای نمایش در هر صفحه. */
+                page_size?: number;
+                /**
+                 * @description * `hero` - اسلایدر بالای صفحه
+                 *     * `promo` - کارت‌های تبلیغاتی
+                 */
+                position?: "hero" | "promo";
+                /** @description یک عبارت جستجو. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedBannerList"];
+                };
+            };
+        };
+    };
+    admin_banners_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BannerRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BannerRequest"];
+                "multipart/form-data": components["schemas"]["BannerRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Banner"];
+                };
+            };
+        };
+    };
+    admin_banners_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این banner را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Banner"];
+                };
+            };
+        };
+    };
+    admin_banners_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این banner را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_banners_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این banner را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedBannerRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedBannerRequest"];
+                "multipart/form-data": components["schemas"]["PatchedBannerRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Banner"];
+                };
+            };
+        };
+    };
+    admin_banners_export_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
     admin_brands_list: {
         parameters: {
             query?: {
@@ -7277,6 +8099,39 @@ export interface operations {
                 };
                 content: {
                     "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    admin_cache_clear_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+                "application/x-www-form-urlencoded": {
+                    [key: string]: unknown;
+                };
+                "multipart/form-data": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -8813,6 +9668,60 @@ export interface operations {
             };
         };
     };
+    admin_home_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    admin_home_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+                "application/x-www-form-urlencoded": {
+                    [key: string]: unknown;
+                };
+                "multipart/form-data": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     admin_integration_retrieve: {
         parameters: {
             query?: never;
@@ -10041,6 +10950,150 @@ export interface operations {
         };
     };
     admin_manufacturers_export_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    admin_notices_list: {
+        parameters: {
+            query?: {
+                is_active?: boolean;
+                /** @description کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود. */
+                ordering?: string;
+                /** @description یک شماره صفحه‌ در مجموعه نتایج صفحه‌بندی شده. */
+                page?: number;
+                /** @description تعداد نتایج برای نمایش در هر صفحه. */
+                page_size?: number;
+                /** @description یک عبارت جستجو. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedNoticeList"];
+                };
+            };
+        };
+    };
+    admin_notices_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NoticeRequest"];
+                "multipart/form-data": components["schemas"]["NoticeRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Notice"];
+                };
+            };
+        };
+    };
+    admin_notices_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این notice را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Notice"];
+                };
+            };
+        };
+    };
+    admin_notices_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این notice را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_notices_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این notice را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedNoticeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedNoticeRequest"];
+                "multipart/form-data": components["schemas"]["PatchedNoticeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Notice"];
+                };
+            };
+        };
+    };
+    admin_notices_export_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -11533,6 +12586,454 @@ export interface operations {
                 };
                 content: {
                     "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    admin_seo_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    admin_seo_indexnow_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    admin_seo_item_retrieve: {
+        parameters: {
+            query: {
+                key: string;
+                kind: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    admin_seo_item_update: {
+        parameters: {
+            query: {
+                key: string;
+                kind: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SeoSaveRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SeoSaveRequest"];
+                "multipart/form-data": components["schemas"]["SeoSaveRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    admin_seo_item_create: {
+        parameters: {
+            query: {
+                key: string;
+                kind: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SeoSaveRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SeoSaveRequest"];
+                "multipart/form-data": components["schemas"]["SeoSaveRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    admin_seo_items_retrieve: {
+        parameters: {
+            query?: {
+                kind?: string;
+                page?: string;
+                page_size?: string;
+                search?: string;
+                state?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    admin_seo_missing_list: {
+        parameters: {
+            query?: {
+                /** @description کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود. */
+                ordering?: string;
+                /** @description یک شماره صفحه‌ در مجموعه نتایج صفحه‌بندی شده. */
+                page?: number;
+                /** @description تعداد نتایج برای نمایش در هر صفحه. */
+                page_size?: number;
+                /** @description یک عبارت جستجو. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedMissingPageList"];
+                };
+            };
+        };
+    };
+    admin_seo_missing_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این missing page را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissingPage"];
+                };
+            };
+        };
+    };
+    admin_seo_missing_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این missing page را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_seo_missing_export_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    admin_seo_redirects_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `301` - ۳۰۱، انتقال دائمی
+                 *     * `302` - ۳۰۲، انتقال موقت
+                 *     * `307` - ۳۰۷، موقت با حفظ روش
+                 *     * `410` - ۴۱۰، محتوا حذف شده
+                 */
+                code?: 301 | 302 | 307 | 410;
+                is_active?: boolean;
+                /** @description کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود. */
+                ordering?: string;
+                /** @description یک شماره صفحه‌ در مجموعه نتایج صفحه‌بندی شده. */
+                page?: number;
+                /** @description تعداد نتایج برای نمایش در هر صفحه. */
+                page_size?: number;
+                /** @description یک عبارت جستجو. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRedirectList"];
+                };
+            };
+        };
+    };
+    admin_seo_redirects_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RedirectRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RedirectRequest"];
+                "multipart/form-data": components["schemas"]["RedirectRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Redirect"];
+                };
+            };
+        };
+    };
+    admin_seo_redirects_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این redirect را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Redirect"];
+                };
+            };
+        };
+    };
+    admin_seo_redirects_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این redirect را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_seo_redirects_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این redirect را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedRedirectRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedRedirectRequest"];
+                "multipart/form-data": components["schemas"]["PatchedRedirectRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Redirect"];
+                };
+            };
+        };
+    };
+    admin_seo_redirects_export_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    admin_seo_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    admin_seo_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+                "application/x-www-form-urlencoded": {
+                    [key: string]: unknown;
+                };
+                "multipart/form-data": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -13409,6 +14910,27 @@ export interface operations {
             };
         };
     };
+    public_home_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     public_products_list: {
         parameters: {
             query?: {
@@ -13500,6 +15022,117 @@ export interface operations {
                 "multipart/form-data": components["schemas"]["RegistrationCreateRequest"];
             };
         };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    public_seo_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    public_seo_meta_retrieve: {
+        parameters: {
+            query: {
+                key: string;
+                kind: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    public_seo_redirects_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    public_seo_redirects_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VisitRequest"];
+                "multipart/form-data": components["schemas"]["VisitRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    public_seo_sitemap_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {

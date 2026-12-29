@@ -11,7 +11,7 @@ export const buttonStyles = cva(
   {
     variants: {
       variant: {
-        primary: "bg-orange font-bold text-navy-deep hover:bg-[#f29a42] hover:shadow-[0_10px_24px_-12px_var(--color-orange)]",
+        primary: "bg-orange font-bold text-navy-deep hover:bg-[#ff9533] hover:shadow-[0_10px_24px_-12px_var(--color-orange)]",
         navy: "bg-navy text-white hover:bg-navy-soft",
         outline: "border border-line bg-white text-navy hover:border-navy/40 hover:bg-page",
         ghost: "text-navy hover:bg-navy/6",

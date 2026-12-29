@@ -28,6 +28,8 @@ pnpm install
 pnpm dev                                   # http://localhost:3100
 ```
 
+اگر `LOGIN_ACCOUNTS.md` در پوشهٔ پروژه هست، شماره‌ها و رمز حساب‌های نمایشی در آن است (در Git ثبت نمی‌شود).
+
 بدون دادهٔ نمایشی، به‌جای `seed_demo` اولین مدیر را با `uv run python manage.py create_super_admin` بسازید. شماره‌ها و رمز حساب‌های نمایشی در
 `backend/apps/system_settings/management/commands/seed_demo.py` است.
 

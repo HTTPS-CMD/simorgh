@@ -2,16 +2,18 @@ import Link from "next/link";
 import { ProductGallery } from "@/components/site/gallery";
 import { Ltr } from "@/components/ui/display";
 import type { Taxonomy } from "@/lib/api/types";
-import { vehicleHref } from "@/lib/catalog";
+import { brandPath, categoryPath, vehicleHref } from "@/lib/catalog";
 import { toFa, yearRange } from "@/lib/format";
 import { BuyBox } from "./buy";
 import { type AnyProduct } from "./product-card";
 
 /** One product, on the site and in the panel. The buy box decides what this person may see. */
 export function ProductDetail({ product: p, taxonomy, base }: { product: AnyProduct; taxonomy: Taxonomy | null; base: "" | "/portal" }) {
+  // The site has a page for every brand and category; the panel filters its own list instead.
+  const brand = base ? undefined : taxonomy?.brands.find((b) => b.id === p.brand), category = base ? undefined : taxonomy?.categories.find((c) => c.id === p.category);
   const facts: [string, React.ReactNode][] = [
-    ["کد قطعه", <Ltr key="s">{p.sku}</Ltr>], ["برند", <Link key="b" href={`${base}/products?brand=${p.brand}`} className="hover:underline">{p.brand_name}</Link>],
-    ["دسته", <Link key="c" href={`${base}/products?category=${p.category}`} className="hover:underline">{[p.parent_category_name, p.category_name].filter(Boolean).join("، ")}</Link>],
+    ["کد قطعه", <Ltr key="s">{p.sku}</Ltr>], ["برند", <Link key="b" href={brand ? brandPath(brand) : `${base}/products?brand=${p.brand}`} className="hover:underline">{p.brand_name}</Link>],
+    ["دسته", <Link key="c" href={category ? categoryPath(category) : `${base}/products?category=${p.category}`} className="hover:underline">{[p.parent_category_name, p.category_name].filter(Boolean).join("، ")}</Link>],
     ["نوع قطعه", p.part_type], ["حداقل سفارش", `${toFa(p.min_order_quantity ?? 1)} ${p.unit}`],
   ];
   return (

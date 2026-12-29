@@ -1,6 +1,6 @@
 # مستندات API
 
-سند کامل و آزمایش‌پذیر (Swagger) در `/api/docs/` و فایل OpenAPI در `/api/schema/` است. فهرست پایین از همان تولید شده و 276 عملیات دارد.
+سند کامل و آزمایش‌پذیر (Swagger) در `/api/docs/` و فایل OpenAPI در `/api/schema/` است. فهرست پایین از همان تولید شده و 315 عملیات دارد.
 
 ## قراردادها
 
@@ -11,6 +11,8 @@
 - **فهرست:** `page`، `page_size` (تا ۱۰۰)، `search`، `ordering` و فیلترهای هر مسیر. پاسخ: `count`، `next`، `previous`، `results`.
 - **تکرار امن:** سفارش، پرداخت و سند حسابداری سربرگ `Idempotency-Key` می‌پذیرند؛ ارسال دوباره رکورد تازه نمی‌سازد.
 - **بخش‌ها:** `public` بدون ورود، `portal` برای مشتری، `admin` برای کارکنان با مجوز ([RBAC_MATRIX](RBAC_MATRIX.md)).
+- **کش سایت:** `POST /cache/clear` (خارج از `/api`) در خود Next اجرا می‌شود، مجوز را از `admin/cache/clear/` می‌پرسد و سپس همهٔ صفحه‌های ذخیره‌شده را دور می‌ریزد.
+- **تحلیل سئو:** `POST admin/seo/item/` پیش‌نویس را امتیاز می‌دهد و چیزی ذخیره نمی‌کند؛ ذخیره با `PUT` است.
 
 ## مسیرها
 
@@ -422,3 +424,48 @@
 **public/vehicles**
 
 - `GET` `/api/public/vehicles/{id}/categories/`
+
+**admin/banners**
+
+- `GET POST` `/api/admin/banners/`
+- `GET PATCH DELETE` `/api/admin/banners/{id}/`
+- `GET` `/api/admin/banners/export/`
+
+**admin/cache**
+
+- `POST` `/api/admin/cache/clear/`
+
+**admin/home-settings**
+
+- `GET PATCH` `/api/admin/home-settings/`
+
+**admin/notices**
+
+- `GET POST` `/api/admin/notices/`
+- `GET PATCH DELETE` `/api/admin/notices/{id}/`
+- `GET` `/api/admin/notices/export/`
+
+**admin/seo**
+
+- `GET` `/api/admin/seo/`
+- `POST` `/api/admin/seo/indexnow/`
+- `GET POST PUT` `/api/admin/seo/item/`
+- `GET` `/api/admin/seo/items/`
+- `GET` `/api/admin/seo/missing/`
+- `GET DELETE` `/api/admin/seo/missing/{id}/`
+- `GET` `/api/admin/seo/missing/export/`
+- `GET POST` `/api/admin/seo/redirects/`
+- `GET PATCH DELETE` `/api/admin/seo/redirects/{id}/`
+- `GET` `/api/admin/seo/redirects/export/`
+- `GET PATCH` `/api/admin/seo/settings/`
+
+**public/home**
+
+- `GET` `/api/public/home/`
+
+**public/seo**
+
+- `GET` `/api/public/seo/`
+- `GET` `/api/public/seo/meta/`
+- `GET POST` `/api/public/seo/redirects/`
+- `GET` `/api/public/seo/sitemap/`

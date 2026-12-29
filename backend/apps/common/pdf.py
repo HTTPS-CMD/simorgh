@@ -8,7 +8,7 @@ from fpdf import FPDF
 from .jalali import fa
 
 FONTS = Path(settings.BASE_DIR) / "assets" / "fonts"
-NAVY, ORANGE, INK, MUTED, LIGHT = (23, 45, 77), (234, 139, 45), (52, 60, 71), (110, 119, 131), (244, 246, 248)
+NAVY, ORANGE, INK, MUTED, LIGHT = (2, 12, 121), (255, 124, 1), (52, 60, 71), (110, 119, 131), (244, 246, 248)
 
 
 class PersianPDF(FPDF):

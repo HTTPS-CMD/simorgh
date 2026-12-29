@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { fileId, FormDialog, type FormField, ImageInput } from "@/components/auto-form";
 import { type Column, DataTable } from "@/components/data-table";
+import { ClearCacheCard } from "./clear-cache";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, MoneyInput, NumberInput, PasswordInput, Select, Textarea } from "@/components/ui/controls";
 import { Badge, Card, Details, ErrorState, Ltr, PageHeader, PageSkeleton, Status, Tabs } from "@/components/ui/display";
@@ -110,10 +111,17 @@ export function Notifications() {
 
 type Setting = { key: string; label: string; type: string; value: unknown };
 type Groups = { groups: { key: string; label: string; items: Setting[] }[] };
-export function SettingsPage() {
+const HINTS: Record<string, string> = {
+  "home.slide_seconds": "بین ۳ تا ۶۰ ثانیه.", "home.notice_seconds": "بین ۱۰ تا ۳۰۰ ثانیه؛ عدد بیشتر یعنی حرکت آرام‌تر.",
+  "seo.title_page": "متغیرها: ⁦%title%⁩ نام، ⁦%sep%⁩ جداکننده، ⁦%sitename%⁩ نام سایت.", "seo.title_product": "علاوه بر آن‌ها: ⁦%sku%⁩ کد، ⁦%brand%⁩ برند، ⁦%category%⁩ دسته.", "seo.desc_vehicle": "⁦%maker%⁩ نام خودروساز است.",
+  "seo.profiles": "هر نشانی کامل با ⁦https://⁩ در یک خط.", "seo.verify_google": "کد یا کل تگ meta را بچسبانید.", "seo.ga4": "مثل ⁦G-ABC123DEF4⁩. خالی یعنی آمار گوگل خاموش است.", "seo.indexnow_key": "خالی بگذارید تا هنگام اولین ارسال ساخته شود.",
+  "seo.robots_extra": "مثل ⁦Disallow: /private⁩. پنل‌ها همیشه بسته‌اند.", "seo.block_all": "فقط تا پیش از راه‌اندازی روشن باشد.", "seo.search_box": "نشانی صفحهٔ جستجو را به موتورهای جستجو می‌گوید.",
+};
+/** Settings of one area. The endpoint decides which groups the person may see and change. */
+export function SettingsForm({ endpoint, first = "", children }: { endpoint: string; first?: string; children?: React.ReactNode }) {
   const client = useQueryClient();
-  const [tab, setTab] = useState("company");
-  const { data, error, refetch } = useQuery({ queryKey: ["settings"], queryFn: () => api<Groups>("admin/settings/") });
+  const [tab, setTab] = useState(first);
+  const { data, error, refetch } = useQuery({ queryKey: ["settings", endpoint], queryFn: () => api<Groups>(endpoint) });
   const provinces = useQuery({ queryKey: ["provinces"], queryFn: () => api<Schema["Province"][]>("public/provinces/"), staleTime: Infinity }).data ?? [];
   const [draft, setDraft] = useState<Record<string, unknown>>({});
   const [saving, setSaving] = useState(false);
@@ -124,7 +132,7 @@ export function SettingsPage() {
     e.preventDefault();
     setSaving(true);
     try {
-      await api("admin/settings/", { method: "PATCH", body: draft });
+      await api(endpoint, { method: "PATCH", body: draft });
       setDraft({});
       toast.success("تنظیمات ذخیره شد.");
       await client.invalidateQueries({ predicate: (q) => q.queryKey !== SESSION_KEY });
@@ -135,7 +143,7 @@ export function SettingsPage() {
     if (s.type === "boolean") return <Checkbox key={s.key} className="self-end pb-1" label={s.label} checked={Boolean(raw)} onChange={(e) => set(e.target.checked)} />;
     if (s.type === "provinces") { const chosen = (raw as string[]) ?? []; return <fieldset key={s.key} className="sm:col-span-full"><legend className="mb-1.5 text-sm font-medium text-navy">{s.label}</legend><div className="grid grid-cols-2 rounded-lg border p-3 sm:grid-cols-4 lg:grid-cols-5">{provinces.map((p) => <Checkbox key={p.code} label={p.name} checked={chosen.includes(p.code)} onChange={(e) => set(e.target.checked ? [...chosen, p.code] : chosen.filter((c) => c !== p.code))} />)}</div></fieldset>; }
     const label = s.key === "sales.default_shipping" ? "هزینهٔ حمل پیش‌فرض" : s.label;
-    return <Field key={s.key} label={label} required className={s.type === "textarea" ? "sm:col-span-full" : ""} hint={s.type === "secret" ? (s.value ? "ثبت شده است؛ برای تغییر، مقدار تازه را بنویسید." : "رمزنگاری‌شده نگهداری می‌شود.") : undefined}>{(p) => s.type.startsWith("choice:") ? <Select {...p} value={text} onChange={(e) => set(e.target.value)}>{s.type.slice(7).split(",").map((o) => { const [v, l] = o.split("|"); return <option key={v} value={v}>{l}</option>; })}</Select>
+    return <Field key={s.key} label={label} required className={s.type === "textarea" ? "sm:col-span-full" : ""} hint={HINTS[s.key] ?? (s.type === "secret" ? (s.value ? "ثبت شده است؛ برای تغییر، مقدار تازه را بنویسید." : "رمزنگاری‌شده نگهداری می‌شود.") : undefined)}>{(p) => s.type.startsWith("choice:") ? <Select {...p} value={text} onChange={(e) => set(e.target.value)}>{s.type.slice(7).split(",").map((o) => { const [v, l] = o.split("|"); return <option key={v} value={v}>{l}</option>; })}</Select>
       : s.type === "textarea" ? <Textarea {...p} value={text} rows={s.key === "company.about" ? 6 : 3} onChange={(e) => set(e.target.value)} />
       : s.type === "secret" ? <PasswordInput {...p} autoComplete="new-password" value={s.key in draft ? text : ""} onChange={(e) => set(e.target.value)} />
       : s.type === "image" ? <ImageInput {...p} value={text ? `/api/files/${fileId(text)}/` : null} onChange={(url) => set(url ? fileId(url) : null)} />
@@ -146,9 +154,10 @@ export function SettingsPage() {
   };
   return (
     <>
-      <PageHeader title="تنظیمات" />
-      <Tabs value={group.key} onChange={setTab} items={data.groups.map((g) => ({ value: g.key, label: g.label }))} />
+      {data.groups.length > 1 && <Tabs value={group.key} onChange={setTab} items={data.groups.map((g) => ({ value: g.key, label: g.label }))} />}
       <Card><form onSubmit={save}><div className="grid gap-5 sm:grid-cols-2">{group.items.map(control)}</div><div className="mt-6 flex items-center gap-3"><Button type="submit" loading={saving} disabled={!Object.keys(draft).length}>ذخیرهٔ تنظیمات</Button>{Object.keys(draft).length > 0 && <span className="text-sm text-wait">تغییرها هنوز ذخیره نشده‌اند.</span>}</div></form></Card>
+      {children}
     </>
   );
 }
+export const SettingsPage = () => <><PageHeader title="تنظیمات" /><SettingsForm endpoint="admin/settings/" first="company"><ClearCacheCard /></SettingsForm></>;

@@ -66,6 +66,10 @@ PERMISSIONS = {
         "reports.inventory": "گزارش انبار",
         "reports.employees": "گزارش عملکرد کارمندان",
     }),
+    "site": ("سایت", {
+        "content.manage": "مدیریت بنر و نوار اعلان",
+        "seo.manage": "مدیریت سئو",
+    }),
     "notifications": ("اطلاع‌رسانی", {"notifications.manage": "مدیریت پیامک و قالب‌ها"}),
     "integration": ("پارسیان", {
         "integration.view": "مشاهدهٔ وضعیت اتصال",

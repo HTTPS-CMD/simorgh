@@ -3,8 +3,9 @@ import { PageTitle, Unavailable } from "@/components/site/page-title";
 import { RegisterForm } from "@/features/register-form";
 import { publicApi } from "@/lib/api/server";
 import type { Schema } from "@/lib/api/types";
+import { seoMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "درخواست همکاری", description: "ثبت‌نام فروشگاه یدکی یا تعمیرگاه برای خرید عمدهٔ قطعه." };
+export const generateMetadata = (): Promise<Metadata> => seoMeta("page", "/cooperate");
 export default async function CooperatePage() {
   const provinces = await publicApi<Schema["Province"][]>("provinces/");
   if (!provinces) return <Unavailable />;

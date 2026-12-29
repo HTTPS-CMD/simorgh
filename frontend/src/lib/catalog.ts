@@ -10,6 +10,9 @@ export const vehiclePath = (base: string, maker: Maker, vehicle: TaxonomyVehicle
 export const findMaker = (t: Taxonomy, slug: string) => t.manufacturers.find((m) => m.slug === fromUrl(slug));
 export const modelsOf = (t: Taxonomy, maker: Maker) => t.vehicles.filter((v) => v.manufacturer === maker.id);
 export const findVehicle = (t: Taxonomy, maker: Maker, slug: string) => modelsOf(t, maker).find((v) => v.slug === fromUrl(slug));
+type Named = { slug: string };
+export const categoryPath = (category: Named) => `/categories/${encodeURIComponent(category.slug)}`;
+export const brandPath = (brand: Named) => `/brands/${encodeURIComponent(brand.slug)}`;
 /** Link to a vehicle when only its id is known (search results, old addresses). */
 export function vehicleHref(t: Taxonomy | null | undefined, id: number, base = "") {
   const vehicle = t?.vehicles.find((v) => v.id === id), maker = vehicle && t!.manufacturers.find((m) => m.id === vehicle.manufacturer);

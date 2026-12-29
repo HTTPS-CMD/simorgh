@@ -17,5 +17,11 @@ export default async function teardown(config: FullConfig) {
         if (!done.ok()) throw new Error(`teardown: ${kind}/${row.id} → ${done.status()} ${(await done.text()).slice(0, 200)}`);
       }
   }
+  // Announcements and redirects belong to no document, so the test ones are removed.
+  for (const [path, field, pattern] of [["notices", "text", /^اعلان \d{4,}$/], ["seo/redirects", "source", /^\/old-\d{4,}$/], ["seo/missing", "path", /^\/old-\d{4,}$/]] as const) {
+    const list = await api.get(`/api/admin/${path}/?page_size=100`);
+    for (const row of ((await list.json()) as { results: ({ id: number } & Record<string, string>)[] }).results) if (pattern.test(row[field])) await api.delete(`/api/admin/${path}/${row.id}/`, { headers: await headers() });
+  }
+  await api.post("/cache/clear", { headers: await headers(), data: { auto: true } });
   await api.dispose();
 }

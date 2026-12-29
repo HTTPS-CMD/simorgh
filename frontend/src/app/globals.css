@@ -2,36 +2,52 @@
 
 @theme {
   --font-sans: var(--font-vazirmatn), Tahoma, sans-serif;
-  --color-navy: #172d4d;
-  --color-navy-deep: #10213a;
-  --color-navy-soft: #24406a;
-  --color-orange: #ea8b2d;
-  --color-orange-deep: #d67a1e;
-  --color-orange-ink: #a3560a;
-  --color-orange-soft: #fdf3e8;
-  --color-page: #f4f6f8;
-  --color-ink: #343c47;
-  --color-muted: #667080;
-  --color-line: #e1e5ea;
+  --color-navy: #020c79;
+  --color-navy-deep: #01074d;
+  --color-navy-soft: #1c2ab0;
+  --color-orange: #ff7c01;
+  --color-orange-deep: #e86f00;
+  --color-orange-ink: #ad4a00;
+  --color-orange-soft: #fff1e2;
+  --color-page: #f3f4fc;
+  --color-ink: #2a2f4a;
+  --color-muted: #5d6482;
+  --color-line: #dfe2f1;
   --color-ok: #1f7a4d;
   --color-ok-soft: #e7f4ed;
   --color-bad: #b3322b;
   --color-bad-soft: #fbebea;
   --color-wait: #8a6100;
   --color-wait-soft: #fdf5da;
-  --color-info: #2b5f9e;
-  --color-info-soft: #e9f0f9;
-  --shadow-card: 0 1px 2px rgb(23 45 77 / 0.05), 0 10px 28px -18px rgb(23 45 77 / 0.22);
-  --shadow-lift: 0 2px 4px rgb(23 45 77 / 0.05), 0 22px 44px -22px rgb(23 45 77 / 0.38);
-  --shadow-float: 0 24px 60px -20px rgb(16 33 58 / 0.45);
+  --color-info: #2440c4;
+  --color-info-soft: #e8ecfd;
+  --shadow-card: 0 1px 2px rgb(2 12 121 / 0.05), 0 10px 28px -18px rgb(2 12 121 / 0.22);
+  --shadow-lift: 0 2px 4px rgb(2 12 121 / 0.05), 0 22px 44px -22px rgb(2 12 121 / 0.38);
+  --shadow-float: 0 24px 60px -20px rgb(1 7 77 / 0.45);
   /* A damped spring sampled as a CSS easing, so server-rendered lists animate before any script runs. */
   --ease-spring: linear(0, 0.036 3.2%, 0.137 6.8%, 0.547 17.6%, 0.739 23.4%, 0.881 29.4%, 0.968 35.6%, 1.012 43%, 1.02 51%, 1.004 72%, 1);
   --animate-enter: enter 520ms var(--ease-spring) backwards;
+  --animate-turn: turn 60s linear infinite;
+  --animate-turn-back: turn 60s linear infinite reverse;
+  --animate-glide: glide 40s linear infinite;
+  --animate-spark: spark 1.6s ease-in-out infinite;
+  --animate-pump: pump 1.8s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2.4s ease-out infinite;
+  --animate-fill: fill 7s linear forwards;
   --animate-in: rise 160ms ease-out;
   --animate-fade: fade 140ms ease-out;
   --animate-sheet: sheet 200ms ease-out;
   --animate-drawer: drawer 420ms var(--ease-spring);
   @keyframes enter { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  /* Two copies sit side by side; one copy's width later the picture is the same again. */
+  @keyframes glide { to { transform: translateX(50%); } }
+  @keyframes spark { 0%, 100% { opacity: 0.15; transform: scale(0.7); } 12%, 30% { opacity: 1; transform: scale(1.1); } 20% { opacity: 0.3; } 60% { opacity: 0.2; transform: scale(0.8); } }
+  @keyframes pump { 50% { transform: scaleY(0.86); } }
+  @keyframes float { 50% { transform: translateY(-10px); } }
+  @keyframes pulse-ring { from { transform: scale(0.6); opacity: 0.7; } to { transform: scale(2.4); opacity: 0; } }
+  @keyframes fill { from { transform: scaleX(0); } }
   @keyframes drawer { from { transform: translateY(100%); } }
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
   @keyframes fade { from { opacity: 0; } }
@@ -45,13 +61,19 @@
   h1, h2, h3, h4 { color: var(--color-navy); line-height: 1.45; font-weight: 800; text-wrap: balance; }
   button:not(:disabled), [role="button"], summary, label:has(input[type="checkbox"]) { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--color-orange); outline-offset: 2px; }
-  ::selection { background: #f6d3ab; }
+  p, dd, li { text-wrap: pretty; }
+  ::selection { background: #ffd0a3; }
 }
 
 @utility wrap { width: 100%; max-width: 86rem; margin-inline: auto; padding-inline: 1rem; @media (width >= 48rem) { padding-inline: 2rem; } }
 @utility ltr { direction: ltr; unicode-bidi: isolate; }
 /* Entrance of one item in a list. `--i` is its position; the delay is capped so long lists never keep anyone waiting. */
 @utility enter { animation: var(--animate-enter); animation-delay: calc(min(var(--i, 0), 11) * 38ms); }
+/* The house shape: two round corners and two tight ones, like a feather. */
+@utility leaf { border-radius: 1.25rem clamp(3rem, 9vw, 8rem) 1.25rem clamp(3rem, 9vw, 8rem); }
+@utility leaf-sm { border-radius: 1.25rem 3rem 1.25rem 3rem; }
+/* Anything that keeps moving by itself. The pause button on the home page and reduced motion both stop it. */
+@utility moves { [data-still] & { animation-play-state: paused; } @media (prefers-reduced-motion: reduce) { animation: none !important; } }
 @utility surface { border-radius: 1rem; background: #fff; box-shadow: var(--shadow-card); }
 @utility scroll-x { overflow-x: auto; scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 /* Fixed-width digits line up in tables; elsewhere they only look loose. */

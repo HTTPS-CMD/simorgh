@@ -20,7 +20,7 @@ export function withParams(path: string, params?: Params) {
 
 const readCookie = (name: string) => document.cookie.split("; ").find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1) ?? "";
 
-async function csrfToken() {
+export async function csrfToken() {
   if (!readCookie("simorgh_csrf")) await fetch("/api/auth/session/", { credentials: "same-origin" });
   return readCookie("simorgh_csrf");
 }
@@ -43,6 +43,7 @@ export async function api<T = unknown>(path: string, { method = "GET", body, par
     if (signal?.aborted) throw error;
     throw new ApiError(0, "network", "ارتباط با سرور برقرار نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.");
   }
+  if (response.ok) await refreshSite(path, method);
   if (response.status === 204) return undefined as T;
   const isJson = response.headers.get("content-type")?.includes("json");
   const data = isJson ? await response.json() : null;
@@ -50,6 +51,14 @@ export async function api<T = unknown>(path: string, { method = "GET", body, par
     throw new ApiError(response.status, data?.code ?? "error", data?.message ?? "سرور پاسخ معتبری نداد. کمی بعد دوباره تلاش کنید.", data?.fields ?? {});
   }
   return data as T;
+}
+
+/** Records that the public site shows. Saving one refreshes the site's cache at once, so the change is there on the next visit. */
+const ON_SITE = /^admin\/(banners|notices|home-settings|settings|seo\/(item|settings|redirects)|brands|categories|manufacturers|vehicles|products)\//;
+async function refreshSite(path: string, method: string) {
+  if (method === "GET" || !ON_SITE.test(path) || (path === "admin/seo/item/" && method === "POST")) return;
+  // The save itself has worked; if this fails the site is still fresh within a minute.
+  await fetch("/cache/clear", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-CSRFToken": await csrfToken() }, body: '{"auto":true}' }).catch(() => null);
 }
 
 /** Downloads a file and reports API errors instead of saving them as a file. */

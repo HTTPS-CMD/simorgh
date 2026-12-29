@@ -2,7 +2,7 @@
 import { FileDown, Printer } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Mark } from "@/components/logo";
+import { Mark } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Ltr } from "@/components/ui/display";
 import { download } from "@/lib/api/client";

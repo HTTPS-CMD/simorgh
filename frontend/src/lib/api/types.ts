@@ -48,3 +48,9 @@ export type PublicSettings = {
   "company.name": string; "company.legal_name": string; "company.phone": string; "company.mobile": string; "company.email": string; "company.address": string;
   "company.working_hours": string; "company.about": string; "company.logo": string | null; "distribution.provinces": string[]; "money.display_unit": "toman" | "rial";
 };
+export type Banner = {
+  id: number; title: string; highlight: string; subtitle: string; button_label: string; link: string; image: string | null; mobile_image: string | null; image_only: boolean;
+  theme: "blue" | "orange" | "light"; art: "none" | "disc" | "shock" | "plug" | "gears";
+};
+export type Notice = { id: number; text: string; link: string };
+export type HomeContent = { hero: Banner[]; promo: Banner[]; notices: Notice[]; slide_seconds: number; notice_seconds: number };

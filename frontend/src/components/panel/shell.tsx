@@ -10,7 +10,9 @@ import { cn } from "@/lib/cn";
 import { formatDateTime, toFa } from "@/lib/format";
 import { useAction } from "@/lib/mutate";
 import { useSession, useSettings, useSignOut } from "@/lib/session";
-import { Logo, Mark } from "../logo";
+import { Mark } from "../brand";
+import { ClearCacheButton } from "@/features/admin/clear-cache";
+import { Logo } from "../logo";
 import { Button } from "../ui/button";
 import { Empty, ErrorState, PageSkeleton } from "../ui/display";
 import { Menu, MenuItem, Popover, Sheet } from "../ui/overlay";
@@ -119,6 +121,7 @@ export function PanelShell({ items, header, children }: { items: NavItem[]; head
         <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-white px-3 sm:px-6">
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label="باز کردن منو" onClick={() => setDrawer(path)}><MenuIcon className="size-5!" /></Button>
           <div className="min-w-0 flex-1">{header}</div>
+          <ClearCacheButton />
           <Notifications />
           <Menu trigger={<Button variant="ghost" className="px-2" aria-label="حساب کاربری"><CircleUserRound className="size-6!" strokeWidth={1.5} /><span className="hidden text-start leading-tight md:block"><span className="block">{user.customer?.business_name || user.full_name}</span><span className="block text-xs font-normal text-muted">{user.role_name}</span></span><ChevronDown className="hidden md:block" /></Button>}>
             <MenuItem asChild><Link href={`${home}/profile`}><KeyRound />حساب و رمز عبور</Link></MenuItem>

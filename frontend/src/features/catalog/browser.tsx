@@ -22,6 +22,8 @@ export type VehicleCategory = { id: number; name: string; parent: string | null;
 const KEYS = ["search", "category", "brand", "manufacturer", "vehicle", "in_stock", "ordering"] as const;
 type Key = (typeof KEYS)[number];
 type Values = Record<Key, string>;
+/** A landing page of one category or brand: that filter is always on and not offered. */
+type Fixed = Partial<Record<"category" | "brand", string>>;
 type Change = (changes: Partial<Record<Key | "page" | "view", string>>) => void;
 const SIZE = 24;
 const SORTS = [["", "تازه‌ترین"], ["name", "نام، الف تا ی"], ["-name", "نام، ی تا الف"], ["sku", "کد قطعه"]] as const;
@@ -39,7 +41,7 @@ function Choice({ on, onPick, label, count, group, inset }: { on: boolean; onPic
   );
 }
 
-function Filters({ taxonomy, values, set, categories, scoped, priced, place }: { taxonomy: Taxonomy; values: Values; set: Change; categories?: VehicleCategory[] | null; scoped: boolean; priced: boolean; place: string }) {
+function Filters({ taxonomy, values, set, categories, scoped, priced, place, fixed }: { taxonomy: Taxonomy; values: Values; set: Change; categories?: VehicleCategory[] | null; scoped: boolean; priced: boolean; place: string; fixed: Fixed }) {
   const brands = values.brand ? values.brand.split(",") : [];
   const toggle = (id: string) => set({ brand: (brands.includes(id) ? brands.filter((b) => b !== id) : [...brands, id]).join(",") });
   const chosen = taxonomy.categories.find((c) => String(c.id) === values.category), open = chosen?.parent ?? chosen?.id;
@@ -56,22 +58,22 @@ function Filters({ taxonomy, values, set, categories, scoped, priced, place }: {
           </div>
         </Group>
       )}
-      <Group title="دستهٔ قطعه">
+      {!fixed.category && <Group title="دستهٔ قطعه">
         <Choice group={group} on={!values.category} onPick={() => set({ category: "" })} label="همهٔ دسته‌ها" />
         {scoped ? (categories ? categories.map((c) => <Choice key={c.id} group={group} on={String(c.id) === values.category} onPick={() => pick(c.id)} label={c.name} count={c.product_count} />) : <Skeleton className="mt-1 h-60" />)
           : taxonomy.categories.filter((c) => c.parent === null).map((c) => (
             <div key={c.id}><Choice group={group} on={String(c.id) === values.category} onPick={() => pick(c.id)} label={c.name} />
               {open === c.id && taxonomy.categories.filter((x) => x.parent === c.id).map((x, i) => <div key={x.id} className="enter" style={order(i)}><Choice inset group={group} on={String(x.id) === values.category} onPick={() => pick(x.id)} label={x.name} count={x.product_count} /></div>)}</div>
           ))}
-      </Group>
-      <Group title="برند قطعه"><div className="grid">{taxonomy.brands.filter((b) => b.product_count > 0 || brands.includes(String(b.id))).map((b) => <Checkbox key={b.id} label={b.name} className="min-h-10" checked={brands.includes(String(b.id))} onChange={() => toggle(String(b.id))} />)}</div></Group>
+      </Group>}
+      {!fixed.brand && <Group title="برند قطعه"><div className="grid">{taxonomy.brands.filter((b) => b.product_count > 0 || brands.includes(String(b.id))).map((b) => <Checkbox key={b.id} label={b.name} className="min-h-10" checked={brands.includes(String(b.id))} onChange={() => toggle(String(b.id))} />)}</div></Group>}
     </div>
   );
 }
 
 /** Filterable product list. Search, filters, order, page and view live in the URL, so a result survives refresh and can be shared. */
-export function ProductBrowser({ taxonomy, vehicle, initial, categories, portal }: {
-  taxonomy: Taxonomy; /** Limits the list to one vehicle. */ vehicle?: number; initial?: Page<Schema["PublicProduct"]> | null; categories?: VehicleCategory[] | null; portal?: boolean;
+export function ProductBrowser({ taxonomy, vehicle, initial, categories, portal, fixed = {} }: {
+  taxonomy: Taxonomy; /** Limits the list to one vehicle. */ vehicle?: number; initial?: Page<Schema["PublicProduct"]> | null; categories?: VehicleCategory[] | null; portal?: boolean; fixed?: Fixed;
 }) {
   const url = useSearchParams(), path = usePathname();
   const approved = useIsApproved(), priced = portal || approved;
@@ -87,7 +89,7 @@ export function ProductBrowser({ taxonomy, vehicle, initial, categories, portal 
   };
   const turn = (to: number) => { set({ page: to > 1 ? String(to) : "" }); document.getElementById("results")?.scrollIntoView({ block: "start" }); };
 
-  const endpoint = priced ? "portal/products/" : "public/products/", scope = vehicle ? { ...values, vehicle: String(vehicle) } : values;
+  const endpoint = priced ? "portal/products/" : "public/products/", scope = { ...values, ...(vehicle ? { vehicle: String(vehicle) } : {}), ...fixed };
   const { data, error, isPending, isPlaceholderData, refetch } = useQuery({
     queryKey: ["catalog", endpoint, scope, page], queryFn: ({ signal }) => api<Page<AnyProduct>>(endpoint, { params: { ...scope, page, page_size: SIZE }, signal }),
     // After sign-in is confirmed the priced list replaces the public one in place, without an empty moment.
@@ -103,7 +105,7 @@ export function ProductBrowser({ taxonomy, vehicle, initial, categories, portal 
     ...(priced && values.in_stock ? [["in_stock", "فقط موجود", ""]] : []),
   ] as [Key, string, string][]).filter(([, label]) => label);
   const reset = () => set({ category: "", brand: "", in_stock: "", search: "", ...(vehicle ? {} : { manufacturer: "", vehicle: "" }) });
-  const filters = (place: string) => <Filters taxonomy={taxonomy} values={values} set={set} categories={own.data} scoped={Boolean(vehicle)} priced={Boolean(priced)} place={place} />;
+  const filters = (place: string) => <Filters taxonomy={taxonomy} values={values} set={set} categories={own.data} scoped={Boolean(vehicle)} priced={Boolean(priced)} place={place} fixed={fixed} />;
   const grid = "grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4";
 
   return (

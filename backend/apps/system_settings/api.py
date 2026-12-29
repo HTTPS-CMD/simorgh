@@ -16,7 +16,7 @@ from apps.common.viewsets import ReadViewSet
 from apps.permissions.services import user_codes
 
 from .models import ContactMessage, FileAttachment
-from .registry import GROUPS, SETTINGS
+from .registry import GROUPS, HOME_GROUPS, SEO_GROUPS, SETTINGS
 from .services import all_settings, store_file, update_settings
 
 STAFF_FILE_PERMISSION = {
@@ -77,7 +77,8 @@ class PublicImageUploadView(APIView):
     """Images for products, brands, campaigns and the logo."""
 
     parser_classes = [MultiPartParser]
-    permission_code = ("products.create", "products.update", "catalog.manage", "campaigns.manage", "settings.manage")
+    permission_code = ("products.create", "products.update", "catalog.manage", "campaigns.manage", "settings.manage",
+                       "content.manage", "seo.manage")
     throttle_scope = "upload"
 
     @extend_schema(request={"multipart/form-data": {"type": "object", "properties": {"file": {"type": "string", "format": "binary"}}}}, responses=dict)
@@ -90,13 +91,14 @@ class PublicImageUploadView(APIView):
 
 class SettingsView(APIView):
     permission_code = "settings.manage"
+    groups = GROUPS
 
     def _payload(self):
         values = all_settings()
         return {"groups": [
             {"key": g, "label": label, "items": [
                 {"key": k, "label": s[1], "type": s[2], "value": values[k]} for k, s in SETTINGS.items() if s[0] == g
-            ]} for g, label in GROUPS.items()
+            ]} for g, label in self.groups.items()
         ]}
 
     @extend_schema(responses=dict)
@@ -107,8 +109,18 @@ class SettingsView(APIView):
     def patch(self, request):
         if not isinstance(request.data, dict):
             raise serializers.ValidationError("ساختار داده معتبر نیست.")
-        update_settings(dict(request.data))
+        update_settings(dict(request.data), self.groups)
         return Response(self._payload())
+
+
+class HomeSettingsView(SettingsView):
+    permission_code = "content.manage"
+    groups = HOME_GROUPS
+
+
+class SeoSettingsView(SettingsView):
+    permission_code = "seo.manage"
+    groups = SEO_GROUPS
 
 
 class PublicSettingsView(APIView):

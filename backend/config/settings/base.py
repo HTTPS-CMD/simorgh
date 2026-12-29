@@ -38,6 +38,8 @@ LOCAL_APPS = [
     "apps.notifications",
     "apps.integrations",
     "apps.reports",
+    "apps.content",
+    "apps.seo",
 ]
 INSTALLED_APPS = [
     "django.contrib.contenttypes",

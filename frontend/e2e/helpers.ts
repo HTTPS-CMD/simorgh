@@ -17,7 +17,7 @@ export async function signIn(browser: Browser, mobile: string, password = PASSWO
   await page.waitForURL(/\/(admin|portal)/);
   return page;
 }
-export const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+export const button = (page: Page | Locator, name: string) => page.getByRole("button", { name, exact: true });
 export const dialog = (page: Page) => page.getByRole("dialog").last();
 export const said = (page: Page, text: string | RegExp) => expect(page.getByText(text).first()).toBeVisible();
 /** A valid Iranian national id made from nine digits. */

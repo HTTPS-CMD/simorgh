@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { getSettings, publicApi } from "@/lib/api/server";
 import type { Schema, Taxonomy } from "@/lib/api/types";
 import { toFa } from "@/lib/format";
+import { seoMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "دربارهٔ ما" };
+export const generateMetadata = (): Promise<Metadata> => seoMeta("page", "/about");
 export default async function AboutPage() {
   const [s, t, provinces] = await Promise.all([getSettings(), publicApi<Taxonomy>("taxonomy/"), publicApi<Schema["Province"][]>("provinces/")]);
   const covered = s["distribution.provinces"];

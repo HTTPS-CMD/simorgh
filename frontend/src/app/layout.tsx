@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "پخش عمدهٔ لوازم یدکی خودرو برای فروشگاه‌ها و تعمیرگاه‌های سراسر کشور؛ سفارش آنلاین، پیگیری ارسال و حساب مالی شفاف.",
   openGraph: { type: "website", locale: "fa_IR", siteName: "ایرانیان پارت سیمرغ" },
 };
-export const viewport: Viewport = { themeColor: "#172D4D", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#020C79", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
