@@ -272,3 +272,69 @@ def test_blocking_a_customer_closes_the_panel(world):
     assert ok(admin.patch(url, {"status": "suspended", "reason": "بدهی"}, format="json"))["status"] == "suspended"
     assert client.get("/api/portal/products/").status_code in (401, 403)
     assert ok(admin.patch(url, {"status": "active"}, format="json"))["status"] == "active"
+
+
+def test_supplier_price_list_creates_brands_and_marks_supply(world):
+    from apps.brands.models import Brand
+    from apps.vehicles.models import VehicleManufacturer, VehicleModel
+
+    admin, maker = world.as_(world.admin), VehicleManufacturer.objects.create(name="ایران‌خودرو", slug="ik")
+    car = VehicleModel.objects.create(manufacturer=maker, name="پژو ۲۰۶", slug="206", keywords="206")
+    pars = VehicleModel.objects.create(manufacturer=maker, name="پژو پارس", slug="pars", keywords="پارس")
+    head = ["کد کالا", "نام کالا", "قیمت فروش", "واحد", "تعداد در بسته", "موجودی", "مشخصه فنی", "برند", "گروه بندی سبد محصول"]
+    rows = [[101, "سنسور دور 206 کروز", 4515000, "عدد", "(ضریب10عددی)", "موجود", "-", "برند CROUSEکروز", "برقی"],
+            [102, "لنت ترمز پراید لنت پارس", 1, "دست", None, "ناموجود", "44", "برند لنت پارس", "تعلیق /ترمز/فرمان"]]
+    send = lambda *r, **extra: admin.post("/api/admin/products/import/preview/", {"file": workbook(head, *r), **extra}, format="multipart")  # noqa: E731
+    assert ok(send(*rows), 201)["summary"]["error"] == 2  # unknown brands are not created unless asked
+    batch = ok(send(*rows, create_missing="true"), 201)
+    assert batch["summary"]["create"] == 2 and batch["summary"]["new_brands"] == ["لنت پارس", "کروز"]
+    assert not Brand.objects.filter(name="کروز").exists()
+    ok(admin.post(f"/api/admin/products/import/{batch['id']}/commit/"))
+    sensor, pad = Product.objects.get(sku="101"), Product.objects.get(sku="102")
+    assert (sensor.brand.name, sensor.supply, sensor.pack_info, sensor.technical_code, sensor.category.name) == ("کروز", "available", "ضریب10عددی", "", "برقی")
+    assert list(sensor.vehicles.all()) == [car] and pars not in pad.vehicles.all()
+    assert sensor.prices.get().amount == 45150000 and not pad.prices.exists() and pad.supply == "unavailable"
+    assert sensor.brand.price_list_at and sensor.price_history.count() == 1
+
+    # A renamed brand is still found, a changed price is recorded and a price that is gone is removed.
+    Brand.objects.filter(name="کروز").update(name="کروز (CROUSE)")
+    again = ok(send([101, "سنسور دور 206 کروز", 5000000, "عدد", "", "ناموجود", "", "برند CROUSEکروز", "برقی"], create_missing="true"), 201)
+    assert again["summary"]["update"] == 1 and again["summary"]["new_brands"] == []
+    ok(admin.post(f"/api/admin/products/import/{again['id']}/commit/"))
+    sensor.refresh_from_db()
+    assert sensor.supply == "unavailable" and sensor.price_history.first().old_amount == 45150000 and sensor.prices.get().amount == 50000000
+
+    # The unit is Toman unless said otherwise, and committing does not convert again.
+    rial = ok(send([101, "سنسور دور 206 کروز", 6000000, "عدد", "", "موجود", "", "برند CROUSEکروز", "برقی"], unit="rial"), 201)
+    ok(admin.post(f"/api/admin/products/import/{rial['id']}/commit/"))
+    assert sensor.prices.get().amount == 6000000
+
+
+def test_single_brand_list_needs_a_brand_and_never_overrides_counted_stock(world):
+    admin, counted = world.as_(world.admin), world.product(stock=7)
+    head, row = ["کد کالا", "نام کالا", "قیمت فروش", "موجودی", "گروه بندی سبد محصول"], [counted.sku, "کالا", 2000, "ناموجود", "برقی"]
+    send = lambda **extra: admin.post("/api/admin/products/import/preview/", {"file": workbook(head, row), "create_missing": "true", **extra}, format="multipart")  # noqa: E731
+    assert "brand" in send().json()["fields"]
+    batch = ok(send(brand=world.brand.pk), 201)
+    ok(admin.post(f"/api/admin/products/import/{batch['id']}/commit/"))
+    counted.refresh_from_db()
+    assert counted.supply == "stock" and counted.prices.get(tier="base").amount == 20000
+
+
+def test_listed_goods_are_sold_without_touching_the_warehouse(world):
+    customer, admin = world.customer("cash"), world.as_(world.admin)
+    listed, gone = world.product(stock=0, supply="available"), world.product(stock=0, supply="unavailable")
+    shop = world.as_(customer)
+    assert {p["id"] for p in ok(shop.get("/api/portal/products/?in_stock=true"))["results"]} == {listed.pk}
+    ok(shop.put("/api/portal/cart/", {"product": listed.pk, "quantity": 500}, format="json"))
+    assert shop.put("/api/portal/cart/", {"product": gone.pk, "quantity": 1}, format="json").status_code == 409
+    order = ok(shop.post("/api/portal/orders/", {"items": [{"product": listed.pk, "quantity": 3}]}, format="json"), 201)
+    ok(admin.post(f"/api/admin/orders/{order['id']}/approve/", {}, format="json"))
+    assert not listed.movements.exists()
+
+
+def test_customer_price_list_export_has_only_their_price(world):
+    product = world.product(base=1000, credit=900, cash=950)
+    response = world.as_(world.customer("cash")).get(f"/api/portal/products/export/?brand={product.brand_id}")
+    rows = list(load_workbook(BytesIO(response.content)).active.iter_rows(values_only=True))
+    assert len(rows) == 2 and 950 in rows[1] and 900 not in rows[1] and 1000 not in rows[1]

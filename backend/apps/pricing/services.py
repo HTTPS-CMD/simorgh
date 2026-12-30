@@ -161,3 +161,30 @@ def set_prices(product, prices: dict, *, user, reason=""):
         PriceHistory.objects.create(product=product, tier=tier, old_amount=old.amount if old else None, new_amount=amount,
                                     reason=reason, user=user)
         audit("price.update", product, old={tier: old.amount if old else None}, new={tier: amount}, user=user)
+
+
+@transaction.atomic
+def set_many_prices(prices: dict, *, user, reason=""):
+    """{product id: {tier: amount}} for imports. Same rules and history as set_prices, but one audit entry for the whole import."""
+    current = {(p.product_id, p.tier): p for p in ProductPrice.objects.select_for_update().filter(product__in=prices)}
+    now, create, update, delete, history = timezone.now(), [], [], [], []
+    for product, tiers in prices.items():
+        for tier, amount in tiers.items():
+            old, amount = current.get((product, tier)), Decimal(amount or 0)
+            before = old.amount if old else None
+            if amount < 0:
+                raise BusinessError("قیمت نمی‌تواند منفی باشد.")
+            if (before or 0) == amount:
+                continue
+            if not amount:
+                delete.append(old.pk)
+            elif old is None:
+                create.append(ProductPrice(product_id=product, tier=tier, amount=amount))
+            else:
+                old.amount, old.updated_at = amount, now
+                update.append(old)
+            history.append(PriceHistory(product_id=product, tier=tier, old_amount=before, new_amount=amount or None, reason=reason, user=user))
+    ProductPrice.objects.filter(pk__in=delete).delete()
+    ProductPrice.objects.bulk_create(create, batch_size=2000)
+    ProductPrice.objects.bulk_update(update, ["amount", "updated_at"], batch_size=500)
+    PriceHistory.objects.bulk_create(history, batch_size=2000)

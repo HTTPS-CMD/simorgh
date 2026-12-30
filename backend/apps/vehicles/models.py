@@ -28,6 +28,8 @@ class VehicleModel(TimeStampedModel):
     year_from = models.PositiveSmallIntegerField(null=True, blank=True)
     year_to = models.PositiveSmallIntegerField(null=True, blank=True)
     description = models.TextField(blank=True)
+    # Words in a product name that mean "fits this vehicle", used while importing price lists.
+    keywords = models.CharField("کلمه‌های تشخیص در نام کالا", max_length=200, blank=True)
     sort_order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
 

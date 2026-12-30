@@ -6,6 +6,11 @@ from apps.common.text import normalize
 from .models import Product
 
 
+def in_stock(queryset):
+    """Counted goods with something left, and goods a supplier's list calls available."""
+    return queryset.filter(Q(supply=Product.Supply.AVAILABLE) | Q(supply=Product.Supply.STOCK, available_quantity__gt=0))
+
+
 def _stock(expression):
     from apps.inventory.models import Inventory
 

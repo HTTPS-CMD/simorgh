@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.db import transaction
 from django.db.models import Count, Exists, F, OuterRef, ProtectedError, Q
 from drf_spectacular.types import OpenApiTypes
@@ -25,7 +27,7 @@ from apps.vehicles.models import VehicleManufacturer, VehicleModel
 
 from . import importing, services
 from .models import ImportBatch, Product
-from .selectors import product_queryset, search_products, with_stock
+from .selectors import in_stock, product_queryset, search_products, with_stock
 
 CATALOG_PARAMS = [OpenApiParameter(n, OpenApiTypes.STR) for n in ("search", "code", "brand", "category", "vehicle", "manufacturer", "featured", "ordering")]
 
@@ -50,7 +52,7 @@ class PublicProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = ["id", "name", "sku", "brand", "brand_name", "category", "category_name", "parent_category_name", "part_type",
-                  "unit", "description", "min_order_quantity", "images", "vehicles"]
+                  "technical_code", "pack_info", "unit", "description", "min_order_quantity", "images", "vehicles"]
 
     def get_images(self, obj) -> list[str]:
         return [i.file.url for i in obj.images.all()]
@@ -70,7 +72,7 @@ class PortalProductSerializer(PublicProductSerializer):
     price = serializers.SerializerMethodField()
 
     class Meta(PublicProductSerializer.Meta):
-        fields = [*PublicProductSerializer.Meta.fields, "available_quantity", "price"]
+        fields = [*PublicProductSerializer.Meta.fields, "supply", "available_quantity", "price"]
         list_serializer_class = PortalProductListSerializer
 
     def get_price(self, obj) -> dict | None:
@@ -80,7 +82,7 @@ class PortalProductSerializer(PublicProductSerializer):
         return prices[obj.pk]
 
 
-ORDERINGS = {"name": "name", "-name": "-name", "newest": "-id", "sku": "sku"}
+ORDERINGS = {"name": "name", "-name": "-name", "newest": "-id", "sku": "sku", "-sku": "-sku"}
 
 
 class PublicProductListView(ListAPIView):
@@ -111,14 +113,15 @@ class PublicTaxonomyView(APIView):
     @extend_schema(responses=dict)
     def get(self, request):
         active = Q(products__status="active")
-        brands = Brand.objects.filter(is_active=True).select_related("logo").annotate(n=Count("products", filter=active))
-        categories = Category.objects.filter(is_active=True).select_related("image").annotate(n=Count("products", filter=active))
+        brands = Brand.objects.filter(is_active=True).select_related("logo").annotate(n=Count("products", filter=active)).order_by("sort_order", "name")
+        categories = Category.objects.filter(is_active=True).select_related("image").annotate(n=Count("products", filter=active)).order_by("sort_order", "name")
         makers = VehicleManufacturer.objects.filter(is_active=True).select_related("logo")
         models = VehicleModel.objects.filter(is_active=True, manufacturer__is_active=True).select_related("image").annotate(
-            n=Count("products", filter=active, distinct=True))
+            n=Count("products", filter=active, distinct=True)).order_by(*VehicleModel._meta.ordering)
         return Response({
             "brands": [{"id": b.pk, "name": b.name, "slug": b.slug, "country": b.country, "description": b.description,
-                        "logo": b.logo.url if b.logo else None, "product_count": b.n} for b in brands],
+                        "logo": b.logo.url if b.logo else None, "product_count": b.n, "in_price_menu": b.in_price_menu,
+                        "price_list_at": b.price_list_at} for b in brands],
             "categories": [{"id": c.pk, "name": c.name, "slug": c.slug, "parent": c.parent_id, "description": c.description,
                             "image": c.image.url if c.image else None, "product_count": c.n} for c in categories],
             "manufacturers": [{"id": m.pk, "name": m.name, "slug": m.slug, "logo": m.logo.url if m.logo else None} for m in makers],
@@ -156,7 +159,7 @@ class PortalCatalogMixin:
         qs = with_stock(product_queryset().filter(status=Product.Status.ACTIVE))
         qs = search_products(qs, self.request.query_params)
         if self.request.query_params.get("in_stock") == "true":
-            qs = qs.filter(available_quantity__gt=0)
+            qs = in_stock(qs)
         return qs.order_by(ORDERINGS.get(self.request.query_params.get("ordering"), "-id"))
 
     def get_serializer_context(self):
@@ -176,6 +179,21 @@ class PortalProductDetailView(PortalCatalogMixin, RetrieveAPIView):
     pass
 
 
+class PortalProductExportView(PortalCatalogMixin, APIView):
+    """The price list as Excel, with only the price of the signed-in customer."""
+
+    @extend_schema(parameters=CATALOG_PARAMS, responses={(200, "application/octet-stream"): OpenApiTypes.BINARY})
+    def get(self, request):
+        customer, rows = self.customer(), []
+        products = list(self.get_queryset()[:20000])
+        prices = catalog_prices(customer, products)
+        for p in products:
+            price = prices[p.pk]
+            rows.append([p.sku, p.name, p.brand.name, p.category.name, p.technical_code, p.unit, p.pack_info, Decimal(price["unit_price"]) if price else None,
+                         "ناموجود" if p.shortage(1) else "موجود"])
+        return xlsx_response(["کد کالا", "نام کالا", "برند", "دسته", "مشخصه فنی", "واحد", "تعداد در بسته", "قیمت شما (ریال)", "موجودی"], rows, "price-list", "لیست قیمت")
+
+
 # ---------------------------------------------------------------- staff
 class ProductSerializer(PublicProductSerializer):
     barcodes = serializers.SerializerMethodField()
@@ -187,7 +205,7 @@ class ProductSerializer(PublicProductSerializer):
     image_ids = serializers.SerializerMethodField()
 
     class Meta(PublicProductSerializer.Meta):
-        fields = [*PublicProductSerializer.Meta.fields, "barcodes", "status", "status_display", "is_featured", "parsian_code",
+        fields = [*PublicProductSerializer.Meta.fields, "barcodes", "status", "status_display", "supply", "is_featured", "parsian_code",
                   "last_inventory_sync", "physical_quantity", "reserved_quantity", "available_quantity", "prices", "image_ids", "created_at"]
 
     def get_barcodes(self, obj) -> list[str]:
@@ -211,7 +229,7 @@ class ProductWriteSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Product
-        fields = ["name", "sku", "brand", "category", "part_type", "unit", "description", "min_order_quantity", "status",
+        fields = ["name", "sku", "brand", "category", "part_type", "technical_code", "pack_info", "supply", "unit", "description", "min_order_quantity", "status",
                   "is_featured", "parsian_code", "barcodes", "images", "vehicles", "prices"]
         extra_kwargs = {"min_order_quantity": {"min_value": 1}}
 
@@ -221,7 +239,20 @@ class ProductWriteSerializer(serializers.ModelSerializer):
         return value
 
 
+class ImportOptionsSerializer(serializers.Serializer):
+    brand = serializers.PrimaryKeyRelatedField(queryset=Brand.objects.all(), required=False, allow_null=True)
+    create_missing = serializers.BooleanField(required=False, default=False)
+    unit = serializers.ChoiceField(["toman", "rial"], required=False, default="toman")
+
+
 class ImportSerializer(serializers.ModelSerializer):
+    rows = serializers.SerializerMethodField()
+
+    def get_rows(self, obj) -> list[dict]:
+        """A price list has thousands of rows; the page shows the first ones and the ones with errors."""
+        errors = [r for r in obj.rows if r["action"] == "error"][:300]
+        return sorted([*[r for r in obj.rows if r["action"] != "error"][:300], *errors], key=lambda r: r["row"])
+
     class Meta:
         model = ImportBatch
         fields = ["id", "filename", "status", "summary", "rows", "created_at"]
@@ -231,7 +262,7 @@ class ProductViewSet(mixins.DestroyModelMixin, ReadViewSet):
     serializer_class = ProductSerializer
     permission_map = {"list": "products.view", "create": "products.create", "update": "products.update", "destroy": "products.delete",
                       "import_preview": "products.import", "import_commit": "products.import", "import_template": "products.import"}
-    filterset_fields = ["status", "is_featured"]
+    filterset_fields = ["status", "is_featured", "supply"]
     ordering_fields = ["name", "sku", "created_at", "available_quantity", "physical_quantity"]
 
     def get_queryset(self):
@@ -239,7 +270,7 @@ class ProductViewSet(mixins.DestroyModelMixin, ReadViewSet):
 
         qs = search_products(with_stock(product_queryset().prefetch_related("prices")), self.request.query_params)
         if self.request.query_params.get("stock") == "out":
-            qs = qs.filter(available_quantity__lte=0)
+            qs = qs.exclude(supply="available").filter(Q(supply="unavailable") | Q(available_quantity__lte=0))
         elif self.request.query_params.get("stock") == "low":
             low = Inventory.objects.filter(product=OuterRef("pk")).filter(physical__lte=F("reserved") + F("safety_stock") + F("low_stock_threshold"))
             qs = qs.filter(Exists(low))
@@ -294,6 +325,7 @@ class ProductViewSet(mixins.DestroyModelMixin, ReadViewSet):
             codes = list(p.barcodes.all())
             rows.append([p.sku, p.name, p.brand.name, p.category.name, p.part_type, codes[0].code if codes else "",
                          prices.get("base"), prices.get("credit"), prices.get("cash"), p.min_order_quantity, p.parsian_code or "",
+                         p.unit, p.pack_info, p.technical_code, {"available": "موجود", "unavailable": "ناموجود"}.get(p.supply, ""),
                          p.physical_quantity, p.reserved_quantity, p.available_quantity])
         headers = [t for _, t in importing.COLUMNS] + ["موجودی فیزیکی", "رزروشده", "قابل فروش"]
         return xlsx_response(headers, rows, "products", "محصولات")
@@ -303,12 +335,18 @@ class ProductViewSet(mixins.DestroyModelMixin, ReadViewSet):
     def import_template(self, request):
         return xlsx_response([t for _, t in importing.COLUMNS], [], "products-template", "محصولات")
 
-    @extend_schema(request={"multipart/form-data": {"type": "object", "properties": {"file": {"type": "string", "format": "binary"}}}}, responses=ImportSerializer)
+    @extend_schema(request={"multipart/form-data": {"type": "object", "properties": {
+        "file": {"type": "string", "format": "binary"}, "brand": {"type": "integer"}, "create_missing": {"type": "boolean"},
+        "unit": {"type": "string", "enum": ["toman", "rial"]}}}}, responses=ImportSerializer)
     @action(detail=False, methods=["post"], url_path="import/preview", parser_classes=[MultiPartParser])
     def import_preview(self, request):
         if "file" not in request.FILES:
             raise serializers.ValidationError({"file": ["فایلی انتخاب نشده است."]})
-        return Response(ImportSerializer(importing.preview(request.FILES["file"], request.user)).data, status=201)
+        options = ImportOptionsSerializer(data=request.data)
+        options.is_valid(raise_exception=True)
+        if options.validated_data.get("create_missing") and not has_permission(request.user, "catalog.manage"):
+            self.permission_denied(request, message="شما مجوز ساخت برند و دسته را ندارید.")
+        return Response(ImportSerializer(importing.preview(request.FILES["file"], request.user, **options.validated_data)).data, status=201)
 
     @extend_schema(request=None, responses=ImportSerializer)
     @action(detail=False, methods=["post"], url_path=r"import/(?P<batch_id>\d+)/commit")

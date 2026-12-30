@@ -13,16 +13,17 @@ class BrandSerializer(SlugOnCreateMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Brand
-        fields = ["id", "name", "slug", "country", "description", "logo", "sort_order", "is_active", "product_count"]
-        read_only_fields = ["slug"]
+        fields = ["id", "name", "slug", "country", "description", "logo", "sort_order", "is_active", "in_price_menu", "price_list_at",
+                  "import_label", "product_count"]
+        read_only_fields = ["slug", "price_list_at"]
 
 
 class BrandViewSet(AuditedModelViewSet):
     serializer_class = BrandSerializer
     permission_map = {"list": ("products.view", "catalog.manage"), "*": "catalog.manage"}
     search_fields = ["name", "country"]
-    filterset_fields = ["is_active"]
-    ordering_fields = ["name", "sort_order"]
+    filterset_fields = ["is_active", "in_price_menu"]
+    ordering_fields = ["name", "sort_order", "product_count", "price_list_at"]
     export_name = "brands"
     export_columns = [("name", "نام"), ("country", "کشور"), ("is_active", "فعال")]
 

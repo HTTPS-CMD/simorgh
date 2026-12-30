@@ -15,12 +15,21 @@ class Product(TimeStampedModel):
         INACTIVE = "inactive", "غیرفعال"
         DISCONTINUED = "discontinued", "توقف عرضه"
 
+    class Supply(models.TextChoices):
+        STOCK = "stock", "بر اساس موجودی انبار"
+        AVAILABLE = "available", "موجود، بدون شمارش"
+        UNAVAILABLE = "unavailable", "ناموجود"
+
     name = models.CharField(max_length=200)
     sku = models.CharField("کد محصول", max_length=60, unique=True)
     brand = models.ForeignKey(Brand, on_delete=models.PROTECT, related_name="products")
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="products")
     part_type = models.CharField("نوع قطعه", max_length=100, blank=True)
     unit = models.CharField(max_length=20, default="عدد")
+    technical_code = models.CharField("مشخصهٔ فنی", max_length=60, blank=True)
+    pack_info = models.CharField("تعداد در بسته", max_length=60, blank=True)
+    # A supplier's price list says "available" without a number. Such goods are sold without touching the warehouse.
+    supply = models.CharField(max_length=12, choices=Supply.choices, default=Supply.STOCK)
     description = models.TextField(blank=True)
     min_order_quantity = models.PositiveIntegerField(default=1)
     status = models.CharField(max_length=14, choices=Status.choices, default=Status.ACTIVE, db_index=True)
@@ -41,6 +50,14 @@ class Product(TimeStampedModel):
 
     def __str__(self):
         return f"{self.sku} {self.name}"
+
+    def shortage(self, quantity):
+        """Why this quantity cannot be sold, or None. Needs the annotation of selectors.with_stock."""
+        if self.supply == self.Supply.AVAILABLE:
+            return None
+        if self.supply == self.Supply.UNAVAILABLE:
+            return "این کالا فعلاً ناموجود است."
+        return f"موجودی قابل فروش {self.available_quantity} {self.unit} است." if quantity > self.available_quantity else None
 
 
 class ProductBarcode(models.Model):
@@ -84,6 +101,7 @@ class ImportBatch(TimeStampedModel):
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PREVIEW)
     rows = models.JSONField(default=list)
     summary = models.JSONField(default=dict)
+    options = models.JSONField(default=dict)
 
     class Meta:
         ordering = ["-id"]

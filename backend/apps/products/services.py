@@ -8,7 +8,7 @@ from .models import Product, ProductBarcode, ProductImage, ProductVehicle
 
 
 def _search_text(product) -> str:
-    parts = [product.name, product.sku, product.part_type, product.brand.name, product.category.name]
+    parts = [product.name, product.sku, product.technical_code, product.part_type, product.brand.name, product.category.name]
     if product.category.parent:
         parts.append(product.category.parent.name)
     parts += [b.code for b in product.barcodes.all()]

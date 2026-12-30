@@ -26,7 +26,7 @@ class VehicleModelSerializer(serializers.ModelSerializer):
     class Meta:
         model = VehicleModel
         fields = ["id", "manufacturer", "manufacturer_name", "brand", "name", "slug", "image", "year_from", "year_to",
-                  "description", "sort_order", "is_active", "product_count"]
+                  "description", "keywords", "sort_order", "is_active", "product_count"]
         read_only_fields = ["slug"]
 
     def validate(self, data):

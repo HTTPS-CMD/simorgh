@@ -91,6 +91,7 @@ api = [
     path("portal/dashboard/", reports.PortalDashboardView.as_view()),
     path("portal/campaigns/", reports.PortalCampaignsView.as_view()),
     path("portal/products/", products.PortalProductListView.as_view()),
+    path("portal/products/export/", products.PortalProductExportView.as_view()),
     path("portal/products/<int:pk>/", products.PortalProductDetailView.as_view()),
     path("portal/cart/", orders.CartView.as_view()),
     path("portal/quote/", orders.QuoteView.as_view()),
