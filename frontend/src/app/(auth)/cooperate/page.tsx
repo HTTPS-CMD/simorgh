@@ -1,13 +1,21 @@
 import type { Metadata } from "next";
-import { PageTitle, Unavailable } from "@/components/site/page-title";
+import Link from "next/link";
+import { AuthPanel } from "@/components/auth-layout";
+import { GoogleAnalytics } from "@/components/site/analytics";
+import { Unavailable } from "@/components/site/page-title";
 import { RegisterForm } from "@/features/register-form";
 import { publicApi } from "@/lib/api/server";
 import type { Schema } from "@/lib/api/types";
-import { seoMeta } from "@/lib/seo";
+import { getSeo, seoMeta } from "@/lib/seo";
 
 export const generateMetadata = (): Promise<Metadata> => seoMeta("page", "/cooperate");
 export default async function CooperatePage() {
-  const provinces = await publicApi<Schema["Province"][]>("provinces/");
+  const [provinces, seo] = await Promise.all([publicApi<Schema["Province"][]>("provinces/"), getSeo()]);
   if (!provinces) return <Unavailable />;
-  return (<><PageTitle title="درخواست همکاری">مشخصات کسب‌وکار و تصویر مدارک را بفرستید. بعد از تأیید کارشناس، قیمت‌ها و سفارش در پنل شما فعال می‌شود.</PageTitle><div className="wrap py-8 sm:py-10"><div className="surface max-w-5xl rounded-3xl p-5 sm:p-10"><RegisterForm provinces={provinces} /></div></div></>);
+  return (
+    <AuthPanel wide title="درخواست همکاری" note="مشخصات کسب‌وکار و تصویر مدارک را بفرستید. بعد از تأیید کارشناس، قیمت‌ها و سفارش در پنل شما فعال می‌شود." foot={<>قبلاً ثبت‌نام کرده‌اید؟ <Link href="/login" className="inline-flex min-h-6 items-center font-bold text-title underline underline-offset-4">وارد شوید</Link></>}>
+      {seo?.ga4 && <GoogleAnalytics id={seo.ga4} />}
+      <RegisterForm provinces={provinces} />
+    </AuthPanel>
+  );
 }

@@ -2,7 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Wheel } from "@/components/brand";
+import { Nut, Rotor } from "@/components/brand";
 import { contactRows } from "@/components/site/footer";
 import { Hero } from "@/components/site/home/hero";
 import { BrakeStory, Count, Glide, PromoCards, Reveal, Steps } from "@/components/site/home/parts";
@@ -36,7 +36,7 @@ export const generateMetadata = (): Promise<Metadata> => seoMeta("page", "/");
 
 function Head({ id, title, text, href, link }: { id: string; title: string; text?: string; href?: string; link?: string }) {
   return (
-    <Reveal className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 sm:mb-8">
+    <Reveal way="start" className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 sm:mb-8">
       <div><h2 id={id} className="text-[1.7rem] font-black sm:text-5xl sm:leading-snug">{title}</h2>{text && <p className="mt-1.5 max-w-2xl text-muted sm:text-lg">{text}</p>}</div>
       {href && <Link href={href} className="group inline-flex min-h-11 items-center gap-2 font-bold text-title transition-colors hover:text-orange-ink">{link}<ArrowLeft className="size-4 transition-transform duration-300 group-hover:-translate-x-1" aria-hidden /></Link>}
     </Reveal>
@@ -59,7 +59,7 @@ export default async function HomePage() {
     <StillArea>
       <Hero banners={home.hero} seconds={home.slide_seconds} notices={home.notices} noticeSeconds={home.notice_seconds} heading={`${settings["company.name"]}، پخش عمدهٔ لوازم یدکی خودرو`} />
 
-      {taxonomy && <div className="wrap relative z-20 pt-10 sm:pt-12"><Reveal><VehicleFinder taxonomy={taxonomy} /></Reveal></div>}
+      {taxonomy && <div className="wrap relative z-20 pt-10 sm:pt-12"><Reveal way="drop"><VehicleFinder taxonomy={taxonomy} /></Reveal></div>}
 
       <WebApp />
 
@@ -99,7 +99,7 @@ export default async function HomePage() {
           <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {parents.map((c, i) => (
               <li key={c.id} className={MOSAIC[i]}>
-                <Reveal delay={(i % 4) * 0.06} className="h-full">
+                <Reveal way="grow" delay={(i % 4) * 0.07} className="h-full">
                   <Link href={categoryPath(c)} className="group relative block aspect-square h-full w-full overflow-hidden rounded-3xl bg-navy shadow-card transition-shadow duration-300 hover:shadow-lift sm:aspect-[4/3] lg:aspect-auto lg:h-72">
                     {c.image && <img src={c.image} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-108" />}
                     <span className="absolute inset-0 bg-linear-to-t from-navy-deep via-navy-deep/35 to-transparent" />
@@ -126,7 +126,7 @@ export default async function HomePage() {
           <Glide seconds={brands.length * 7} back className="items-center">
             {[...brands, ...brands].map((b, i) => (
               <li key={i} className="shrink-0" aria-hidden={i >= brands.length || undefined}>
-                <Link href={brandPath(b)} tabIndex={i >= brands.length ? -1 : undefined} className="flex h-20 items-center gap-6 px-6 text-3xl font-black whitespace-nowrap text-title transition-colors duration-200 hover:text-orange-ink sm:text-5xl">{b.logo ? <img src={b.logo} alt={b.name} loading="lazy" className="max-h-14 max-w-40 object-contain" /> : b.name}<Wheel feathers={10} className="moves size-7 animate-turn text-orange [animation-duration:9s] sm:size-9" /></Link>
+                <Link href={brandPath(b)} tabIndex={i >= brands.length ? -1 : undefined} className="flex h-20 items-center gap-6 px-6 text-3xl font-black whitespace-nowrap text-title transition-colors duration-200 hover:text-orange-ink sm:text-5xl">{b.logo ? <img src={b.logo} alt={b.name} loading="lazy" className="max-h-14 max-w-40 object-contain" /> : b.name}<Nut className="moves size-7 animate-turn text-orange [animation-duration:9s] sm:size-9" /></Link>
               </li>
             ))}
           </Glide>
@@ -135,8 +135,8 @@ export default async function HomePage() {
 
       <section className="mt-14 bg-card sm:mt-20" aria-labelledby="about">
         <div className="wrap grid gap-10 py-14 sm:py-24 lg:grid-cols-2 lg:items-center lg:gap-20">
-          <Reveal className="relative">
-            <Wheel lit={8} className="moves absolute -start-16 -bottom-16 size-64 animate-turn text-navy/12 [animation-duration:50s] sm:size-96" />
+          <Reveal way="end" className="relative">
+            <Rotor className="moves absolute -start-16 -bottom-16 size-64 animate-turn text-navy/12 [animation-duration:50s] sm:size-96" />
             <div className="leaf relative aspect-[4/3] w-full overflow-hidden lg:aspect-[5/6] lg:max-h-[40rem]"><Image src="/images/mechanic.jpg" alt="تعمیرکار با کمک‌فنر خودرو در دست" fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover object-[50%_40%]" /></div>
           </Reveal>
           <div>
@@ -151,12 +151,12 @@ export default async function HomePage() {
       {provinces && covered.length > 0 && (
         <section className="wrap py-14 sm:py-24" aria-labelledby="network">
           <Head id="network" title={`شبکهٔ پخش در ${toFa(covered.length)} استان`} text="همکار استان دیگری هستید؟ درخواست بدهید تا دربارهٔ ارسال به شهرتان تماس بگیریم." />
-          <Reveal className="surface rounded-3xl p-4 sm:p-8"><IranMap provinces={provinces} covered={covered} alive /></Reveal>
+          <Reveal way="fade" className="surface rounded-3xl p-4 sm:p-8"><IranMap provinces={provinces} covered={covered} alive /></Reveal>
         </section>
       )}
 
       <section className={cn("relative isolate overflow-hidden area-cta", !covered.length && "mt-14")} aria-labelledby="contact">
-        <Wheel className="moves absolute -end-40 -bottom-72 -z-10 size-[52rem] animate-turn text-current/8 [animation-duration:110s]" />
+        <Rotor className="moves absolute -end-40 -bottom-72 -z-10 size-[52rem] animate-turn text-current/8 [animation-duration:110s]" />
         <div className="wrap grid gap-10 py-14 sm:py-24 lg:grid-cols-2 lg:gap-16">
           <Reveal>
             <h2 id="contact" className="text-4xl font-black text-current sm:text-7xl sm:leading-tight">همکار ما شوید</h2>
@@ -165,7 +165,7 @@ export default async function HomePage() {
             {contacts.length > 0 && <dl className="mt-8 grid gap-4">{contacts.map((r) => <div key={r.label}><dt className="text-sm">{r.label}</dt><dd className="mt-0.5 font-bold">{r.href ? <a href={r.href} className="hover:underline"><bdi>{r.value}</bdi></a> : r.value}</dd></div>)}</dl>}
           </Reveal>
           <div className="grid gap-4 sm:grid-cols-2">
-            {GROUPS.map((g, i) => <Reveal key={g.title} delay={0.1 + i * 0.08} className="h-full"><div className="leaf-sm h-full bg-navy p-7 text-white"><h3 className="text-xl text-white">{g.title}</h3><ul className="mt-4 grid gap-2.5 leading-7 text-white/90">{g.items.map((x) => <li key={x} className="flex gap-3"><Wheel feathers={10} className="mt-1.5 size-4 shrink-0 text-glow" />{x}</li>)}</ul></div></Reveal>)}
+            {GROUPS.map((g, i) => <Reveal key={g.title} way="end" delay={0.1 + i * 0.1} className="h-full"><div className="leaf-sm h-full bg-navy p-7 text-white"><h3 className="text-xl text-white">{g.title}</h3><ul className="mt-4 grid gap-2.5 leading-7 text-white/90">{g.items.map((x) => <li key={x} className="flex gap-3"><Nut className="mt-1.5 size-4 shrink-0 text-glow" />{x}</li>)}</ul></div></Reveal>)}
           </div>
         </div>
       </section>

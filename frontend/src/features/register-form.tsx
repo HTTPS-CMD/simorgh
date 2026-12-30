@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AutoForm, type FormField, isNationalId, toBody, type Values } from "@/components/auto-form";
+import { turnGears } from "@/components/gear-train";
 import { FileInput } from "@/components/ui/controls";
 import { api } from "@/lib/api/client";
 import type { Schema } from "@/lib/api/types";
@@ -13,7 +14,7 @@ export const DOCUMENT_KINDS = [["identity", "کارت ملی"], ["license", "ج�
 export const registrationFields = (provinces: { id: number; name: string }[]): FormField[] => [
   { name: "full_name", label: "نام و نام خانوادگی", required: true, autoComplete: "name" },
   { name: "business_name", label: "نام فروشگاه یا تعمیرگاه", required: true, autoComplete: "organization" },
-  { name: "activity_type", label: "زمینهٔ فعالیت", required: true, hint: "مثلاً لوازم یدکی خودروهای داخلی" },
+  { name: "activity_type", label: "زمینهٔ فعالیت", required: true, wide: true, hint: "مثلاً لوازم یدکی خودروهای داخلی" },
   { name: "mobile", label: "موبایل", type: "mobile", required: true, hint: "با همین شماره وارد پنل می‌شوید." },
   { name: "phone", label: "تلفن ثابت", ltr: true },
   { name: "national_id", label: "کد ملی", required: true, ltr: true },
@@ -37,7 +38,7 @@ export function RegisterForm({ provinces }: { provinces: Schema["Province"][] })
   const [files, setFiles] = useState<Record<string, File | null>>({});
   const fields = registrationFields(provinces);
   return (
-    <AutoForm fields={fields} submitLabel="ثبت درخواست همکاری" check={checkRegistration}
+    <AutoForm fields={fields} submitLabel="ثبت درخواست همکاری" onPhase={turnGears} check={checkRegistration}
       onSubmit={async (values) => {
         await api("public/register/", { method: "POST", body: toBody(fields, values) });
         await api("auth/login/", { method: "POST", body: { mobile: values.mobile, password: values.password } });

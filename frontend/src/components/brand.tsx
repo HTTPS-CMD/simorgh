@@ -1,23 +1,18 @@
+import { CREST, HEAD } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 
-const FEATHER = "M0-15C4-23 5.4-36 3-48.5C-1.8-40-3.2-26 0-15Z";
+/** The sign of the company: an open-end spanner whose jaw is Simorgh's beak, a nut for the eye and three feathers. Uploading a logo in Settings replaces it. */
+export const Mark = ({ className, mono }: { className?: string; mono?: boolean }) => (
+  <svg viewBox="0 0 64 64" className={cn("size-10 shrink-0", className)} aria-hidden><path fill="currentColor" fillRule="evenodd" d={HEAD} /><path fill={mono ? "currentColor" : "var(--color-orange)"} d={CREST} /></svg>
+);
 
-/**
- * The house sign. "Si-morgh" is also "thirty birds": thirty feathers make one wheel, which is at once a wing and a brake disc.
- * Small sizes use ten wider feathers so the shape stays readable.
- */
-export function Wheel({ feathers = 30, lit = 0, className, children }: { feathers?: number; /** How many feathers take the accent colour. */ lit?: number; className?: string; children?: React.ReactNode }) {
-  const width = Math.round((26 / feathers) * 100) / 100;
-  return (
-    <svg viewBox="-50 -50 100 100" className={className} aria-hidden>
-      {Array.from({ length: feathers }, (_, i) => <path key={i} d={FEATHER} transform={`rotate(${(360 / feathers) * i}) scale(${width} 1)`} fill={i < lit ? "var(--color-orange)" : "currentColor"} />)}
-      {children}
-    </svg>
-  );
-}
-
-/** Temporary mark. The company uploads its own logo in Settings and it replaces this everywhere. */
-export const Mark = ({ className }: { className?: string }) => <Wheel feathers={10} lit={3} className={cn("size-10 shrink-0", className)}><circle r="8" fill="var(--color-orange)" /></Wheel>;
+const circle = (r: number, x = 0, y = 0) => `M${x + r} ${y}A${r} ${r} 0 1 1 ${x - r} ${y}A${r} ${r} 0 1 1 ${x + r} ${y}Z`;
+const round = (n: number, r: number, size: number, from = 0) => Array.from({ length: n }, (_, i) => { const a = ((360 / n) * i + from) * (Math.PI / 180); return circle(size, Math.round(r * Math.cos(a) * 100) / 100, Math.round(r * Math.sin(a) * 100) / 100); }).join("");
+const ROTOR = circle(50) + circle(24) + round(18, 44, 1.7) + round(18, 38, 1.7, 7) + round(18, 32, 1.7, 14) + circle(20) + circle(7) + round(5, 13.5, 2.2);
+/** A drilled brake disc, seen from the front. It turns behind large areas. */
+export const Rotor = ({ className }: { className?: string }) => <svg viewBox="-50 -50 100 100" className={className} aria-hidden><path fill="currentColor" fillRule="evenodd" d={ROTOR} /></svg>;
+/** A nut: the small sign between words and before list items. */
+export const Nut = ({ className }: { className?: string }) => <svg viewBox="-50 -50 100 100" className={className} aria-hidden><path fill="currentColor" fillRule="evenodd" d={`M50 0L25 43.3L-25 43.3L-50 0L-25-43.3L25-43.3Z${circle(23)}`} /></svg>;
 
 const spin = { transformBox: "fill-box", transformOrigin: "center" } as const;
 const teeth = (n: number, r: number) => Array.from({ length: n }, (_, i) => <rect key={i} x={-r * 0.13} y={-r * 1.2} width={r * 0.26} height={r * 0.4} rx={r * 0.05} transform={`rotate(${(360 / n) * i})`} />);

@@ -61,6 +61,8 @@
   --color-field-line: #c6cbe4;
   --color-side: #020c79;
   --color-side-ink: #ffffff;
+  --color-side-on: #232c8a;
+  --color-side-soft: #cccee4;
   --color-side-mark: #ff7c01;
   --color-side-mark-ink: #01074d;
   --color-chart: #2236c0;
@@ -77,12 +79,21 @@
 
 @theme {
   --font-sans: var(--font-vazirmatn), Tahoma, sans-serif;
+  /* Radius: controls 10, cards 14, large areas 18. */
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1.125rem;
+  /* Motion: 180 ms for answers to a hand, 520 to 640 for entrances. */
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --shadow-card: 0 1px 2px color-mix(in srgb, var(--color-navy) 5%, transparent), 0 10px 28px -18px color-mix(in srgb, var(--color-navy) 22%, transparent);
   --shadow-lift: 0 2px 4px color-mix(in srgb, var(--color-navy) 5%, transparent), 0 22px 44px -22px color-mix(in srgb, var(--color-navy) 38%, transparent);
   --shadow-float: 0 24px 60px -20px color-mix(in srgb, var(--color-navy-deep) 45%, transparent);
   /* A damped spring sampled as a CSS easing, so server-rendered lists animate before any script runs. */
   --ease-spring: linear(0, 0.036 3.2%, 0.137 6.8%, 0.547 17.6%, 0.739 23.4%, 0.881 29.4%, 0.968 35.6%, 1.012 43%, 1.02 51%, 1.004 72%, 1);
   --animate-enter: enter 520ms var(--ease-spring) backwards;
+  --animate-lift: lift 640ms var(--ease-out-soft) backwards;
+  --animate-land: land 700ms var(--ease-out-soft) backwards;
   --animate-turn: turn 60s linear infinite;
   --animate-turn-back: turn 60s linear infinite reverse;
   --animate-glide: glide 40s linear infinite;
@@ -96,6 +107,9 @@
   --animate-sheet: sheet 200ms ease-out;
   --animate-drawer: drawer 420ms var(--ease-spring);
   @keyframes enter { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+  /* A line of the headline comes up from behind its own edge; it is never transparent, so it counts as painted at once. */
+  @keyframes lift { from { transform: translateY(105%); } }
+  @keyframes land { from { opacity: 0; transform: translateX(-4rem) rotate(-6deg) scale(0.94); } }
   @keyframes turn { to { transform: rotate(360deg); } }
   /* Two copies sit side by side; one copy's width later the picture is the same again. */
   @keyframes glide { to { transform: translateX(50%); } }
@@ -116,6 +130,7 @@
   body { background: var(--color-page); color: var(--color-ink); font-family: var(--font-sans); line-height: 1.75; -webkit-font-smoothing: antialiased; }
   h1, h2, h3, h4 { color: var(--color-title); line-height: 1.45; font-weight: 800; text-wrap: balance; }
   button:not(:disabled), [role="button"], summary, label:has(input[type="checkbox"]) { cursor: pointer; }
+  a, button, summary, label, [role="button"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   :focus-visible { outline: 2px solid var(--color-orange); outline-offset: 2px; }
   p, dd, li { text-wrap: pretty; }
   ::selection { background: color-mix(in srgb, var(--color-orange) 35%, var(--color-card)); }
@@ -126,30 +141,50 @@
 /* Entrance of one item in a list. `--i` is its position; the delay is capped so long lists never keep anyone waiting. */
 @utility enter { animation: var(--animate-enter); animation-delay: calc(min(var(--i, 0), 11) * 38ms); }
 /* The house shape: two round corners and two tight ones, like a feather. */
-@utility leaf { border-radius: 1.25rem clamp(3rem, 9vw, 8rem) 1.25rem clamp(3rem, 9vw, 8rem); }
-@utility leaf-sm { border-radius: 1.25rem 3rem 1.25rem 3rem; }
+@utility leaf { border-radius: 0.875rem clamp(2rem, 5vw, 4rem) 0.875rem clamp(2rem, 5vw, 4rem); }
+@utility leaf-sm { border-radius: 0.875rem 2rem 0.875rem 2rem; }
 /* Grounds with a colour of their own. Inside, "white", "glow" and "orange" mean what can be read there. */
 @utility area-blue { background-color: var(--color-blue); color: var(--color-blue-ink); --color-white: var(--color-blue-ink); --color-glow: var(--color-blue-glow); }
 @utility area-flame { background-color: var(--color-flame); color: var(--color-flame-ink); --color-glow: var(--color-flame-glow); }
 @utility area-pale { background-color: var(--color-pale); color: var(--color-pale-ink); --color-title: var(--color-pale-ink); --color-glow: var(--color-pale-glow); }
 @utility area-story { background-color: var(--color-story); color: var(--color-story-ink); --color-white: var(--color-story-ink); --color-glow: var(--color-story-glow); }
 @utility area-cta { background-color: var(--color-cta); color: var(--color-cta-ink); }
-@utility area-header { background-color: color-mix(in srgb, var(--color-header) 92%, transparent); --color-title: var(--color-header-ink); --color-ink: var(--color-header-text); }
+@utility area-header { background-color: var(--color-header); --color-title: var(--color-header-ink); --color-ink: var(--color-header-text); }
 @utility area-footer { background-color: var(--color-footer); --color-white: var(--color-footer-ink); color: color-mix(in srgb, var(--color-footer-ink) 75%, transparent); }
 @utility area-side { background-color: var(--color-side); color: var(--color-side-ink); --color-white: var(--color-side-ink); --color-orange: var(--color-side-mark); --color-on-orange: var(--color-side-mark-ink); }
 /* Text on a darkened photo is white whatever the theme is. */
 @utility on-photo { --color-white: #fff; }
 /* Anything that keeps moving by itself. The pause button on the home page and reduced motion both stop it. */
 @utility moves { [data-still] & { animation-play-state: paused; } @media (prefers-reduced-motion: reduce) { animation: none !important; } }
-@utility surface { border-radius: 1rem; background: var(--color-card); box-shadow: var(--shadow-card); }
+@utility surface { border-radius: 0.875rem; background: var(--color-card); box-shadow: var(--shadow-card); }
 @utility scroll-x { overflow-x: auto; scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 /* Fixed-width digits line up in tables; elsewhere they only look loose. */
 @utility nums { table & { font-variant-numeric: tabular-nums; } }
 
+/* Sections come in as they are reached. The hidden state exists only while [data-js] is on <html>: without a script, or when it does not start in time, everything is simply there. */
+[data-js] [data-reveal]:not([data-seen]) { opacity: 0; transform: var(--from, none); }
+[data-reveal] { transition: opacity 450ms ease-out, transform 640ms var(--ease-out-soft); transition-delay: var(--wait, 0ms); }
+[data-reveal="rise"] { --from: translateY(1.75rem); }
+[data-reveal="start"] { --from: translateX(2.5rem); }
+[data-reveal="end"] { --from: translateX(-2.5rem); }
+[data-reveal="grow"] { --from: scale(0.94); }
+[data-reveal="drop"] { --from: translateY(-1.25rem); }
+
+/* Moving from page to page: the old page steps back, the new one comes forward. The header stays where it is. */
+::view-transition-group(*) { animation-duration: 260ms; animation-timing-function: var(--ease-out-soft); }
+::view-transition-old(.page) { animation: 140ms ease-in both page-out; }
+::view-transition-new(.page) { animation: 320ms var(--ease-out-soft) 80ms both page-in; }
+::view-transition-old(root), ::view-transition-old(site-header) { display: none; }
+::view-transition-new(root), ::view-transition-new(site-header) { animation: none; }
+@keyframes page-out { to { opacity: 0; transform: translateY(-0.5rem); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(0.75rem); } }
+
 /* Safari on an iPhone zooms the whole page into any field with smaller text. */
 @media (pointer: coarse) { input, select, textarea { font-size: 1rem !important; } }
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  *, ::before, ::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  [data-js] [data-reveal]:not([data-seen]) { transform: none; }
 }
 @media print {
   body { background: #fff; }

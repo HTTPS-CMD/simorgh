@@ -60,7 +60,8 @@ export function PortalOrderPage() {
     <>
       <PageHeader crumbs={[{ label: "سفارش‌ها", href: "/portal/orders" }, { label: toFa(order.number) }]} title={<><Ltr>{order.number}</Ltr><PaymentBadges order={order} /></>} description={`ثبت در ${formatDateTime(order.created_at)}`}>
         {status === "draft" && <Button loading={act.isPending} onClick={() => act.mutate({ path: "submit" })}>ارسال برای بررسی</Button>}
-        {payable && can("portal.payments") && <Button onClick={() => setDialog("pay")}>ثبت پرداخت</Button>}
+        {payable && can("portal.payments") && <Button asChild><Link href={`/portal/pay/${id}`}>پرداخت سفارش</Link></Button>}
+        {payable && can("portal.payments") && <Button variant="outline" onClick={() => setDialog("pay")}>ثبت واریز بانکی</Button>}
         {status === "awaiting_payment" && can("portal.finance") && <ConfirmButton variant="outline" title="استفاده از اعتبار" description={`${money(order.amount_due)} از اعتبار شما برای این سفارش استفاده می‌شود.`} confirmLabel="خرید اعتباری" onConfirm={() => act.mutateAsync({ path: "use-credit" })}>خرید اعتباری</ConfirmButton>}
         {editable && <Button variant="outline" onClick={() => setDialog("change")}><FilePen />درخواست تغییر</Button>}
         {["draft", "pending_review"].includes(status) && <ConfirmButton variant="dangerOutline" title="لغو سفارش" description="سفارش لغو می‌شود و قابل بازگشت نیست." reason="optional" confirmLabel="لغو سفارش" danger onConfirm={(note) => act.mutateAsync({ path: "cancel", body: { note } })}>لغو سفارش</ConfirmButton>}

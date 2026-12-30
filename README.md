@@ -51,6 +51,9 @@ cd frontend && pnpm typecheck && pnpm lint && pnpm build && pnpm e2e
 | [ORDER_WORKFLOW](docs/ORDER_WORKFLOW.md) | گردش سفارش و انبار |
 | [ACCOUNTING_WORKFLOW](docs/ACCOUNTING_WORKFLOW.md) | ثبت‌های حسابداری، چک و اعتبار |
 | [PARSIAN_INTEGRATION](docs/PARSIAN_INTEGRATION.md) | وضعیت و مسیر اتصال به پارسیان |
+| [DESIGN](docs/DESIGN.md) | رنگ، نوشته، فاصله، حرکت و الگوها |
+| [PAYMENTS](docs/PAYMENTS.md) | کارت به کارت، پی‌استار و راه‌اندازی آن |
+| [Brand](docs/brand/README.md) | لوگو، طرح‌ها و فایل‌ها |
 | [DEPLOYMENT](docs/DEPLOYMENT.md) | استقرار، پشتیبان‌گیری و بازیابی |
 | [TESTING](docs/TESTING.md) | تست‌ها و آنچه آزمایش نشده |
 | [IMPLEMENTATION_PLAN](docs/IMPLEMENTATION_PLAN.md) | وضعیت پروژه |

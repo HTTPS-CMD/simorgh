@@ -35,6 +35,15 @@ export function Checkbox({ label, className, ...props }: React.ComponentProps<"i
     </label>
   );
 }
+/** An on/off control that takes effect at once or with the form it sits in. */
+export function Switch({ checked, onChange, label, disabled, hideLabel }: { checked: boolean; onChange: (on: boolean) => void; label: string; disabled?: boolean; hideLabel?: boolean }) {
+  return (
+    <button type="button" role="switch" aria-checked={checked} aria-label={hideLabel ? label : undefined} disabled={disabled} onClick={() => onChange(!checked)} className="group inline-flex min-h-11 items-center gap-3 text-sm font-medium text-title disabled:opacity-60">
+      <span className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200", checked ? "bg-ok" : "bg-steel-deep")}><span className={cn("absolute start-0.5 top-0.5 size-5 rounded-full bg-white shadow-sm transition-transform duration-200", checked && "-translate-x-5")} style={{ backgroundColor: "#fff" }} aria-hidden /></span>
+      {!hideLabel && label}
+    </button>
+  );
+}
 export function PasswordInput(props: React.ComponentProps<"input">) {
   const [shown, setShown] = useState(false);
   return (
@@ -47,17 +56,34 @@ export function PasswordInput(props: React.ComponentProps<"input">) {
   );
 }
 
-export function Field({ label, error, hint, required, children, className }: {
-  label: string; error?: string; hint?: React.ReactNode; required?: boolean; className?: string; children: (props: { id: string; "aria-invalid"?: true; "aria-describedby"?: string }) => React.ReactNode;
+export function Field({ label, aside, error, hint, required, children, className }: {
+  label: string; aside?: React.ReactNode; error?: string; hint?: React.ReactNode; required?: boolean; className?: string; children: (props: { id: string; "aria-invalid"?: true; "aria-describedby"?: string }) => React.ReactNode;
 }) {
   const id = useId();
   const note = error ?? hint;
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-title">{label}{!required && <span className="font-normal text-muted"> (اختیاری)</span>}</label>
+      <div className="mb-1.5 flex items-baseline justify-between gap-3"><label htmlFor={id} className="block text-sm font-medium text-title">{label}{!required && <span className="font-normal text-muted"> (اختیاری)</span>}</label>{aside}</div>
       {children({ id, ...(error ? { "aria-invalid": true as const } : {}), ...(note ? { "aria-describedby": `${id}-note` } : {}) })}
       {note && <p id={`${id}-note`} role={error ? "alert" : undefined} className={cn("mt-1.5 text-xs", error ? "text-bad" : "text-muted")}>{note}</p>}
     </div>
+  );
+}
+
+/** A six-digit code: one real field under six boxes, so pasting, filling from the message and deleting work as in any field. The next field gets the focus when it is complete. */
+export function OtpInput({ value, onChange, ...props }: { value: string; onChange: (v: string) => void; id?: string; "aria-invalid"?: true; "aria-describedby"?: string }) {
+  return (
+    <span dir="ltr" className="group relative block">
+      <input {...props} autoFocus value={value} inputMode="numeric" autoComplete="one-time-code" className="absolute inset-0 z-10 w-full cursor-text bg-transparent text-transparent caret-transparent outline-none selection:bg-transparent"
+        onChange={(e) => {
+          const code = toEn(e.target.value).replace(/\D/g, "").slice(0, 6), form = e.target.form, self = e.target;
+          onChange(code);
+          if (code.length === 6 && value.length < 6 && form) { const all = [...form.querySelectorAll<HTMLInputElement>("input")]; all[all.indexOf(self) + 1]?.focus(); }
+        }} />
+      <span className="grid grid-cols-6 gap-2" aria-hidden>
+        {Array.from({ length: 6 }, (_, i) => <span key={i} className={cn("grid h-14 place-items-center rounded-lg border bg-field text-xl font-bold text-field-ink transition-colors duration-150", props["aria-invalid"] ? "border-bad" : value[i] ? "border-navy" : "border-field-line", i === Math.min(value.length, 5) && "group-focus-within:border-navy group-focus-within:shadow-[0_0_0_2px_var(--color-orange)]")}>{value[i] && <span className="animate-in">{toFa(value[i])}</span>}</span>)}
+      </span>
+    </span>
   );
 }
 

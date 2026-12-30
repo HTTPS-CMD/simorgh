@@ -7,7 +7,7 @@ import { useMoney, useSession } from "@/lib/session";
 import { Chart } from "./charts";
 import { type StaffDashboard, useStaffDashboard } from "./nav";
 
-const more = (href: string) => <Link href={href} className="text-sm font-medium text-title underline-offset-4 hover:underline">همه</Link>;
+const more = (href: string) => <Link href={href} className="-my-2 inline-flex min-h-11 items-center text-sm font-medium text-title underline-offset-4 hover:underline">همه</Link>;
 export function ChecksSoon({ checks }: { checks: NonNullable<StaffDashboard["finance"]>["checks_soon"] }) {
   const { money } = useMoney();
   const today = todayIso();

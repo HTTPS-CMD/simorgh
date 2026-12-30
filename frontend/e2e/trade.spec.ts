@@ -58,7 +58,7 @@ for (const [type, label, offset] of [["credit", "اعتباری", 0], ["cash", "
 
     // The customer reports the transfer with a receipt.
     await customer.reload();
-    await button(customer, "ثبت پرداخت").first().click();
+    await button(customer, "ثبت واریز بانکی").first().click();
     await dialog(customer).getByLabel("حساب مقصد").selectOption({ index: 1 });
     await dialog(customer).getByLabel("شماره پیگیری").fill(n);
     await dialog(customer).locator("input[type=file]").setInputFiles({ name: "receipt.png", mimeType: "image/png", buffer: PNG });

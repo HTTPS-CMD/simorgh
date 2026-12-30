@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
-import { PartArt, Wheel } from "@/components/brand";
+import { Nut, PartArt, Rotor } from "@/components/brand";
 import { SPRING } from "@/components/motion/presets";
 import { Button } from "@/components/ui/button";
 import type { Banner, HomeContent, Notice } from "@/lib/api/types";
@@ -20,14 +20,17 @@ const line = { hidden: { opacity: 0, y: 36 }, shown: { opacity: 1, y: 0, transit
 
 /** Banners come from the panel. Each stays for the time set there; hovering, focus and the pause button hold it. */
 export function Hero({ banners, seconds, notices, noticeSeconds, heading }: { banners: Banner[]; seconds: number; notices: Notice[]; noticeSeconds: HomeContent["notice_seconds"]; heading: string }) {
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(0), [turned, setTurned] = useState(false);
+  const move = (to: number | ((i: number) => number)) => { setTurned(true); setAt(to); };
   const slide = banners[at] ?? banners[0], look = LOOK[slide.theme], many = banners.length > 1;
-  const go = (step: number) => setAt((i) => (i + step + banners.length) % banners.length);
+  const go = (step: number) => move((i) => (i + step + banners.length) % banners.length);
+  // The first banner enters with CSS, so it plays before any script has run; later ones use the spring.
+  const first = (n: 1 | 2) => !turned && (n === 1 ? "animate-lift" : "animate-lift [animation-delay:90ms]"), soft = (i: 6 | 8) => !turned && (i === 6 ? "enter [--i:6]" : "enter [--i:8]");
   return (
     <section aria-roledescription={many ? "carousel" : undefined} aria-label="پیشنهادها و خبرها" className="group/hero relative overflow-x-clip">
       <motion.div className={cn("relative isolate touch-pan-y overflow-hidden pb-14 transition-colors duration-500 sm:pb-20", look.area)}
         onPanEnd={(_, info) => { if (many && Math.abs(info.offset.x) > 70 && Math.abs(info.offset.x) > Math.abs(info.offset.y) * 1.5) go(info.offset.x > 0 ? 1 : -1); }}>
-        <div className="pointer-events-none absolute -end-[22rem] -top-[14rem] -z-10 size-[58rem] sm:-end-52 lg:-end-32 lg:-top-32"><Wheel className={cn("moves size-full animate-turn transition-colors duration-500 [animation-duration:120s]", look.wheel)} /></div>
+        <div className="pointer-events-none absolute -end-[22rem] -top-[14rem] -z-10 size-[58rem] sm:-end-52 lg:-end-32 lg:-top-32"><Rotor className={cn("moves size-full animate-turn transition-colors duration-500 [animation-duration:120s]", look.wheel)} /></div>
         <div className="wrap pt-6 sm:pt-9"><h1 className={cn("text-sm font-bold sm:text-base", look.soft)}>{heading}</h1></div>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={slide.id} role={many ? "group" : undefined} aria-roledescription={many ? "slide" : undefined} aria-label={many ? `${toFa(at + 1)} از ${toFa(banners.length)}` : undefined}
@@ -40,13 +43,13 @@ export function Hero({ banners, seconds, notices, noticeSeconds, heading }: { ba
               <div className="wrap grid grid-cols-[minmax(0,1fr)] items-center gap-8 pt-4 lg:min-h-[27rem] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
                 <div>
                   <h2 className="text-[2.1rem] leading-[1.4]! font-black text-current sm:text-6xl lg:text-[4.1rem]">
-                    <motion.span variants={line} className="block">{slide.title}</motion.span>{slide.highlight && <motion.span variants={line} className={cn("block", look.accent)}>{slide.highlight}</motion.span>}
+                    <motion.span variants={line} className="-my-[0.14em] block overflow-hidden py-[0.14em]"><span className={cn("block", first(1))}>{slide.title}</span></motion.span>{slide.highlight && <motion.span variants={line} className={cn("-my-[0.14em] block overflow-hidden py-[0.14em]", look.accent)}><span className={cn("block", first(2))}>{slide.highlight}</span></motion.span>}
                   </h2>
-                  {slide.subtitle && <motion.p variants={line} className={cn("mt-4 max-w-xl leading-8 sm:text-xl sm:leading-10", look.soft)}>{slide.subtitle}</motion.p>}
-                  {slide.link && <motion.div variants={line} className="mt-6"><Button asChild size="lg" variant={slide.theme === "orange" ? "navy" : "primary"} className="h-14 px-8 text-lg"><Go href={slide.link}>{slide.button_label || "بیشتر ببینید"}<ArrowLeft /></Go></Button></motion.div>}
+                  {slide.subtitle && <motion.p variants={line} className={cn(soft(6), "mt-4 max-w-xl leading-8 sm:text-xl sm:leading-10", look.soft)}>{slide.subtitle}</motion.p>}
+                  {slide.link && <motion.div variants={line} className={cn(soft(8), "mt-6")}><Button asChild size="lg" variant={slide.theme === "orange" ? "navy" : "primary"} className="h-14 px-8 text-lg"><Go href={slide.link}>{slide.button_label || "بیشتر ببینید"}<ArrowLeft /></Go></Button></motion.div>}
                 </div>
                 {(slide.image || slide.art !== "none") && (
-                  <motion.div variants={{ hidden: { opacity: 0, scale: 0.9, rotate: -4 }, shown: { opacity: 1, scale: 1, rotate: 0, transition: SPRING.soft } }} className="relative mx-auto w-full max-w-[36rem]">
+                  <motion.div variants={{ hidden: { opacity: 0, scale: 0.9, rotate: -4 }, shown: { opacity: 1, scale: 1, rotate: 0, transition: SPRING.soft } }} className={cn("relative mx-auto w-full max-w-[36rem]", !turned && "animate-land [animation-delay:120ms]")}>
                     {slide.image && <picture>{slide.mobile_image && <source media="(max-width: 640px)" srcSet={slide.mobile_image} />}<img src={slide.image} alt="" fetchPriority={at === 0 ? "high" : undefined} className="leaf aspect-[16/10] w-full object-cover lg:aspect-[5/4]" /></picture>}
                     <PartArt kind={slide.art} className={cn(slide.theme === "orange" && !slide.image && "[--art:var(--color-flame-ink)]", "drop-shadow-[0_18px_24px_color-mix(in_srgb,var(--color-navy-deep)_35%,transparent)]", slide.image ? "absolute -start-2 -bottom-8 w-[38%] sm:-start-10 lg:-start-14" : "mx-auto w-3/5")} />
                   </motion.div>
@@ -61,7 +64,7 @@ export function Hero({ banners, seconds, notices, noticeSeconds, heading }: { ba
             <button type="button" aria-label="بنر قبلی" onClick={() => go(-1)} className={cn("grid size-11 place-items-center rounded-full border transition-colors", look.ring)}><ArrowRight className="size-4.5" aria-hidden /></button>
             <button type="button" aria-label="بنر بعدی" onClick={() => go(1)} className={cn("grid size-11 place-items-center rounded-full border transition-colors", look.ring)}><ArrowLeft className="size-4.5" aria-hidden /></button>
             <div className="flex">{banners.map((b, i) => (
-              <button key={b.id} type="button" aria-label={`بنر ${toFa(i + 1)}: ${b.title}`} aria-current={i === at || undefined} onClick={() => setAt(i)} className="grid h-11 place-items-center px-1">
+              <button key={b.id} type="button" aria-label={`بنر ${toFa(i + 1)}: ${b.title}`} aria-current={i === at || undefined} onClick={() => move(i)} className="grid h-11 place-items-center px-1">
                 <span className={cn("block h-1.5 overflow-hidden rounded-full transition-[width] duration-300", look.track, i === at ? "w-14" : "w-5")}>
                   {i === at && <span key={at} onAnimationEnd={() => go(1)} className="moves block h-full origin-right animate-fill rounded-full bg-current group-focus-within/hero:[animation-play-state:paused] group-hover/hero:[animation-play-state:paused]" style={{ animationDuration: `${seconds}s` }} />}
                 </span>
@@ -90,7 +93,7 @@ function NoticeBar({ notices, seconds, dark }: { notices: Notice[]; seconds: num
       {row.map((n, i) => (
         <li key={i} className="flex items-center" aria-hidden={i >= notices.length || undefined}>
           {n.link ? <Go href={n.link} tabIndex={i >= notices.length ? -1 : undefined} className="px-6 py-3.5 underline-offset-8 hover:underline">{n.text}</Go> : <span className="px-6 py-3.5">{n.text}</span>}
-          <Wheel feathers={10} className="moves size-5 animate-turn [animation-duration:8s]" />
+          <Nut className="moves size-5 animate-turn [animation-duration:8s]" />
         </li>
       ))}
     </ul>

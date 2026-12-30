@@ -26,7 +26,7 @@ export function PaymentDialog({ order, onClose }: { order?: PortalOrder; onClose
   const [key] = useState(newKey);
   const needsBank = (v: Record<string, unknown>) => v.method === "card" || v.method === "bank";
   const fields: FormField[] = [
-    { name: "method", label: "روش پرداخت", type: "select", required: true, options: [["card", "کارت به کارت"], ["bank", "واریز بانکی"], ["cash", "نقدی"]] },
+    { name: "method", label: "روش پرداخت", type: "select", required: true, options: order ? [["bank", "واریز بانکی"]] : [["bank", "واریز بانکی"], ["card", "کارت به کارت"]] },
     { name: "amount", label: "مبلغ", type: "money", required: true, min: 1 }, { name: "paid_on", label: "تاریخ پرداخت", type: "date", required: true },
     ...(order ? [] : [{ name: "order", label: "بابت سفارش", type: "remote", source: { path: "portal/orders/", label: (o) => String(o.number), note: (o) => `${o.status_display}، ${money(String(o.total))}` }, hint: "اگر خالی باشد به حساب کلی شما می‌نشیند." } as FormField]),
     { name: "bank_account", label: "حساب مقصد", type: "select", required: true, options: (accounts ?? []).map((a) => [String(a.id), `${a.title}، ${a.bank_name}`] as const), showIf: needsBank },
@@ -34,7 +34,7 @@ export function PaymentDialog({ order, onClose }: { order?: PortalOrder; onClose
     { name: "receipt", label: "تصویر رسید", type: "file", hint: "تصویر رسید، بررسی مالی را سریع‌تر می‌کند.", wide: true }, { name: "description", label: "توضیح", type: "textarea" },
   ];
   return <FormDialog open onClose={onClose} title={order ? "ثبت پرداخت سفارش" : "ثبت واریزی"} description="بعد از تأیید واحد مالی، مبلغ در حساب شما ثبت می‌شود." path="portal/payments/" submitLabel="ثبت پرداخت" success="پرداخت ثبت شد و در انتظار تأیید مالی است." idempotencyKey={key} multipart
-    fields={fields} initial={{ method: "card", amount: order?.amount_due, paid_on: todayIso() }} key={accounts ? "ready" : "wait"} extra={order ? { order: order.id } : undefined} />;
+    fields={fields} initial={{ method: "bank", amount: order?.amount_due, paid_on: todayIso() }} key={accounts ? "ready" : "wait"} extra={order ? { order: order.id } : undefined} />;
 }
 
 export function PortalPayments() {

@@ -22,7 +22,7 @@ export const getSeo = () => publicApi<Seo>("seo/");
 export async function seoMeta(kind: Kind, key: string | number): Promise<Metadata> {
   const [seen, seo] = await Promise.all([publicApi<Seen>("seo/meta/", { kind, key: String(key) }), getSeo()]);
   if (!seen) return {};
-  const images = seen.image ? [seen.image] : undefined;
+  const images = [seen.image ?? "/share.png"];
   return {
     title: { absolute: seen.title }, description: seen.description, alternates: { canonical: seen.canonical },
     robots: { index: seen.index, follow: seen.follow, googleBot: { index: seen.index, follow: seen.follow, "max-image-preview": "large", "max-snippet": -1 } },
@@ -45,8 +45,8 @@ export function SiteSchema({ seo, settings }: { seo: Seo; settings: PublicSettin
   const provinces = settings["distribution.provinces"].length;
   return (
     <JsonLd data={{ "@graph": [
-      { "@type": seo.org_type, "@id": `${SITE_URL}/#company`, name: settings["company.name"], legalName: settings["company.legal_name"] || undefined, url: SITE_URL, logo: absolute(settings["company.logo"] ?? "/icon.svg"),
-        image: seo.og_image ? absolute(seo.og_image) : undefined, telephone: settings["company.phone"] || undefined, email: settings["company.email"] || undefined, description: settings["company.about"] || undefined,
+      { "@type": seo.org_type, "@id": `${SITE_URL}/#company`, name: settings["company.name"], legalName: settings["company.legal_name"] || undefined, url: SITE_URL, logo: absolute(settings["company.logo"] ?? "/app-icon/512"),
+        image: absolute(seo.og_image ?? "/share.png"), telephone: settings["company.phone"] || undefined, email: settings["company.email"] || undefined, description: settings["company.about"] || undefined,
         address: settings["company.address"] ? { "@type": "PostalAddress", streetAddress: settings["company.address"], addressCountry: "IR" } : undefined, areaServed: provinces ? "IR" : undefined, sameAs: seo.profiles.length ? seo.profiles : undefined },
       { "@type": "WebSite", "@id": `${SITE_URL}/#site`, url: SITE_URL, name: seo.site_name, inLanguage: "fa-IR", publisher: { "@id": `${SITE_URL}/#company` },
         potentialAction: seo.search_box ? { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/products?search={search_term_string}` }, "query-input": "required name=search_term_string" } : undefined },

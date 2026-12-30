@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { FocusHeader } from "@/components/focus-header";
 import { Logo } from "@/components/logo";
 import { Ticker } from "@/components/motion";
 import { SPRING } from "@/components/motion/presets";
@@ -17,6 +18,7 @@ import { cn } from "@/lib/cn";
 import { toFa } from "@/lib/format";
 import { useSession, useSettings, useSignOut } from "@/lib/session";
 import { useCart, useIsApproved } from "../cart";
+import { BackToOrders } from "../checkout/pay";
 
 const HOME: NavItem = { label: "داشبورد", href: "/portal", need: ["portal.orders"] };
 const CATALOG: NavItem = { label: "کاتالوگ", need: ["portal.catalog"], children: [{ label: "انتخاب از روی خودرو", href: "/portal/catalog", need: ["portal.catalog"] }, { label: "همهٔ قطعات", href: "/portal/products", need: ["portal.catalog"] }] };
@@ -35,8 +37,8 @@ const active = (path: string, item: NavItem) => (item.children ?? [{ href: item.
 
 function TopNav({ items }: { items: NavItem[] }) {
   const path = usePathname();
-  const row = (on: boolean) => cn("relative flex h-11 items-center gap-1.5 rounded-xl px-4 text-sm transition-colors", on ? "font-bold text-white" : "text-white/80 hover:text-white");
-  const mark = <motion.span layoutId="portal-nav" transition={SPRING.soft} className="absolute inset-0 rounded-xl bg-white/14" aria-hidden />;
+  const row = (on: boolean) => cn("relative flex h-11 items-center gap-1.5 rounded-xl px-4 text-sm transition-colors", on ? "font-bold text-white" : "text-side-soft hover:text-white");
+  const mark = <motion.span layoutId="portal-nav" transition={SPRING.soft} className="absolute inset-0 rounded-xl bg-side-on" aria-hidden />;
   return (
     <nav aria-label="منوی پنل" className="hidden lg:block">
       <ul className="flex items-center gap-1">
@@ -93,6 +95,13 @@ export function PortalLayout({ children }: { children: React.ReactNode }) {
   if (error) return <div className="grid min-h-dvh place-items-center"><ErrorState error={error} retry={refetch} /></div>;
   if (!user) return <div className="wrap py-10"><PageSkeleton /></div>;
   const name = settings?.["company.name"] ?? "ایرانیان پارت سیمرغ";
+  // Paying is one job: no menus, only the way back to the orders.
+  if (path.startsWith("/portal/pay/")) return (
+    <div className="flex min-h-dvh flex-col">
+      <FocusHeader name={name} logo={settings?.["company.logo"]} className="pt-14 sm:pt-10"><BackToOrders /></FocusHeader>
+      <main id="main" className="wrap max-w-5xl! flex-1 pb-12">{open && children}</main>
+    </div>
+  );
   const items = visibleItems(approved ? ITEMS : [{ label: "وضعیت ثبت‌نام", href: "/portal/registration" }], can);
   return (
     <div className="flex min-h-dvh flex-col">
@@ -119,8 +128,8 @@ export function PortalLayout({ children }: { children: React.ReactNode }) {
         <div className="flex h-16 items-center justify-between border-b border-white/12 px-5"><Logo name={name} src={settings?.["company.logo"]} light /><button type="button" aria-label="بستن منو" onClick={() => setDrawer(null)} className="grid size-11 place-items-center"><X className="size-5" /></button></div>
         <nav aria-label="همهٔ بخش‌ها" className="flex-1 overflow-y-auto p-3">
           {items.map((item) => (
-            <div key={item.label} className="py-1">{item.children && <p className="px-4 pt-3 pb-1 text-xs text-white/65">{item.label}</p>}
-              {(item.children ?? [{ label: item.label, href: item.href! }]).map((c) => <Link key={c.href} href={c.href} aria-current={under(path, c.href) ? "page" : undefined} className={cn("flex min-h-12 items-center rounded-xl px-4", under(path, c.href) ? "bg-white/14 font-bold" : "text-white/85")}>{c.label}</Link>)}</div>
+            <div key={item.label} className="py-1">{item.children && <p className="px-4 pt-3 pb-1 text-xs text-side-soft">{item.label}</p>}
+              {(item.children ?? [{ label: item.label, href: item.href! }]).map((c) => <Link key={c.href} href={c.href} aria-current={under(path, c.href) ? "page" : undefined} className={cn("flex min-h-12 items-center rounded-xl px-4", under(path, c.href) ? "bg-side-on font-bold" : "text-side-soft")}>{c.label}</Link>)}</div>
           ))}
         </nav>
       </Sheet>

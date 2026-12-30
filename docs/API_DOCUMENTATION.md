@@ -1,6 +1,6 @@
 # مستندات API
 
-سند کامل و آزمایش‌پذیر (Swagger) در `/api/docs/` و فایل OpenAPI در `/api/schema/` است. فهرست پایین از همان تولید شده و 318 عملیات دارد.
+سند کامل و آزمایش‌پذیر (Swagger) در `/api/docs/` و فایل OpenAPI در `/api/schema/` است. فهرست پایین از همان تولید شده و 343 عملیات دارد.
 
 ## قراردادها
 
@@ -204,6 +204,40 @@
 - `GET` `/api/admin/orders/counts/`
 - `GET` `/api/admin/orders/export/`
 - `POST` `/api/admin/orders/quote/`
+
+**admin/payment-cards**
+
+- `GET POST` `/api/admin/payment-cards/`
+- `GET PATCH DELETE` `/api/admin/payment-cards/{id}/`
+- `GET` `/api/admin/payment-cards/banks/`
+- `GET` `/api/admin/payment-cards/export/`
+- `POST` `/api/admin/payment-cards/reorder/`
+
+**admin/payment-methods**
+
+- `GET` `/api/admin/payment-methods/`
+- `GET PATCH` `/api/admin/payment-methods/{code}/`
+- `POST` `/api/admin/payment-methods/{code}/test/`
+
+**admin/transactions**
+
+- `GET` `/api/admin/transactions/`
+- `GET` `/api/admin/transactions/{id}/`
+- `POST` `/api/admin/transactions/{id}/approve/`
+- `POST` `/api/admin/transactions/{id}/check/`
+- `POST` `/api/admin/transactions/{id}/close/`
+- `POST` `/api/admin/transactions/{id}/reject/`
+- `GET` `/api/admin/transactions/counts/`
+- `GET` `/api/admin/transactions/export/`
+
+**portal/pay**
+
+- `GET` `/api/portal/pay/{id}/`
+- `POST` `/api/portal/pay/{id}/start/`
+- `GET` `/api/portal/pay/transactions/{public_id}/`
+- `POST` `/api/portal/pay/transactions/{public_id}/check/`
+- `POST` `/api/portal/pay/transactions/{public_id}/receipt/`
+- `POST` `/api/public/pay/paystar/callback/` (بازگشت از درگاه؛ در OpenAPI نیست)
 
 **admin/payments**
 

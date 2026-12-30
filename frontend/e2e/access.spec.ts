@@ -27,7 +27,7 @@ test("customers stay in their own panel and see one price", async ({ browser }) 
 
 test("a sales employee has no finance menu and no finance pages", async ({ browser }) => {
   const page = await signIn(browser, STAFF.salesEmployee);
-  await expect(page.getByRole("link", { name: "سفارشات" }).or(page.getByRole("button", { name: /سفارشات/ })).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /^سفارش‌ها/ })).toBeVisible();
   await expect(page.getByText("نقش‌ها و مجوزها")).toHaveCount(0);
   await page.goto("/admin/finance/bank");
   await expect(page.getByRole("table")).toHaveCount(0);

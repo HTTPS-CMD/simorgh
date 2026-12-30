@@ -4,6 +4,8 @@ export class ApiError extends Error {
     public code: string,
     message: string,
     public fields: Record<string, unknown> = {},
+    /** Seconds to wait after too many attempts. */
+    public retryAfter = 0,
   ) {
     super(message);
   }
@@ -48,7 +50,7 @@ export async function api<T = unknown>(path: string, { method = "GET", body, par
   const isJson = response.headers.get("content-type")?.includes("json");
   const data = isJson ? await response.json() : null;
   if (!response.ok) {
-    throw new ApiError(response.status, data?.code ?? "error", data?.message ?? "سرور پاسخ معتبری نداد. کمی بعد دوباره تلاش کنید.", data?.fields ?? {});
+    throw new ApiError(response.status, data?.code ?? "error", data?.message ?? "سرور پاسخ معتبری نداد. کمی بعد دوباره تلاش کنید.", data?.fields ?? {}, Number(response.headers.get("retry-after")) || 0);
   }
   return data as T;
 }

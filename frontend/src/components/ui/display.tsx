@@ -21,7 +21,7 @@ const TONES: Record<Tone, string> = { ok: "bg-ok-soft text-ok", bad: "bg-bad-sof
 const BY_STATUS: Record<string, Tone> = {
   approved: "ok", active: "ok", delivered: "ok", paid: "ok", cleared: "ok", verified: "ok", posted: "ok", synced: "ok", done: "ok", sent: "ok", issued: "ok", committed: "ok", consumed: "ok",
   rejected: "bad", cancelled: "bad", bounced: "bad", failed: "bad", suspended: "bad", unpaid: "bad", reversed: "bad", discontinued: "bad", error: "bad",
-  pending: "wait", pending_review: "wait", awaiting_payment: "wait", pending_verification: "wait", under_review: "wait", partially_paid: "wait", received: "wait", preview: "wait", sending: "wait",
+  awaiting_review: "wait", pending: "wait", pending_review: "wait", awaiting_payment: "wait", pending_verification: "wait", under_review: "wait", partially_paid: "wait", received: "wait", preview: "wait", sending: "wait",
   preparing: "info", ready: "info", shipped: "info", credit: "info", deposited: "info", running: "info", update: "info", create: "ok",
 };
 export function Badge({ tone = "off", children }: { tone?: Tone; children: React.ReactNode }) {

@@ -44,7 +44,7 @@ export function SiteHeader({ name, logo }: { name: string; logo: string | null }
   const { user, isPending } = useSession(), approved = useIsApproved();
   const on = (href: string) => path === href || path.startsWith(`${href}/`);
   return (
-    <motion.header layoutRoot className="no-print sticky top-0 z-40 area-header shadow-[0_1px_0_color-mix(in_srgb,var(--color-navy)_7%,transparent)] backdrop-blur-md">
+    <motion.header layoutRoot style={{ viewTransitionName: "site-header" }} className="no-print sticky top-0 z-40 area-header shadow-[0_1px_0_color-mix(in_srgb,var(--color-navy)_7%,transparent)]">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-navy focus:px-4 focus:py-2 focus:text-white">رفتن به محتوای صفحه</a>
       <div className="wrap flex h-16 items-center gap-3 lg:h-18 lg:gap-6">
         <Link href="/" className="shrink-0"><Logo name={name} src={logo} /></Link>

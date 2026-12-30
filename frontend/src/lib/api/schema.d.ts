@@ -2115,6 +2115,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/payment-cards/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        get: operations["admin_payment_cards_list"];
+        put?: never;
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        post: operations["admin_payment_cards_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/payment-cards/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        get: operations["admin_payment_cards_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        delete: operations["admin_payment_cards_destroy"];
+        options?: never;
+        head?: never;
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        patch: operations["admin_payment_cards_partial_update"];
+        trace?: never;
+    };
+    "/api/admin/payment-cards/banks/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        get: operations["admin_payment_cards_banks_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/payment-cards/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        get: operations["admin_payment_cards_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/payment-cards/reorder/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description CRUD for master data. Every write is recorded with the old and new values. */
+        post: operations["admin_payment_cards_reorder_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/payment-methods/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin_payment_methods_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/payment-methods/{code}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin_payment_methods_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["admin_payment_methods_partial_update"];
+        trace?: never;
+    };
+    "/api/admin/payment-methods/{code}/test/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Checks DNS, network, server IP and the gateway id with the saved settings. No payment is made. */
+        post: operations["admin_payment_methods_test_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/payments/": {
         parameters: {
             query?: never;
@@ -2957,6 +3094,142 @@ export interface paths {
         patch: operations["admin_theme_partial_update"];
         trace?: never;
     };
+    "/api/admin/transactions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Grouped (annotated) querysets lose Meta.ordering, which would make pages overlap. */
+        get: operations["admin_transactions_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/transactions/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Grouped (annotated) querysets lose Meta.ordering, which would make pages overlap. */
+        get: operations["admin_transactions_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/transactions/{id}/approve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Grouped (annotated) querysets lose Meta.ordering, which would make pages overlap. */
+        post: operations["admin_transactions_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/transactions/{id}/check/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Asks PayStar again about a payment whose result is not known yet. */
+        post: operations["admin_transactions_check_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/transactions/{id}/close/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Grouped (annotated) querysets lose Meta.ordering, which would make pages overlap. */
+        post: operations["admin_transactions_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/transactions/{id}/reject/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Grouped (annotated) querysets lose Meta.ordering, which would make pages overlap. */
+        post: operations["admin_transactions_reject_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/transactions/counts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Grouped (annotated) querysets lose Meta.ordering, which would make pages overlap. */
+        get: operations["admin_transactions_counts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/transactions/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Grouped (annotated) querysets lose Meta.ordering, which would make pages overlap. */
+        get: operations["admin_transactions_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/uploads/": {
         parameters: {
             query?: never;
@@ -3644,6 +3917,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portal/pay/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Everything the payment page of one order shows. */
+        get: operations["portal_pay_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/pay/{id}/start/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["portal_pay_start_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/pay/transactions/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["portal_pay_transactions_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/pay/transactions/{public_id}/check/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["portal_pay_transactions_check_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/pay/transactions/{public_id}/receipt/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["portal_pay_transactions_receipt_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/portal/payments/": {
         parameters: {
             query?: never;
@@ -4242,6 +4596,40 @@ export interface components {
             show_to_customers?: boolean;
             is_active?: boolean;
         };
+        /**
+         * @description * `melli` - بانک ملی ایران
+         *     * `sepah` - بانک سپه
+         *     * `mellat` - بانک ملت
+         *     * `tejarat` - بانک تجارت
+         *     * `saderat` - بانک صادرات ایران
+         *     * `parsian` - بانک پارسیان
+         *     * `pasargad` - بانک پاسارگاد
+         *     * `saman` - بانک سامان
+         *     * `eghtesad` - بانک اقتصاد نوین
+         *     * `keshavarzi` - بانک کشاورزی
+         *     * `maskan` - بانک مسکن
+         *     * `refah` - بانک رفاه کارگران
+         *     * `ayandeh` - بانک آینده
+         *     * `shahr` - بانک شهر
+         *     * `day` - بانک دی
+         *     * `sina` - بانک سینا
+         *     * `karafarin` - بانک کارآفرین
+         *     * `sarmayeh` - بانک سرمایه
+         *     * `postbank` - پست بانک ایران
+         *     * `taavon` - بانک توسعه تعاون
+         *     * `exportdev` - بانک توسعه صادرات
+         *     * `sanat` - بانک صنعت و معدن
+         *     * `gardeshgari` - بانک گردشگری
+         *     * `iranzamin` - بانک ایران زمین
+         *     * `middleeast` - بانک خاورمیانه
+         *     * `mehr` - بانک مهر ایران
+         *     * `resalat` - بانک رسالت
+         *     * `melal` - مؤسسه ملل
+         *     * `noor` - مؤسسه نور
+         *     * `other` - بانک دیگر
+         * @enum {string}
+         */
+        BankEnum: "melli" | "sepah" | "mellat" | "tejarat" | "saderat" | "parsian" | "pasargad" | "saman" | "eghtesad" | "keshavarzi" | "maskan" | "refah" | "ayandeh" | "shahr" | "day" | "sina" | "karafarin" | "sarmayeh" | "postbank" | "taavon" | "exportdev" | "sanat" | "gardeshgari" | "iranzamin" | "middleeast" | "mehr" | "resalat" | "melal" | "noor" | "other";
         BankTransaction: {
             readonly id: number;
             number: string;
@@ -4419,6 +4807,9 @@ export interface components {
             categories?: number[];
             customers?: number[];
             rules: components["schemas"]["DiscountRuleRequest"][];
+        };
+        CardOrderRequest: {
+            ids: number[];
         };
         /** @description Serializer mixin: the slug is generated once and stays stable so public links do not break. */
         Category: {
@@ -4892,6 +5283,7 @@ export interface components {
          *     * `orders.view` - orders.view
          *     * `payments.approve` - payments.approve
          *     * `payments.create` - payments.create
+         *     * `payments.settings` - payments.settings
          *     * `payments.view` - payments.view
          *     * `prices.update` - prices.update
          *     * `prices.view` - prices.view
@@ -4911,7 +5303,7 @@ export interface components {
          *     * `theme.manage` - theme.manage
          * @enum {string}
          */
-        ExtraPermissionsEnum: "accounting.close" | "accounting.post" | "accounting.view" | "audit.view" | "bank.manage" | "bank.view" | "campaigns.manage" | "campaigns.view" | "catalog.manage" | "checks.manage" | "checks.view" | "contact.view" | "content.manage" | "credits.manage" | "credits.view" | "customers.create" | "customers.update" | "customers.view" | "employees.manage" | "finance.view" | "integration.manage" | "integration.view" | "inventory.adjust" | "inventory.issue" | "inventory.receive" | "inventory.settings" | "inventory.view" | "invoices.create" | "invoices.return" | "invoices.view" | "notifications.manage" | "orders.approve" | "orders.cancel" | "orders.changes" | "orders.create" | "orders.fulfill" | "orders.notes" | "orders.reject" | "orders.view" | "payments.approve" | "payments.create" | "payments.view" | "prices.update" | "prices.view" | "products.create" | "products.delete" | "products.import" | "products.update" | "products.view" | "registrations.review" | "reports.employees" | "reports.finance" | "reports.inventory" | "reports.sales" | "roles.manage" | "seo.manage" | "settings.manage" | "theme.manage";
+        ExtraPermissionsEnum: "accounting.close" | "accounting.post" | "accounting.view" | "audit.view" | "bank.manage" | "bank.view" | "campaigns.manage" | "campaigns.view" | "catalog.manage" | "checks.manage" | "checks.view" | "contact.view" | "content.manage" | "credits.manage" | "credits.view" | "customers.create" | "customers.update" | "customers.view" | "employees.manage" | "finance.view" | "integration.manage" | "integration.view" | "inventory.adjust" | "inventory.issue" | "inventory.receive" | "inventory.settings" | "inventory.view" | "invoices.create" | "invoices.return" | "invoices.view" | "notifications.manage" | "orders.approve" | "orders.cancel" | "orders.changes" | "orders.create" | "orders.fulfill" | "orders.notes" | "orders.reject" | "orders.view" | "payments.approve" | "payments.create" | "payments.settings" | "payments.view" | "prices.update" | "prices.view" | "products.create" | "products.delete" | "products.import" | "products.update" | "products.view" | "registrations.review" | "reports.employees" | "reports.finance" | "reports.inventory" | "reports.sales" | "roles.manage" | "seo.manage" | "settings.manage" | "theme.manage";
         History: {
             readonly id: number;
             from_status?: string;
@@ -5268,20 +5660,21 @@ export interface components {
             } | null;
         };
         /**
+         * @description * `cash` - نقدی
+         *     * `card` - کارت به کارت
+         *     * `bank` - واریز بانکی
+         *     * `check` - چک
+         *     * `online` - درگاه اینترنتی
+         * @enum {string}
+         */
+        Method485Enum: "cash" | "card" | "bank" | "check" | "online";
+        /**
          * @description * `cash` - cash
          *     * `card` - card
          *     * `bank` - bank
          * @enum {string}
          */
         Method97cEnum: "cash" | "card" | "bank";
-        /**
-         * @description * `cash` - نقدی
-         *     * `card` - کارت به کارت
-         *     * `bank` - واریز بانکی
-         *     * `check` - چک
-         * @enum {string}
-         */
-        MethodD7cEnum: "cash" | "card" | "bank" | "check";
         MissingPage: {
             readonly id: number;
             path: string;
@@ -5881,6 +6274,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["OrderList"][];
         };
+        PaginatedPaymentCardList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PaymentCard"][];
+        };
         PaginatedPaymentList: {
             /** @example 123 */
             count: number;
@@ -5895,6 +6303,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Payment"][];
+        };
+        PaginatedPaymentTransactionList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PaymentTransaction"][];
         };
         PaginatedPeriodList: {
             /** @example 123 */
@@ -6329,6 +6752,54 @@ export interface components {
             sort_order?: number;
             is_active?: boolean;
         };
+        PatchedPaymentCardRequest: {
+            /** شماره کارت */
+            number?: string;
+            /** صاحب کارت */
+            holder_name?: string;
+            /** بانک */
+            bank?: components["schemas"]["BankEnum"];
+            /** شبا */
+            iban?: string;
+            /** ظاهر کارت */
+            style?: components["schemas"]["StyleEnum"];
+            /** رنگ دلخواه */
+            color?: string;
+            /** فعال */
+            is_active?: boolean;
+            /** راهنمای پرداخت */
+            instructions?: string;
+            /** مهلت پرداخت (دقیقه) */
+            deadline_minutes?: number;
+            sort_order?: number;
+            /** حساب بانکی مقصد */
+            bank_account?: number;
+        };
+        /** @description The two secrets are write-only. Reading tells only whether they are set, and the end of the gateway id. */
+        PatchedPaymentMethodRequest: {
+            /** عنوان */
+            title?: string;
+            /** توضیح */
+            description?: string;
+            /** فعال */
+            is_enabled?: boolean;
+            sort_order?: number;
+            /**
+             * حداقل مبلغ
+             * Format: decimal
+             */
+            min_amount?: string | null;
+            /**
+             * حداکثر مبلغ
+             * Format: decimal
+             */
+            max_amount?: string | null;
+            bank_account?: number | null;
+            /** محل سرور */
+            server_location?: components["schemas"]["ServerLocationEnum"];
+            gateway_id?: string;
+            sign_key?: string;
+        };
         PatchedProductWriteRequest: {
             name?: string;
             /** کد محصول */
@@ -6397,7 +6868,7 @@ export interface components {
             customer_name?: string;
             order?: number | null;
             order_number?: string;
-            method: components["schemas"]["MethodD7cEnum"];
+            method: components["schemas"]["Method485Enum"];
             method_display: string;
             /** Format: decimal */
             amount: string;
@@ -6428,6 +6899,55 @@ export interface components {
              */
             readonly created_at: string;
         };
+        PaymentCard: {
+            readonly id: number;
+            /** شماره کارت */
+            number: string;
+            /** صاحب کارت */
+            holder_name: string;
+            /** بانک */
+            bank?: components["schemas"]["BankEnum"];
+            readonly bank_name: string;
+            /** شبا */
+            iban?: string;
+            /** ظاهر کارت */
+            style?: components["schemas"]["StyleEnum"];
+            /** رنگ دلخواه */
+            color?: string;
+            /** فعال */
+            is_active?: boolean;
+            /** راهنمای پرداخت */
+            instructions?: string;
+            /** مهلت پرداخت (دقیقه) */
+            deadline_minutes?: number;
+            sort_order?: number;
+            /** حساب بانکی مقصد */
+            bank_account: number;
+            readonly bank_account_title: string | null;
+        };
+        PaymentCardRequest: {
+            /** شماره کارت */
+            number: string;
+            /** صاحب کارت */
+            holder_name: string;
+            /** بانک */
+            bank?: components["schemas"]["BankEnum"];
+            /** شبا */
+            iban?: string;
+            /** ظاهر کارت */
+            style?: components["schemas"]["StyleEnum"];
+            /** رنگ دلخواه */
+            color?: string;
+            /** فعال */
+            is_active?: boolean;
+            /** راهنمای پرداخت */
+            instructions?: string;
+            /** مهلت پرداخت (دقیقه) */
+            deadline_minutes?: number;
+            sort_order?: number;
+            /** حساب بانکی مقصد */
+            bank_account: number;
+        };
         PaymentCreateRequest: {
             method: components["schemas"]["Method97cEnum"];
             /** Format: decimal */
@@ -6442,6 +6962,39 @@ export interface components {
             description?: string;
             /** Format: binary */
             receipt?: string | null;
+        };
+        /** @description The two secrets are write-only. Reading tells only whether they are set, and the end of the gateway id. */
+        PaymentMethod: {
+            readonly id: number;
+            readonly code: string;
+            /** عنوان */
+            title: string;
+            /** توضیح */
+            description?: string;
+            /** فعال */
+            is_enabled?: boolean;
+            sort_order?: number;
+            /**
+             * حداقل مبلغ
+             * Format: decimal
+             */
+            min_amount?: string | null;
+            /**
+             * حداکثر مبلغ
+             * Format: decimal
+             */
+            max_amount?: string | null;
+            bank_account?: number | null;
+            /** محل سرور */
+            server_location?: components["schemas"]["ServerLocationEnum"];
+            readonly gateway_id_hint: string;
+            readonly has_sign_key: boolean;
+            readonly problems: string[];
+            readonly callback_url: string | null;
+            readonly base_urls: {
+                [key: string]: unknown;
+            } | null;
+            readonly limits: unknown[];
         };
         /**
          * @description * `cash` - نقدی
@@ -6459,6 +7012,71 @@ export interface components {
          * @enum {string}
          */
         PaymentStatusEnum: "unpaid" | "pending_verification" | "partially_paid" | "paid" | "credit" | "refunded";
+        PaymentTransaction: {
+            readonly id: number;
+            number: string;
+            order: number;
+            order_number: string;
+            customer: number;
+            customer_name: string;
+            method: components["schemas"]["PaymentTransactionMethodEnum"];
+            method_display: string;
+            /** Format: decimal */
+            amount: string;
+            currency?: string;
+            /** @default pending */
+            status: components["schemas"]["PaymentTransactionStatusEnum"];
+            status_display: string;
+            payment?: number | null;
+            payment_number?: string;
+            tracking_code?: string;
+            masked_card?: string;
+            message?: string;
+            /** Format: date-time */
+            expires_at?: string | null;
+            /** Format: date-time */
+            paid_at?: string | null;
+            gateway_order_id?: string | null;
+            gateway_ref?: string | null;
+            server_location?: components["schemas"]["ServerLocationEnum"] | components["schemas"]["BlankEnum"];
+            server_location_display: string;
+            raw_response?: unknown;
+            needs_attention?: boolean;
+            readonly is_verified: boolean;
+            /** Format: date-time */
+            next_check_at?: string | null;
+            card_snapshot?: unknown;
+            payer_last4?: string;
+            /** Format: date-time */
+            payer_paid_at?: string | null;
+            receipt_url?: string | null;
+            receipt_type?: string;
+            reviewed_by_name?: string | null;
+            /** Format: date-time */
+            reviewed_at?: string | null;
+            /**
+             * زمان ایجاد
+             * Format: date-time
+             */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `card_to_card` - کارت به کارت
+         *     * `paystar` - پی‌استار
+         * @enum {string}
+         */
+        PaymentTransactionMethodEnum: "card_to_card" | "paystar";
+        /**
+         * @description * `pending` - در انتظار پرداخت
+         *     * `awaiting_review` - در انتظار بررسی
+         *     * `paid` - پرداخت‌شده
+         *     * `failed` - ناموفق
+         *     * `canceled` - لغوشده
+         *     * `rejected` - ردشده
+         *     * `expired` - منقضی‌شده
+         * @enum {string}
+         */
+        PaymentTransactionStatusEnum: "pending" | "awaiting_review" | "paid" | "failed" | "canceled" | "rejected" | "expired";
         Period: {
             readonly id: number;
             name: string;
@@ -6570,7 +7188,7 @@ export interface components {
             direction_display: string;
             order?: number | null;
             order_number?: string;
-            method: components["schemas"]["MethodD7cEnum"];
+            method: components["schemas"]["Method485Enum"];
             method_display: string;
             /** Format: decimal */
             amount: string;
@@ -6734,6 +7352,16 @@ export interface components {
         ReasonRequest: {
             reason: string;
         };
+        ReceiptRequest: {
+            /** Format: binary */
+            receipt?: string | null;
+            /** @default  */
+            tracking_number: string;
+            /** @default  */
+            payer_last4: string;
+            /** Format: date-time */
+            paid_at?: string | null;
+        };
         Redirect: {
             readonly id: number;
             source: string;
@@ -6832,6 +7460,10 @@ export interface components {
             /** @default true */
             restock: boolean;
         };
+        ReviewNoteRequest: {
+            /** @default  */
+            note: string;
+        };
         ReviewRequest: {
             approve: boolean;
             response?: string;
@@ -6883,6 +7515,12 @@ export interface components {
             og_image?: string | null;
             slug?: string;
         };
+        /**
+         * @description * `iran` - سرور ایران
+         *     * `abroad` - سرور خارج
+         * @enum {string}
+         */
+        ServerLocationEnum: "iran" | "abroad";
         Session: {
             user: components["schemas"]["Me"] | null;
         };
@@ -7072,6 +7710,10 @@ export interface components {
             customer?: number | null;
             counter_account?: number | null;
         };
+        StartRequest: {
+            method: string;
+            card?: number | null;
+        };
         /**
          * @description * `draft` - پیش‌نویس
          *     * `pending_review` - در انتظار بررسی فروش
@@ -7149,6 +7791,14 @@ export interface components {
          * @enum {string}
          */
         StockStrategyEnum: "order" | "delivery";
+        /**
+         * @description * `brand` - رنگ اصلی سایت
+         *     * `accent` - رنگ دوم سایت
+         *     * `light` - روشن
+         *     * `custom` - رنگ دلخواه
+         * @enum {string}
+         */
+        StyleEnum: "brand" | "accent" | "light" | "custom";
         SyncHistory: {
             readonly id: number;
             trigger: string;
@@ -11615,6 +12265,289 @@ export interface operations {
             };
         };
     };
+    admin_payment_cards_list: {
+        parameters: {
+            query?: {
+                /** @description کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود. */
+                ordering?: string;
+                /** @description یک شماره صفحه‌ در مجموعه نتایج صفحه‌بندی شده. */
+                page?: number;
+                /** @description تعداد نتایج برای نمایش در هر صفحه. */
+                page_size?: number;
+                /** @description یک عبارت جستجو. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPaymentCardList"];
+                };
+            };
+        };
+    };
+    admin_payment_cards_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentCardRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentCardRequest"];
+                "multipart/form-data": components["schemas"]["PaymentCardRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentCard"];
+                };
+            };
+        };
+    };
+    admin_payment_cards_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این payment card را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentCard"];
+                };
+            };
+        };
+    };
+    admin_payment_cards_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این payment card را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_payment_cards_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این payment card را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPaymentCardRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPaymentCardRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPaymentCardRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentCard"];
+                };
+            };
+        };
+    };
+    admin_payment_cards_banks_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    admin_payment_cards_export_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    admin_payment_cards_reorder_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardOrderRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CardOrderRequest"];
+                "multipart/form-data": components["schemas"]["CardOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_payment_methods_list: {
+        parameters: {
+            query?: {
+                /** @description کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود. */
+                ordering?: string;
+                /** @description یک عبارت جستجو. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMethod"][];
+                };
+            };
+        };
+    };
+    admin_payment_methods_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMethod"];
+                };
+            };
+        };
+    };
+    admin_payment_methods_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPaymentMethodRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPaymentMethodRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPaymentMethodRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMethod"];
+                };
+            };
+        };
+    };
+    admin_payment_methods_test_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     admin_payments_list: {
         parameters: {
             query?: {
@@ -11629,8 +12562,9 @@ export interface operations {
                  *     * `card` - کارت به کارت
                  *     * `bank` - واریز بانکی
                  *     * `check` - چک
+                 *     * `online` - درگاه اینترنتی
                  */
-                method?: "bank" | "card" | "cash" | "check";
+                method?: "bank" | "card" | "cash" | "check" | "online";
                 order?: number;
                 /** @description کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود. */
                 ordering?: string;
@@ -13364,6 +14298,222 @@ export interface operations {
             };
         };
     };
+    admin_transactions_list: {
+        parameters: {
+            query?: {
+                created_at__date__gte?: string;
+                created_at__date__lte?: string;
+                customer?: number;
+                /**
+                 * @description * `card_to_card` - کارت به کارت
+                 *     * `paystar` - پی‌استار
+                 */
+                method?: "card_to_card" | "paystar";
+                needs_attention?: boolean;
+                order?: number;
+                /** @description کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود. */
+                ordering?: string;
+                /** @description یک شماره صفحه‌ در مجموعه نتایج صفحه‌بندی شده. */
+                page?: number;
+                /** @description تعداد نتایج برای نمایش در هر صفحه. */
+                page_size?: number;
+                /** @description یک عبارت جستجو. */
+                search?: string;
+                /**
+                 * @description * `pending` - در انتظار پرداخت
+                 *     * `awaiting_review` - در انتظار بررسی
+                 *     * `paid` - پرداخت‌شده
+                 *     * `failed` - ناموفق
+                 *     * `canceled` - لغوشده
+                 *     * `rejected` - ردشده
+                 *     * `expired` - منقضی‌شده
+                 */
+                status?: "awaiting_review" | "canceled" | "expired" | "failed" | "paid" | "pending" | "rejected";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPaymentTransactionList"];
+                };
+            };
+        };
+    };
+    admin_transactions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این payment transaction را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentTransaction"];
+                };
+            };
+        };
+    };
+    admin_transactions_approve_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این payment transaction را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReviewNoteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewNoteRequest"];
+                "multipart/form-data": components["schemas"]["ReviewNoteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentTransaction"];
+                };
+            };
+        };
+    };
+    admin_transactions_check_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این payment transaction را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentTransaction"];
+                };
+            };
+        };
+    };
+    admin_transactions_close_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این payment transaction را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReviewNoteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewNoteRequest"];
+                "multipart/form-data": components["schemas"]["ReviewNoteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentTransaction"];
+                };
+            };
+        };
+    };
+    admin_transactions_reject_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description یک مقداد عدد یکتا که این payment transaction را شناسایی میکند. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReviewNoteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewNoteRequest"];
+                "multipart/form-data": components["schemas"]["ReviewNoteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentTransaction"];
+                };
+            };
+        };
+    };
+    admin_transactions_counts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    admin_transactions_export_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
     admin_uploads_create: {
         parameters: {
             query?: never;
@@ -14618,6 +15768,133 @@ export interface operations {
             };
         };
     };
+    portal_pay_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    portal_pay_start_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StartRequest"];
+                "multipart/form-data": components["schemas"]["StartRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    portal_pay_transactions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    portal_pay_transactions_check_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    portal_pay_transactions_receipt_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["ReceiptRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReceiptRequest"];
+                "application/json": components["schemas"]["ReceiptRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     portal_payments_list: {
         parameters: {
             query?: {
@@ -14632,8 +15909,9 @@ export interface operations {
                  *     * `card` - کارت به کارت
                  *     * `bank` - واریز بانکی
                  *     * `check` - چک
+                 *     * `online` - درگاه اینترنتی
                  */
-                method?: "bank" | "card" | "cash" | "check";
+                method?: "bank" | "card" | "cash" | "check" | "online";
                 order?: number;
                 /** @description کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود. */
                 ordering?: string;

@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { getTheme } from "@/lib/api/server";
 import { iconSvg } from "@/lib/icon";
 
-const SIZES: Record<string, [number, object]> = { "180": [180, { scale: 0.84 }], "192": [192, { rounded: true }], "512": [512, { rounded: true }], "mask-512": [512, { scale: 0.74 }] };
+const SIZES: Record<string, [number, object]> = { "180": [180, { scale: 0.72 }], "192": [192, { rounded: true }], "512": [512, { rounded: true }], "mask-512": [512, { scale: 0.6 }] };
 
 /** PNG icons of the installed app; phones do not take the SVG. */
 export async function GET(_: Request, { params }: { params: Promise<{ size: string }> }) {

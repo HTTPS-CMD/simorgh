@@ -3,16 +3,25 @@ import { ArrowLeft } from "lucide-react";
 import { animate, motion, type MotionValue, useInView, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { PartArt, Wheel } from "@/components/brand";
-import { SPRING } from "@/components/motion/presets";
+import { PartArt, Rotor } from "@/components/brand";
 import type { Banner } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 import { Go } from "./hero";
 
-/** Rises once when it comes into view. */
-export function Reveal({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
-  return <motion.div className={className} initial={{ opacity: 0, y: 32 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -12% 0px" }} transition={{ ...SPRING.soft, delay }}>{children}</motion.div>;
+type Way = "rise" | "start" | "end" | "grow" | "drop" | "fade";
+/** Comes in once when it is reached. The page is complete without it: see [data-reveal] in globals.css. */
+export function Reveal({ children, delay = 0, way = "rise", className }: { children: React.ReactNode; delay?: number; way?: Way; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = ref.current!;
+    (window as { simorghAlive?: boolean }).simorghAlive = true;
+    const eye = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { node.dataset.seen = ""; eye.disconnect(); } }, { rootMargin: "0px 0px -10% 0px" });
+    // Whatever is above the fold of a page opened half-way down has been passed already.
+    if (node.getBoundingClientRect().bottom < 0) node.dataset.seen = ""; else eye.observe(node);
+    return () => eye.disconnect();
+  }, []);
+  return <div ref={ref} data-reveal={way} style={delay ? ({ "--wait": `${Math.round(delay * 1000)}ms` } as React.CSSProperties) : undefined} className={className}>{children}</div>;
 }
 
 const CARD = { blue: "area-blue", orange: "area-flame", light: "area-pale" } as const;
@@ -22,7 +31,7 @@ export function PromoCards({ banners }: { banners: Banner[] }) {
       {banners.map((b, i) => {
         const body = b.image_only && b.image ? <img src={b.image} alt={b.title} loading="lazy" className="aspect-[16/10] size-full object-cover" /> : (
           <>
-            <Wheel className={cn("moves absolute -start-24 -bottom-28 size-80 animate-turn [animation-duration:90s]", b.theme === "blue" ? "text-white/8" : "text-current/7")} />
+            <Rotor className={cn("moves absolute -start-24 -bottom-28 size-80 animate-turn [animation-duration:90s]", b.theme === "blue" ? "text-white/8" : "text-current/7")} />
             <span className="relative block max-w-[72%]"><span className="block text-2xl leading-snug font-black sm:text-3xl">{b.title}</span>{b.highlight && <span className={cn("mt-1 block font-extrabold sm:text-lg", "text-glow")}>{b.highlight}</span>}{b.subtitle && <span className="mt-3 block text-sm leading-7">{b.subtitle}</span>}</span>
             {b.link && <span className="relative mt-auto inline-flex items-center gap-2 pt-5 font-extrabold">{b.button_label || "بیشتر ببینید"}<ArrowLeft className="size-4.5 transition-transform duration-300 group-hover:-translate-x-1.5" aria-hidden /></span>}
             {b.image ? <img src={b.image} alt="" loading="lazy" className="leaf absolute -end-6 -bottom-6 size-36 object-cover transition-transform duration-500 group-hover:scale-110" />
@@ -30,7 +39,7 @@ export function PromoCards({ banners }: { banners: Banner[] }) {
           </>
         );
         const look = cn("group leaf-sm relative flex h-full min-h-60 flex-col overflow-hidden shadow-card transition-shadow duration-300 hover:shadow-lift", !b.image_only && "p-6 sm:p-7", CARD[b.theme]);
-        return <li key={b.id}><Reveal delay={i * 0.08} className="h-full">{b.link ? <Go href={b.link} className={look}>{body}</Go> : <div className={look}>{body}</div>}</Reveal></li>;
+        return <li key={b.id}><Reveal way="grow" delay={i * 0.08} className="h-full">{b.link ? <Go href={b.link} className={look}>{body}</Go> : <div className={look}>{body}</div>}</Reveal></li>;
       })}
     </ul>
   );
@@ -98,7 +107,7 @@ export function BrakeStory({ links }: { links: { name: string; href: string }[] 
   const pieces = ["توپی چرخ", "دیسک ترمز", "لنت ترمز", "کالیپر"].map((name, i) => ({ name, at: [-285, -90, 110, 290][i], draw: DRAW[i] }));
   return (
     <section ref={ref} aria-labelledby="brake" className="relative isolate overflow-hidden area-story">
-      <Wheel className="moves absolute start-1/2 top-1/2 -z-10 size-[70rem] translate-x-1/2 -translate-y-1/2 text-white/5" />
+      <Rotor className="moves absolute start-1/2 top-1/2 -z-10 size-[70rem] translate-x-1/2 -translate-y-1/2 text-white/5" />
       <div className="wrap py-14 sm:py-20">
         <div className="text-center"><h2 id="brake" className="text-3xl text-white sm:text-5xl sm:leading-snug">هر قطعه، <span className="text-glow">سر جای خودش</span></h2><p className="mx-auto mt-3 max-w-xl leading-8 text-white/85 sm:text-lg">از لنت تا کالیپر را جدا از هم پیدا کنید و همه را در یک سفارش بگیرید.</p></div>
         <svg viewBox="-400 -130 800 310" className="mx-auto mt-4 w-full max-w-5xl" aria-hidden>

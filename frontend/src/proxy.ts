@@ -27,10 +27,10 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const rule = all.find((r) => r.source === path) ?? all.filter((r) => r.match === "prefix" && path.startsWith(`${r.source}/`)).sort((a, b) => b.source.length - a.source.length)[0];
   if (!rule) return NextResponse.next();
   event.waitUntil(fetch(`${BACKEND}/api/public/seo/redirects/`, { method: "POST", headers: HEADERS, body: JSON.stringify({ path }) }).catch(() => null));
-  if (rule.code === 410) return new NextResponse('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>این صفحه حذف شده است</title><body style="font-family:Tahoma,sans-serif;padding:4rem 1.5rem;text-align:center;color:#020c79"><h1>این صفحه حذف شده است</h1><p><a href="/">رفتن به صفحهٔ اصلی</a></p>', { status: 410, headers: { "Content-Type": "text/html; charset=utf-8" } });
+  if (rule.code === 410) return new NextResponse('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>این صفحه حذف شده است</title><body style="font-family:Tahoma,sans-serif;padding:4rem 1.5rem;text-align:center;color:#020c79"><img src="/brand/mark.svg" alt="" width="72" height="72"><h1>این صفحه حذف شده است</h1><p><a href="/">رفتن به صفحهٔ اصلی</a></p>', { status: 410, headers: { "Content-Type": "text/html; charset=utf-8" } });
   // Next turns an address on its own origin into a relative one, so the visitor stays on the host they came in with.
   const target = new URL(rule.target + (rule.match === "prefix" ? path.slice(rule.source.length) : ""), request.nextUrl.origin);
   if (!target.search && target.origin === request.nextUrl.origin) target.search = request.nextUrl.search;
   return NextResponse.redirect(target, rule.code);
 }
-export const config = { matcher: ["/((?!api|_next|admin|portal|cache|images|icon.svg|app-icon|manifest.webmanifest|sw.js|theme.css|favicon.ico|robots.txt|sitemap.xml).*)"] };
+export const config = { matcher: ["/((?!api|_next|admin|portal|cache|images|icon.svg|app-icon|manifest.webmanifest|sw.js|theme.css|favicon.ico|share.png|brand/|robots.txt|sitemap.xml).*)"] };

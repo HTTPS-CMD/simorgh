@@ -2,7 +2,7 @@
 import { Download, Globe, House, PackageSearch, ReceiptText, Search, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
-import { Mark, PartArt, Wheel } from "@/components/brand";
+import { Mark, Nut, PartArt } from "@/components/brand";
 import { InstallGuide } from "@/components/install";
 import { Button } from "@/components/ui/button";
 import { offerInstall } from "@/lib/install";
@@ -63,7 +63,7 @@ export function WebApp() {
             <Button size="lg" variant="outline" className="h-14 w-full px-6 text-base sm:w-auto sm:text-lg" onClick={() => setGuide(true)}><Download className="size-5!" />راهنمای نصب</Button>
           </div>
         </Reveal>
-        <Reveal delay={0.1}>
+        <Reveal way="grow" delay={0.1}>
           <div className="relative mx-auto aspect-[600/520] w-full max-w-[36rem]" aria-hidden>
             <Scenery />
             <Phone />
@@ -72,8 +72,8 @@ export function WebApp() {
             <span className={`${FLOAT} start-[9%] top-[37%] w-[19%]`} style={float(5, 2)}><Parcel /></span>
             <span className={`${FLOAT} end-[22%] top-[-1%] w-[9%]`} style={float(4, 1)}><Pin /></span>
             <PartArt kind="gears" className={`${FLOAT} end-[10%] top-[66%] w-[17%]`} />
-            <Wheel feathers={10} className="moves absolute start-[4%] top-[20%] w-[8%] animate-turn text-orange [animation-duration:12s]" />
-            <Wheel feathers={10} className="moves absolute end-[7%] top-[8%] w-[6%] animate-turn text-steel-deep [animation-duration:16s]" />
+            <Nut className="moves absolute start-[4%] top-[20%] w-[8%] animate-turn text-orange [animation-duration:12s]" />
+            <Nut className="moves absolute end-[7%] top-[8%] w-[6%] animate-turn text-steel-deep [animation-duration:16s]" />
           </div>
         </Reveal>
       </div>

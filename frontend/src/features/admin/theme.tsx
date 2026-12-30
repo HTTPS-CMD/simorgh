@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleAlert, CircleCheck, RotateCcw, Search, TriangleAlert, Undo2 } from "lucide-react";
 import { useId, useState } from "react";
 import { toast } from "sonner";
-import { Mark, PartArt, Wheel } from "@/components/brand";
+import { Mark, PartArt, Rotor } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { ErrorState, PageHeader, PageSkeleton } from "@/components/ui/display";
 import { api } from "@/lib/api/client";
@@ -95,7 +95,7 @@ function Preview({ theme }: { theme: Theme }) {
       <figcaption className="sr-only">پیش‌نمایش رنگ‌ها</figcaption>
       <div role="group" aria-label="پیش‌نمایش بخش‌های سایت و پنل" tabIndex={0} className="max-h-[calc(100dvh-16rem)] min-h-80 overflow-y-auto text-xs [scrollbar-width:thin]"><div aria-hidden inert>
         <div className="area-header flex items-center gap-2 px-4 py-3 text-ink"><span className="flex items-center gap-1.5 font-bold text-title"><Mark className="size-6" />سیمرغ</span><span className="ms-2">کاتالوگ</span><span>برندها</span><span className="ms-auto rounded-lg bg-button px-2.5 py-1.5 font-bold text-button-ink">همکاری</span></div>
-        <div className="area-blue relative isolate overflow-hidden p-4 pb-7"><Wheel className="absolute -end-10 -top-10 -z-10 size-48 text-white/7" /><p className="text-lg leading-8 font-black">قطعهٔ درست،<span className="block text-glow">برای همان خودرو</span></p><span className="mt-2 inline-block rounded-lg bg-button px-3 py-1.5 font-bold text-button-ink">انتخاب خودرو</span><PartArt kind="disc" className="absolute end-5 top-5 size-20" /></div>
+        <div className="area-blue relative isolate overflow-hidden p-4 pb-7"><Rotor className="absolute -end-10 -top-10 -z-10 size-48 text-white/7" /><p className="text-lg leading-8 font-black">قطعهٔ درست،<span className="block text-glow">برای همان خودرو</span></p><span className="mt-2 inline-block rounded-lg bg-button px-3 py-1.5 font-bold text-button-ink">انتخاب خودرو</span><PartArt kind="disc" className="absolute end-5 top-5 size-20" /></div>
         <div className="relative -mt-3 bg-notice px-4 py-2 font-extrabold whitespace-nowrap text-notice-ink">قیمت بعد از تأیید حساب نمایش داده می‌شود.</div>
         <div className="grid gap-3 p-4">
           <div className="grid grid-cols-3 gap-2 font-bold">{(["area-blue", "area-flame", "area-pale"] as const).map((c) => <div key={c} className={cn("rounded-xl p-2.5", c)}>خرید<span className="block text-glow">اعتباری</span></div>)}</div>

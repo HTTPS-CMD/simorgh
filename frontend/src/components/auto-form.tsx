@@ -1,18 +1,18 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Controller, type FieldValues, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { api, ApiError } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
-import { toEn } from "@/lib/format";
+import { toEn, toFa } from "@/lib/format";
 import { Button } from "./ui/button";
-import { Checkbox, DateInput, Field, FileInput, Input, MoneyInput, NumberInput, PasswordInput, RemoteMultiSelect, RemoteSelect, type RemoteSource, Select, Textarea } from "./ui/controls";
+import { Checkbox, DateInput, Field, FileInput, Input, MoneyInput, NumberInput, OtpInput, PasswordInput, RemoteMultiSelect, RemoteSelect, type RemoteSource, Select, Textarea } from "./ui/controls";
 import { Dialog } from "./ui/overlay";
 
-type Base = { name: string; label: string; required?: boolean; hint?: string; wide?: boolean; showIf?: (values: Record<string, unknown>) => boolean };
+type Base = { name: string; label: string; required?: boolean; hint?: string; wide?: boolean; /** A link on the row of the label. */ aside?: React.ReactNode; showIf?: (values: Record<string, unknown>) => boolean };
 export type FormField = Base & (
   | { type?: "text" | "textarea" | "password" | "mobile" | "email" | "date"; ltr?: boolean; min?: number; max?: number; autoComplete?: string }
   | { type: "number" | "money" | "decimal"; min?: number; max?: number }
@@ -20,6 +20,7 @@ export type FormField = Base & (
   | { type: "remote"; source: RemoteSource; initialLabel?: string }
   | { type: "remotes"; source: RemoteSource; labels?: Record<string, string> }
   | { type: "checkbox" }
+  | { type: "otp" }
   | { type: "file"; accept?: string }
   | { type: "image" }
 );
@@ -46,6 +47,7 @@ function ruleFor(f: FormField) {
         if (!value) return;
         const fail = (message: string) => ctx.addIssue({ code: "custom", message });
         if (f.type === "mobile" && !isMobile(value)) fail("شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.");
+        if (f.type === "otp" && !/^\d{6}$/.test(value)) fail("هر شش رقم کد را وارد کنید.");
         if (f.type === "email" && !z.email().safeParse(value).success) fail("نشانی ایمیل درست نیست.");
         if (f.type === "decimal" && !/^\d+(\.\d+)?$/.test(value)) fail("یک عدد وارد کنید.");
         if ((f.type === "number" || f.type === "decimal" || f.type === "money") && f.min !== undefined && Number(value) < f.min) fail(f.type === "money" ? "مبلغ باید بیشتر از صفر باشد." : `کمترین مقدار ${f.min.toLocaleString("fa-IR")} است.`);
@@ -78,15 +80,19 @@ export function toBody(fields: FormField[], values: Values, multipart?: boolean)
 
 type AutoFormProps = {
   fields: FormField[]; initial?: Values; submitLabel: string; onSubmit: (values: Values) => Promise<unknown>; onCancel?: () => void; columns?: 1 | 2; children?: React.ReactNode; check?: (values: Values) => Record<string, string> | null;
-  footer?: string;
+  footer?: string; /** Told when sending starts and how it ended. */ onPhase?: (phase: "busy" | "error" | "done") => void;
 };
+const waitText = (s: number) => (s > 90 ? `${toFa(Math.ceil(s / 60))} دقیقهٔ` : `${toFa(s)} ثانیهٔ`);
 const noSubscription = () => () => {};
-export function AutoForm({ fields, initial = {}, submitLabel, onSubmit, onCancel, columns = 2, children, check, footer }: AutoFormProps) {
+export function AutoForm({ fields, initial = {}, submitLabel, onSubmit, onCancel, columns = 2, children, check, footer, onPhase }: AutoFormProps) {
   const [failure, setFailure] = useState("");
+  // After too many attempts the button waits for as long as the server asked.
+  const [wait, setWait] = useState(0), waiting = wait > 0;
+  useEffect(() => { if (!waiting) return; const t = setInterval(() => setWait((s) => s - 1), 1000); return () => clearInterval(t); }, [waiting]);
   const [node, setNode] = useState<HTMLFormElement | null>(null);
   // Until the page is interactive, typed values would be lost, so the fields wait.
   const ready = useSyncExternalStore(noSubscription, () => true, () => false);
-  const showFirstError = () => setTimeout(() => node?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
+  const showFirstError = () => setTimeout(() => node?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus(), 60);
   const form = useForm<FieldValues>({
     defaultValues: Object.fromEntries(fields.map((f) => [f.name, normalize(f, initial[f.name])])),
     resolver: async (values, context, options) => {
@@ -99,10 +105,14 @@ export function AutoForm({ fields, initial = {}, submitLabel, onSubmit, onCancel
   const values = useWatch({ control: form.control });
   const submit = form.handleSubmit(async (data) => {
     setFailure("");
+    onPhase?.("busy");
     try {
       await onSubmit(data);
+      onPhase?.("done");
     } catch (error) {
+      onPhase?.("error");
       const e = error as ApiError;
+      if (e.status === 429) return setWait(e.retryAfter || 60);
       let placed = false;
       for (const [name, detail] of Object.entries(e.fields ?? {})) {
         if (fields.some((f) => f.name === name)) {
@@ -125,7 +135,7 @@ export function AutoForm({ fields, initial = {}, submitLabel, onSubmit, onCancel
             <Controller key={f.name} name={f.name} control={form.control} render={({ field, fieldState }) => f.type === "checkbox" ? (
               <div className={cn("self-end", wide && "sm:col-span-full")}><Checkbox label={f.label} checked={Boolean(field.value)} onChange={(e) => field.onChange(e.target.checked)} className="min-h-11" />{f.hint && <p className="text-xs text-muted">{f.hint}</p>}</div>
             ) : (
-              <Field label={f.label} required={f.required} error={fieldState.error?.message} hint={f.hint} className={wide ? "sm:col-span-full" : ""}>
+              <Field label={f.label} aside={f.aside} required={f.required} error={fieldState.error?.message} hint={f.hint} className={wide ? "sm:col-span-full" : ""}>
                 {(a11y) => <FieldControl field={f} a11y={a11y} value={field.value as never} onChange={field.onChange} />}
               </Field>
             )} />
@@ -133,11 +143,12 @@ export function AutoForm({ fields, initial = {}, submitLabel, onSubmit, onCancel
         })}
       </div>
       {children}
-      {failure && <p role="alert" className="mt-4 rounded-lg bg-bad-soft px-4 py-3 text-sm text-bad">{failure}</p>}
+      {failure && !waiting && <p role="alert" className="mt-4 animate-in rounded-lg bg-bad-soft px-4 py-3 text-sm text-bad">{failure}</p>}
+      {waiting && <p role="alert" className="mt-4 animate-in rounded-lg bg-wait-soft px-4 py-3 text-sm text-wait">تعداد تلاش‌ها زیاد شد. <span aria-hidden>{waitText(wait)} دیگر</span><span className="sr-only">کمی بعد</span> دوباره امتحان کنید.</p>}
       {footer && <p className="mt-4 text-xs text-muted">{footer}</p>}
       <div className={cn("mt-6 flex gap-2", onCancel && "justify-end")}>
         {onCancel && <Button variant="outline" onClick={onCancel}>انصراف</Button>}
-        <Button type="submit" className={cn(!onCancel && columns === 1 && "w-full")} loading={form.formState.isSubmitting}>{submitLabel}</Button>
+        <Button type="submit" className={cn(!onCancel && columns === 1 && "w-full")} loading={form.formState.isSubmitting} disabled={waiting}>{submitLabel}</Button>
       </div>
       </fieldset>
     </form>
@@ -150,6 +161,7 @@ function FieldControl({ field: f, a11y, value, onChange }: { field: FormField; a
     case "textarea": return <Textarea {...a11y} value={value} onChange={(e) => onChange(e.target.value)} />;
     case "password": return <PasswordInput {...a11y} value={value} autoComplete={f.autoComplete ?? "new-password"} onChange={(e) => onChange(toEn(e.target.value))} />;
     case "mobile": return <Input {...a11y} value={value} dir="ltr" inputMode="tel" autoComplete={f.autoComplete ?? "tel"} maxLength={14} className="text-end" placeholder="09123456789" onChange={(e) => onChange(toEn(e.target.value).replace(/\D/g, ""))} />;
+    case "otp": return <OtpInput {...a11y} value={value} onChange={onChange} />;
     case "email": return <Input {...a11y} type="email" value={value} dir="ltr" autoComplete="email" onChange={(e) => onChange(e.target.value.trim())} />;
     case "date": return <DateInput {...a11y} value={value} onChange={onChange} />;
     case "number": return <NumberInput {...a11y} value={value} onChange={onChange} />;

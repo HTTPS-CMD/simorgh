@@ -171,6 +171,14 @@
 | `payments_paymentallocation` | id، payment → Payment، order → Order، amount، is_active، created_at | `allocation_positive` |
 | `payments_banktransaction` | id، created_at، updated_at، number (یکتا)، transaction_type، amount، transaction_date، bank_account → BankAccount، counterparty، counterparty_account، tracking_number، description، receipt → FileAttachment، customer → CustomerProfile، order → Order، counter_account → ChartOfAccount، payment → Payment (یکتا)، status، created_by → User، reviewed_by → User، review_note | `bank_tx_positive`، `uniq_bank_tracking` |
 
+### checkout
+
+| جدول | ستون‌ها | قیدها |
+|---|---|---|
+| `checkout_paymentmethod` | id، created_at، updated_at، code (یکتا)، title، description، is_enabled، sort_order، min_amount، max_amount، bank_account → BankAccount، server_location، encrypted_gateway_id، encrypted_sign_key |  |
+| `checkout_paymentcard` | id، created_at، updated_at، number، holder_name، bank، iban، style، color، is_active، instructions، deadline_minutes، sort_order، bank_account → BankAccount | `uniq_payment_card` |
+| `checkout_paymenttransaction` | id، created_at، updated_at، public_id (یکتا)، number (یکتا)، order → Order، customer → CustomerProfile، method، amount، currency، status، payment → Payment (یکتا)، bank_account → BankAccount، expires_at، paid_at، tracking_code، masked_card، message، gateway_order_id (یکتا)، gateway_ref (یکتا)، encrypted_token، encrypted_callback، server_location، raw_response، verifying_at، verify_sent_at، verified_at، checks، next_check_at، needs_attention، card → PaymentCard، card_snapshot، payer_last4، payer_paid_at، receipt → FileAttachment، reviewed_by → User، reviewed_at | `transaction_amount_positive`، `uniq_open_transaction` |
+
 ### checks
 
 | جدول | ستون‌ها | قیدها |

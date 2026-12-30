@@ -39,7 +39,9 @@ function work(t: Theme) {
   const hover = (ground: string) => (on(ground) === WHITE ? mix(ground, contrast(WHITE, ground) > 8 ? WHITE : BLACK, 0.14) : mix(ground, WHITE, 0.2));
   const title = t.title || readable(readable(brand, card, 4.5), page, 4.5), header = t.header || card, notice = t.notice || accent;
   const blue = t.banner_blue || brand, orange = t.banner_orange || accent, pale = t.banner_light || mix(brand, WHITE, 0.9), story = t.story || brand, cta = t.cta || accent, map = t.map || brand;
-  const footer = t.footer || deep, button = t.button || accent, button2 = t.button2 || brand, field = t.field || card, side = t.side || brand, mark = t.side_mark || accent;
+  const footer = t.footer || deep, button = t.button || accent, button2 = t.button2 || brand, field = t.field || card, side = t.side || brand, mark = t.side_mark || accent, sideInk = t.side_ink || on(side);
+  // The open item of the menu is lighter where the text allows it, otherwise darker, so that its text stays readable.
+  const raised = mix(side, sideInk, 0.13), sideOn = contrast(sideInk, raised) >= 4.6 ? raised : mix(side, light(sideInk) > light(side) ? BLACK : WHITE, 0.2);
   // On dark cards the original status colours are lightened; a chosen one is used as it is.
   const state = (chosen: string | undefined, original: string) => chosen || (contrast(original, mix(card, original, 0.1)) >= 4.5 ? original : readable(original, card, 6));
   const status = { ok: state(t.ok, "#1f7a4d"), bad: state(t.bad, "#b3322b"), wait: state(t.wait, "#8a6100"), info: state(t.info, "#2440c4") };
@@ -55,7 +57,7 @@ function work(t: Theme) {
     footer, "footer-ink": t.footer_ink || on(footer),
     button, "button-ink": t.button_ink || on(button), "button-hover": hover(button), button2, "button2-ink": t.button2_ink || on(button2), "button2-hover": hover(button2),
     field, "field-ink": keep(ink, field), "field-line": t.field_line || mix(line, brand, 0.12),
-    side, "side-ink": t.side_ink || on(side), "side-mark": mark, "side-mark-ink": on(mark), chart: t.chart || readable(mix(brand, WHITE, 0.14), card, 3),
+    side, "side-ink": sideInk, "side-on": sideOn, "side-soft": readable(mix(sideInk, side, 0.2), side, 4.6), "side-mark": mark, "side-mark-ink": on(mark), chart: t.chart || readable(mix(brand, WHITE, 0.14), card, 3),
     ...status, "ok-soft": mix(card, status.ok, 0.1), "bad-soft": mix(card, status.bad, 0.1), "wait-soft": mix(card, status.wait, 0.1), "info-soft": mix(card, status.info, 0.1), "on-bad": on(status.bad),
   };
 }

@@ -71,7 +71,7 @@ function OverviewTab({ onEdit, onTab, onSettings }: { onEdit: (t: Target) => voi
       <div className="grid gap-6 xl:grid-cols-2">
         <Card title="سلامت سئوی سایت">
           <div className="flex flex-wrap items-center gap-6"><Ring value={data.score} /><ul className="grid min-w-60 flex-1 gap-2.5 text-sm">{data.checks.map((c) => (
-            <li key={c.text} className="flex items-start gap-2.5">{c.ok ? <CircleCheck className="mt-1 size-4.5 shrink-0 text-ok" aria-label="خوب" /> : <CircleAlert className="mt-1 size-4.5 shrink-0 text-bad" aria-label="نیاز به اقدام" />}<span className="flex-1">{c.text}</span>{!c.ok && c.tab.startsWith("seo_") && <button type="button" onClick={() => onSettings(c.tab)} className="shrink-0 font-bold text-title underline underline-offset-4">درست کردن</button>}</li>
+            <li key={c.text} className="flex items-start gap-2.5">{c.ok ? <CircleCheck className="mt-1 size-4.5 shrink-0 text-ok" aria-label="خوب" /> : <CircleAlert className="mt-1 size-4.5 shrink-0 text-bad" aria-label="نیاز به اقدام" />}<span className="flex-1">{c.text}</span>{!c.ok && c.tab.startsWith("seo_") && <button type="button" onClick={() => onSettings(c.tab)} className="-my-1.5 min-h-9 shrink-0 font-bold text-title underline underline-offset-4">درست کردن</button>}</li>
           ))}</ul></div>
         </Card>
         <Card title="امتیاز هر بخش"><ul className="grid gap-4">{data.kinds.map((k) => (
