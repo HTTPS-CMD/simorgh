@@ -161,3 +161,11 @@ What is verified, and what is not:
 ## 🙏 Credits
 
 Demo category photographs are CC0 from rawpixel. Vehicle images in `backend/assets/catalog` are CC0 from Wikimedia Commons; see [ARCHITECTURE](docs/ARCHITECTURE.md) for each source.
+
+---
+
+## 📄 License
+
+Copyright (C) 2026 Mehrshad.
+
+Simorgh is free software: you can redistribute it and/or modify it under the terms of the [GNU Affero General Public License](LICENSE) version 3, as published by the Free Software Foundation. It is distributed without any warranty.
