@@ -180,3 +180,20 @@ def test_theme_colours(world):
     assert brand.main == (255, 224, 0) and brand.on == (17, 17, 17) and brand.text != brand.main
     ok(admin.patch("/api/admin/theme/", {"theme.brand": "", "theme.accent": ""}))
     assert public() == {} and brand_colors().main == (2, 12, 121)
+
+
+def test_the_frontend_server_is_not_limited_as_one_visitor(settings):
+    from rest_framework.test import APIRequestFactory
+
+    from apps.common.throttling import PersonRateThrottle, VisitorRateThrottle
+
+    settings.TRUST_INTERNAL_REQUESTS = True
+    for kind in (VisitorRateThrottle, PersonRateThrottle):
+        seen = {}
+        for name, headers in (("frontend", {}), ("visitor", {"HTTP_X_FORWARDED_FOR": "203.0.113.9"})):
+            request = APIRequestFactory().get("/", **headers)
+            request.user = None
+            throttle = kind()
+            throttle.scope, throttle.rate, throttle.num_requests, throttle.duration = f"check-{kind.__name__}", "2/min", 2, 60
+            seen[name] = [throttle.allow_request(request, None) for _ in range(3)]
+        assert seen == {"frontend": [True] * 3, "visitor": [True, True, False]}

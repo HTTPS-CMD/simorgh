@@ -2,12 +2,14 @@
 
 The public site, the previews in the panel and the scores all use `resolve`, so they can never disagree.
 """
+import hashlib
 import re
 from dataclasses import dataclass
 from urllib.parse import quote, unquote
 
+from django.core.cache import cache
 from django.db import transaction
-from django.db.models import F, Q
+from django.db.models import Count, F, Max, Q
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -16,7 +18,7 @@ from apps.brands.models import Brand
 from apps.categories.models import Category
 from apps.common.exceptions import BusinessError
 from apps.common.text import normalize
-from apps.products.models import Product
+from apps.products.models import Product, ProductImage
 from apps.system_settings.services import all_settings
 from apps.vehicles.models import VehicleManufacturer, VehicleModel
 
@@ -183,11 +185,18 @@ def metas(kind=None) -> dict:
 
 def every_item(kinds=KINDS):
     for kind in kinds:
-        yield from (item_of(kind, obj) for obj in (PAGES if kind == "page" else queryset(kind)))
+        yield from (item_of(kind, obj) for obj in (PAGES if kind == "page" else queryset(kind).iterator(chunk_size=1000)))
 
 
-def overview() -> dict:
-    values, written, repeated = site(), metas(), repeated_keywords()
+def _scores(values):
+    """Reads every page, which takes seconds in a large catalogue. Kept until a setting or a page's SEO changes, ten minutes at most."""
+    state = SeoMeta.objects.aggregate(n=Count("pk"), last=Max("updated_at"))
+    key = "seo:scores:" + hashlib.sha256(repr((sorted(values.items(), key=lambda v: v[0]), state["n"], state["last"])).encode()).hexdigest()
+    return cache.get_or_set(key, lambda: _score_all(values), 600)
+
+
+def _score_all(values):
+    written, repeated = metas(), repeated_keywords()
     groups, weak, titles = {}, [], {}
     for item in every_item():
         meta = written.get((item.kind, item.key))
@@ -201,17 +210,25 @@ def overview() -> dict:
         weak.append({"kind": item.kind, "key": item.key, "name": item.name, "path": item.path, "score": score})
     for row in groups.values():
         row["score"] = round(row["score"] / row["count"])
+    weak.sort(key=lambda r: (r["score"], r["kind"] != "page"))
+    return {"kinds": list(groups.values()), "weak": weak[:8], "score": round(sum(r["score"] for r in weak) / len(weak)) if weak else 0,
+            "same_title": sum(n for n in titles.values() if n > 1)}
+
+
+def overview() -> dict:
+    values = site()
+    scores = _scores(values)
+    same_title = scores.pop("same_title")
     checks = [
         (not values["seo.block_all"], "سایت برای موتورهای جستجو باز است.", "کل سایت از موتورهای جستجو پنهان است.", "seo_index"),
         (values["seo.sitemap"], "نقشهٔ سایت فعال است.", "نقشهٔ سایت خاموش است.", "seo_index"),
         (values["seo.verify_google"], "کد تأیید گوگل ثبت شده است.", "کد تأیید Google Search Console ثبت نشده است.", "seo_tools"),
         (values["seo.og_image"], "تصویر پیش‌فرض اشتراک‌گذاری دارید.", "تصویر پیش‌فرض اشتراک‌گذاری انتخاب نشده است.", "seo_social"),
         (values["company.phone"] and values["company.address"], "تلفن و نشانی شرکت در دادهٔ ساختاریافته می‌آید.", "تلفن یا نشانی شرکت در تنظیمات سیستم خالی است.", "company"),
-        (all(n == 1 for n in titles.values()), "عنوان تکراری ندارید.", f"{sum(n for n in titles.values() if n > 1)} صفحه عنوان تکراری دارند.", "titles"),
+        (not same_title, "عنوان تکراری ندارید.", f"{same_title} صفحه عنوان تکراری دارند.", "titles"),
     ]
-    weak.sort(key=lambda r: (r["score"], r["kind"] != "page"))
     return {
-        "kinds": list(groups.values()), "weak": weak[:8], "score": round(sum(r["score"] for r in weak) / len(weak)) if weak else 0,
+        **scores,
         "checks": [{"ok": bool(ok), "text": good if ok else bad, "tab": tab} for ok, good, bad, tab in checks],
         "redirects": Redirect.objects.filter(is_active=True).count(), "missing": MissingPage.objects.count(),
     }
@@ -284,10 +301,20 @@ def sitemap() -> list[dict]:
     if values["seo.block_all"] or not values["seo.sitemap"]:
         return []
     rows = []
-    for item in every_item():
+    for item in every_item([k for k in KINDS if k != "product"]):
         meta = written.get((item.kind, item.key))
         seen = resolve(item, meta, values)
         if seen["index"] and seen["canonical"] == item.path and (meta is None or meta.in_sitemap):
             rows.append({"path": item.path, "updated": item.updated, "images": [item.image] if item.image and values["seo.sitemap_images"] else []})
+    if not values["seo.noindex_product"]:
+        # Tens of thousands of rows on a public address: only the columns the sitemap needs.
+        pictures = {}
+        if values["seo.sitemap_images"]:
+            for image in ProductImage.objects.filter(product__status=Product.Status.ACTIVE).select_related("file"):
+                pictures.setdefault(image.product_id, [image.file.url])
+        for pk, updated in Product.objects.filter(status=Product.Status.ACTIVE).order_by("pk").values_list("pk", "updated_at"):
+            path, meta = f"/products/{pk}", written.get(("product", str(pk)))
+            if meta is None or (meta.in_sitemap and not meta.noindex and (meta.canonical or path) == path):
+                rows.append({"path": path, "updated": updated, "images": pictures.get(pk, [])})
     return rows
 

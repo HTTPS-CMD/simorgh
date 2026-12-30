@@ -137,7 +137,7 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "apps.common.exceptions.api_exception_handler",
     "DEFAULT_THROTTLE_CLASSES": [
         "apps.common.throttling.VisitorRateThrottle",
-        "rest_framework.throttling.UserRateThrottle",
+        "apps.common.throttling.PersonRateThrottle",
         "rest_framework.throttling.ScopedRateThrottle",
     ],
     "DEFAULT_THROTTLE_RATES": {
