@@ -10,7 +10,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/HTTPS-CMD/simorgh/actions/workflows/pages.yml"><img src="https://github.com/HTTPS-CMD/simorgh/actions/workflows/pages.yml/badge.svg" alt="Deploy GitHub Pages"></a>
   <img src="https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white" alt="Django 5.2">
   <img src="https://img.shields.io/badge/Django%20REST-API-A30000" alt="Django REST Framework">
   <img src="https://img.shields.io/badge/Celery-worker%20%26%20beat-37814A?logo=celery&logoColor=white" alt="Celery">
@@ -127,14 +126,6 @@ With Docker, see [DEPLOYMENT](docs/DEPLOYMENT.md). The production stack uses `do
 cd backend && uv run pytest && uv run ruff check .
 cd frontend && pnpm typecheck && pnpm lint && pnpm build && pnpm e2e
 ```
-
----
-
-## 🌐 GitHub Pages
-
-[`site/`](site/) is a static showcase. The workflow in [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes it on every push to `main`, then loads the published page to confirm it works.
-
-The page does not connect to any shop, database or price list. The application runs on its own server and is not hosted on Pages.
 
 ---
 
