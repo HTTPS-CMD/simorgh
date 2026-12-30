@@ -20,10 +20,12 @@ from .services import save_product
 MAX_ROWS = 5000
 COLUMNS = [
     ("sku", "کد محصول"), ("name", "نام محصول"), ("brand", "برند"), ("category", "دسته‌بندی"), ("part_type", "نوع قطعه"),
-    ("barcode", "بارکد"), ("base", "قیمت پایه (ریال)"), ("retailer", "قیمت فروشنده (ریال)"),
-    ("technician", "قیمت تعمیرکار (ریال)"), ("min_order_quantity", "حداقل سفارش"), ("parsian_code", "کد پارسیان"),
+    ("barcode", "بارکد"), ("base", "قیمت پایه (ریال)"), ("credit", "قیمت اعتباری (ریال)"),
+    ("cash", "قیمت نقدی (ریال)"), ("min_order_quantity", "حداقل سفارش"), ("parsian_code", "کد پارسیان"),
 ]
-PRICE_KEYS = {"base": PriceTier.BASE, "retailer": PriceTier.RETAILER, "technician": PriceTier.TECHNICIAN}
+# Files exported before the customer types changed.
+OLD_TITLES = {"credit": "قیمت فروشنده (ریال)", "cash": "قیمت تعمیرکار (ریال)"}
+PRICE_KEYS = {"base": PriceTier.BASE, "credit": PriceTier.CREDIT, "cash": PriceTier.CASH}
 
 
 def _text(value):
@@ -56,7 +58,7 @@ def parse(upload):
         raise BusinessError("فایل اکسل خوانده نشد. فایل باید با فرمت xlsx باشد.") from None
     index = {}
     for key, title in COLUMNS:
-        for candidate in (normalize(title), key):
+        for candidate in (normalize(title), key, normalize(OLD_TITLES.get(key, title))):
             if candidate in header:
                 index[key] = header.index(candidate)
                 break

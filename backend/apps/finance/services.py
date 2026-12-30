@@ -8,6 +8,7 @@ from apps.accounting import services as accounting
 from apps.accounting.models import JournalEntry
 from apps.audit_logs.services import audit
 from apps.common.exceptions import BusinessError
+from apps.customers.models import CustomerType
 
 from .models import CreditLimit, CreditRequest, CustomerAccount, FinancialTransaction
 
@@ -101,6 +102,8 @@ def credit_summary(customer, exclude_order=None) -> dict:
 def require_credit(customer, amount, *, exclude_order=None):
     """Call with the account locked when the decision must hold (approval)."""
     summary = credit_summary(customer, exclude_order)
+    if customer.customer_type != CustomerType.CREDIT:
+        raise BusinessError("این مشتری نقدی است و سفارش اعتباری ندارد.", "no_credit")
     if summary["credit_limit"] <= 0:
         raise BusinessError("برای این مشتری اعتبار تعریف نشده است.", "no_credit")
     if summary["exposure"] + amount > summary["credit_limit"]:
@@ -116,6 +119,8 @@ def change_credit_limit(customer, new_limit, *, user, reason):
         raise BusinessError("سقف اعتبار نمی‌تواند منفی باشد.")
     if not reason:
         raise BusinessError("دلیل تغییر سقف اعتبار الزامی است.", fields={"reason": ["الزامی است."]})
+    if new_limit and customer.customer_type != CustomerType.CREDIT:
+        raise BusinessError("مشتری نقدی سقف اعتبار ندارد. اول نوع مشتری را اعتباری کنید.", "no_credit")
     account = lock_account(customer)
     old = account.credit_limit
     if old == new_limit:
@@ -124,6 +129,22 @@ def change_credit_limit(customer, new_limit, *, user, reason):
     CreditLimit.objects.create(account=account, old_limit=old, new_limit=new_limit, reason=reason, user=user)
     audit("credit.limit", account, old={"credit_limit": old}, new={"credit_limit": new_limit}, summary=reason, user=user)
     notify("credit_limit_changed", customer.user, {"business_name": customer.business_name}, link="/portal/finance")
+
+
+@transaction.atomic
+def end_credit(customer, *, user):
+    """Before a credit customer becomes a cash customer: nothing may be owed, the limit goes to zero and open requests are closed."""
+    from apps.orders.models import Order
+
+    lock_account(customer)
+    waiting = Order.objects.filter(customer=customer, status=Order.Status.PENDING, payment_method=Order.PaymentMethod.CREDIT).exists()
+    summary = credit_summary(customer)
+    if waiting or summary["debt"] or summary["open_orders"] or summary["outstanding_checks"]:
+        raise BusinessError("این مشتری هنوز بدهی، چک وصول‌نشده یا سفارش اعتباری باز دارد. بعد از تسویه می‌توانید او را نقدی کنید.", "credit_in_use")
+    if summary["credit_limit"]:
+        change_credit_limit(customer, 0, user=user, reason="تبدیل به مشتری نقدی")
+    customer.credit_requests.filter(status=CreditRequest.Status.PENDING).update(
+        status=CreditRequest.Status.REJECTED, response="نوع حساب به نقدی تغییر کرد.", reviewer=user, reviewed_at=timezone.now())
 
 
 @transaction.atomic

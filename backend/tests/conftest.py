@@ -49,10 +49,10 @@ class World:
         set_role_permissions(role, codes)
         return self.staff(role.code)
 
-    def customer(self, kind="retailer", credit=0, approve=True):
+    def customer(self, kind="credit", credit=0, approve=True):
         self.n += 1
         customer = register_customer(
-            mobile=f"0913000{self.n:04d}", full_name=f"مشتری {self.n}", password=PASSWORD, requested_type=kind, business_name=f"فروشگاه {self.n}",
+            mobile=f"0913000{self.n:04d}", full_name=f"مشتری {self.n}", password=PASSWORD, business_name=f"فروشگاه {self.n}",
             activity_type="یدکی", national_id="0499370899", province=Province.objects.get(code="IR-23"), city="تهران", address="نشانی")
         if approve:
             change_registration_status(customer.registration.pk, "approved", user=self.admin, customer_type=kind)
@@ -61,11 +61,11 @@ class World:
             change_credit_limit(customer, credit, user=self.admin, reason="آزمون")
         return customer
 
-    def product(self, stock=10, base=1000, retailer=900, technician=950, cost=500, **extra):
+    def product(self, stock=10, base=1000, credit=900, cash=950, cost=500, **extra):
         self.n += 1
         fields = {"name": f"کالای {self.n}", "sku": f"SKU-{self.n}", "brand": self.brand, "category": self.category} | extra
         product = save_product(None, **fields)
-        set_prices(product, {"base": base, "retailer": retailer, "technician": technician}, user=self.admin)
+        set_prices(product, {"base": base, "credit": credit, "cash": cash}, user=self.admin)
         if stock:
             receive(product, self.warehouse, stock, user=self.admin, unit_cost=cost)
         return product

@@ -9,8 +9,8 @@ from apps.products.models import Product
 
 class PriceTier(models.TextChoices):
     BASE = "base", "قیمت پایه"
-    RETAILER = "retailer", "قیمت فروشنده"
-    TECHNICIAN = "technician", "قیمت تعمیرکار"
+    CREDIT = "credit", "قیمت اعتباری"
+    CASH = "cash", "قیمت نقدی"
 
 
 class ProductPrice(TimeStampedModel):

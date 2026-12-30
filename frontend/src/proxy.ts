@@ -33,4 +33,4 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   if (!target.search && target.origin === request.nextUrl.origin) target.search = request.nextUrl.search;
   return NextResponse.redirect(target, rule.code);
 }
-export const config = { matcher: ["/((?!api|_next|admin|portal|cache|images|icon.svg|theme.css|favicon.ico|robots.txt|sitemap.xml).*)"] };
+export const config = { matcher: ["/((?!api|_next|admin|portal|cache|images|icon.svg|app-icon|manifest.webmanifest|sw.js|theme.css|favicon.ico|robots.txt|sitemap.xml).*)"] };

@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { button, RETAILER, signIn } from "./helpers";
+import { button, CREDIT, signIn } from "./helpers";
 
 const price = /تومان|ریال/, lean = (page: Page) => page.getByRole("article").first().evaluate((e) => getComputedStyle(e).transform);
 
@@ -71,7 +71,7 @@ test("cards lean towards the mouse, but not with reduced motion", async ({ brows
 });
 
 test("adding to the cart turns the button into a quantity, and the cart follows", async ({ browser }) => {
-  const page = await signIn(browser, RETAILER);
+  const page = await signIn(browser, CREDIT);
   await page.goto("/portal/products?in_stock=true");
   const card = page.getByRole("article").filter({ has: button(page, "افزودن به سبد") }).first(), name = (await card.getByRole("link").first().getAttribute("aria-label"))!;
   await expect(card).toContainText(price);
@@ -85,7 +85,7 @@ test("adding to the cart turns the button into a quantity, and the cart follows"
 });
 
 test("on a phone: filters open from below, the bottom bar navigates, nothing scrolls sideways", async ({ browser }) => {
-  const page = await signIn(browser, RETAILER);
+  const page = await signIn(browser, CREDIT);
   await page.setViewportSize({ width: 375, height: 812 });
   const bar = page.getByRole("navigation", { name: "دسترسی سریع" });
   await bar.getByRole("link", { name: "کاتالوگ" }).click();

@@ -5,7 +5,7 @@ import { type Browser, expect, type Locator, type Page } from "@playwright/test"
 /** The password of the demo accounts lives only in the seed command. */
 export const PASSWORD = /DEMO_PASSWORD = "(.+?)"/.exec(readFileSync(join(process.cwd(), "../backend/apps/system_settings/management/commands/seed_demo.py"), "utf8"))![1];
 export const STAFF = { admin: "09100000001", sales: "09100000002", finance: "09100000003", salesEmployee: "09100000004" };
-export const RETAILER = "09110000001", TECHNICIAN = "09110000011";
+export const CREDIT = "09110000001", CASH = "09110000011";
 
 export async function signIn(browser: Browser, mobile: string, password = PASSWORD) {
   const context = await browser.newContext();

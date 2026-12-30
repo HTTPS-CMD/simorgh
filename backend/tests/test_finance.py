@@ -30,7 +30,7 @@ def ship(book, pk, *steps):
 
 def test_partial_payments_then_full_accounting(book):
     ok(book.as_(book.admin).patch("/api/admin/settings/", {"sales.tax_rate": "10"}, format="json"))
-    customer, product = book.customer(), book.product(stock=10, retailer=1000, cost=600)
+    customer, product = book.customer(), book.product(stock=10, credit=1000, cost=600)
     item = order(book.as_(customer), (product, 5))
     approve(book, item, shipping_cost=500)
     assert Order.objects.get().total == 6000
@@ -60,7 +60,7 @@ def test_reject_and_reverse_payment(book):
 
 
 def test_credit_limit_blocks_and_counts_open_orders(book):
-    customer, product = book.customer(credit=5000), book.product(stock=100, retailer=1000)
+    customer, product = book.customer(credit=5000), book.product(stock=100, credit=1000)
     client = book.as_(customer)
     item = order(client, (product, 3), payment_method="credit")
     approve(book, item)
@@ -75,7 +75,7 @@ def test_credit_limit_blocks_and_counts_open_orders(book):
     pk = book.as_(book.admin).get("/api/admin/payments/").data["results"][0]["id"]
     ok(book.as_(book.admin).post(f"/api/admin/payments/{pk}/approve/", {}, format="json"))
     assert credit_summary(customer)["available_credit"] == 5000
-    assert order(book.as_(book.customer("technician")), (product, 1), payment_method="credit", status=400)["code"] == "no_credit"
+    assert order(book.as_(book.customer("cash")), (product, 1), payment_method="credit", status=400)["code"] == "no_credit"
 
 
 def test_credit_request_review(book):
@@ -93,7 +93,7 @@ def test_credit_request_review(book):
     (["approved", "deposited", "cleared"], "cleared", 0, 0, 3000), (["approved", "deposited", "bounced"], "bounced", 3000, 0, 0),
     (["approved"], "approved", 0, 3000, 0), (["rejected"], "rejected", 3000, 0, 0)])
 def test_check_life_cycle(book, steps, status, debt, checks, bank):
-    customer, product, admin = book.customer(credit=5000), book.product(retailer=1000), book.as_(book.staff("finance_manager"))
+    customer, product, admin = book.customer(credit=5000), book.product(credit=1000), book.as_(book.staff("finance_manager"))
     item = order(book.as_(customer), (product, 3), payment_method="credit")
     approve(book, item)
     ship(book, item["id"], "preparing", "ready", "shipped")
@@ -113,7 +113,7 @@ def test_check_life_cycle(book, steps, status, debt, checks, bank):
 
 
 def test_return_and_credit_note(book):
-    customer, product, admin = book.customer(), book.product(stock=10, retailer=1000, cost=600), book.as_(book.staff("finance_manager"))
+    customer, product, admin = book.customer(), book.product(stock=10, credit=1000, cost=600), book.as_(book.staff("finance_manager"))
     item = order(book.as_(customer), (product, 4))
     approve(book, item)
     pay(book, customer, item["id"], 4000, "X1")

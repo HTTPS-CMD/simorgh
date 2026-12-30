@@ -51,12 +51,12 @@ STAFF = [  # mobile, name, role, department
     ("09100000005", "کارشناس مالی نمونه", "finance_employee", "finance"),
 ]
 CUSTOMERS = [  # mobile, name, business, type, province, city, credit in Rial
-    ("09110000001", "کاظم مرادی", "یدکی آسمان", "retailer", "IR-23", "تهران", 6_000_000_000), ("09110000002", "نرگس شریفی", "لوازم یدکی نگین", "retailer", "IR-10", "اصفهان", 4_000_000_000),
-    ("09110000003", "بهروز کمالی", "فروشگاه قطعات سپید", "retailer", "IR-09", "مشهد", 2_500_000_000), ("09110000004", "لیلا رستمی", "یدک‌سرای مهر", "retailer", "IR-07", "شیراز", 0),
-    ("09110000011", "حمید جلالی", "تعمیرگاه جلالی", "technician", "IR-23", "تهران", 0), ("09110000012", "سارا بهمنی", "مرکز فنی بهمن", "technician", "IR-30", "کرج", 0),
-    ("09110000013", "یونس قادری", "اتوسرویس شمال", "technician", "IR-02", "ساری", 0),
+    ("09110000001", "کاظم مرادی", "یدکی آسمان", "credit", "IR-23", "تهران", 6_000_000_000), ("09110000002", "نرگس شریفی", "لوازم یدکی نگین", "credit", "IR-10", "اصفهان", 4_000_000_000),
+    ("09110000003", "بهروز کمالی", "فروشگاه قطعات سپید", "credit", "IR-09", "مشهد", 2_500_000_000), ("09110000004", "لیلا رستمی", "یدک‌سرای مهر", "credit", "IR-07", "شیراز", 0),
+    ("09110000011", "حمید جلالی", "تعمیرگاه جلالی", "cash", "IR-23", "تهران", 0), ("09110000012", "سارا بهمنی", "مرکز فنی بهمن", "cash", "IR-30", "کرج", 0),
+    ("09110000013", "یونس قادری", "اتوسرویس شمال", "cash", "IR-02", "ساری", 0),
 ]
-WAITING = [("09110000021", "پیمان حسنی", "یدکی کوهستان", "retailer", "IR-05", "کرمانشاه"), ("09110000022", "مینا توکلی", "تعمیرگاه توکلی", "technician", "IR-03", "تبریز")]
+WAITING = [("09110000021", "پیمان حسنی", "یدکی کوهستان", "credit", "IR-05", "کرمانشاه"), ("09110000022", "مینا توکلی", "تعمیرگاه توکلی", "cash", "IR-03", "تبریز")]
 VEHICLES = {
     "ایران‌خودرو": [("پژو ۲۰۶", 1380, 1402), ("پژو پارس", 1378, 1403), ("سمند", 1381, 1402), ("دنا", 1394, None), ("تارا", 1400, None)],
     "سایپا": [("پراید", 1372, 1399), ("تیبا", 1388, 1401), ("کوییک", 1396, None), ("شاهین", 1399, None)],
@@ -149,7 +149,7 @@ class Command(BaseCommand):
                     None, name=f"{name} {car.name}", sku=f"SP-{number}", brand=brands[brand], category=subs[sub], part_type=part_type, unit="عدد",
                     min_order_quantity=random.choice([1, 1, 1, 2]), is_featured=i % 5 == 0, barcodes=[f"626{number:07d}"], vehicles=list(fits),
                     parsian_code=f"P{number}", description=f"{name} مناسب {car.name}. دادهٔ نمونه برای محیط توسعه.")
-                set_prices(product, {"base": base, "retailer": base * 82 // 100 // 10000 * 10000, "technician": base * 90 // 100 // 10000 * 10000}, user=self.admin)
+                set_prices(product, {"base": base, "cash": base * 82 // 100 // 10000 * 10000, "credit": base * 90 // 100 // 10000 * 10000}, user=self.admin)
                 stock = random.choice([0, 9, 14, 60, 90, 120])
                 if stock:
                     receive(product, warehouse, stock, user=self.admin, unit_cost=base * 65 // 100, description="موجودی اولیهٔ نمونه")
@@ -160,8 +160,8 @@ class Command(BaseCommand):
 
     def _campaigns(self, subs):
         for title, audience, category, rules, text in (
-                ("تخفیف حجمی لنت و دیسک", "retailer", "ترمز", [(5, 3), (10, 6)], "با سفارش بیشتر از هر قلم، درصد تخفیف بالاتر می‌رود."),
-                ("سرویس دوره‌ای تعمیرکاران", "technician", "فیلتر و روغن", [(1, 5)], "تخفیف فیلتر و روغن برای تعمیرگاه‌ها.")):
+                ("تخفیف حجمی لنت و دیسک", "credit", "ترمز", [(5, 3), (10, 6)], "با سفارش بیشتر از هر قلم، درصد تخفیف بالاتر می‌رود."),
+                ("سرویس دوره‌ای نقدی", "cash", "فیلتر و روغن", [(1, 5)], "تخفیف فیلتر و روغن برای تعمیرگاه‌ها.")):
             item = Campaign.objects.create(title=title, description=text, audience=audience, scope="categories", starts_at=self.now - timedelta(days=20),
                                            ends_at=self.now + timedelta(days=40))
             item.categories.set([Category.objects.get(name=category, parent=None)])
@@ -169,7 +169,7 @@ class Command(BaseCommand):
 
     def _customer(self, mobile, name, business, kind, province, city, credit, approve=True):
         customer = register_customer(
-            mobile=mobile, full_name=name, password=DEMO_PASSWORD, requested_type=kind, business_name=business, activity_type="لوازم یدکی" if kind == "retailer" else "تعمیرگاه",
+            mobile=mobile, full_name=name, password=DEMO_PASSWORD, business_name=business, activity_type="لوازم یدکی" if kind == "credit" else "تعمیرگاه",
             national_id="0499370899", province=Province.objects.get(code=province), city=city, address="نشانی نمونه", description="دادهٔ نمونه")
         if approve:
             change_registration_status(customer.registration.pk, "approved", user=self.people["sales_manager"], customer_type=kind)
@@ -188,15 +188,15 @@ class Command(BaseCommand):
                 self.stdout.write(f"  skipped order {i}: {exc.message}")
         for row in WAITING:
             self.at(random.randint(1, 3), self._customer, *row, 0, approve=False)
-        retailer = self.customers[2]
-        self.at(1, request_credit, retailer, retailer.account.credit_limit + 1_500_000_000, "افزایش حجم خرید ماهانه")
+        shop = self.customers[2]
+        self.at(1, request_credit, shop, shop.account.credit_limit + 1_500_000_000, "افزایش حجم خرید ماهانه")
 
     def _sale(self, i, days, customer):
         sales, finance = self.people["sales_employee" if i % 3 else "sales_manager"], self.people["finance_manager"]
         rows = [{"product": p.pk, "quantity": random.randint(p.min_order_quantity, 5)} for p in random.sample(self.products, random.randint(1, 4))]
         credit = bool(customer.account.credit_limit) and random.random() < 0.6
         order = self.at(days, place_order, customer, rows, user=customer.user, payment_method="credit" if credit else "cash",
-                        source="quick" if customer.customer_type == "technician" else "portal")
+                        source="quick" if customer.customer_type == "cash" else "portal")
         if days < 2.2:
             return  # still waiting for the sales team
         if i % 17 == 5:

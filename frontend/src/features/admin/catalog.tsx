@@ -20,7 +20,7 @@ import { useMoney, useSession } from "@/lib/session";
 import { Crud } from "./crud";
 import { ACTIVE, SOURCES } from "./sources";
 
-type Prices = { base: string | null; retailer: string | null; technician: string | null };
+type Prices = { base: string | null; credit: string | null; cash: string | null };
 type Product = Omit<Schema["Product"], "prices"> & { prices: Prices | null };
 const PRODUCT_STATUS = [["active", "فعال"], ["inactive", "غیرفعال"], ["discontinued", "توقف عرضه"]] as const;
 const active = <T extends { is_active?: boolean }>(): Column<T> => ({ key: "active", header: "وضعیت", cell: (r) => <Status value={r.is_active ? "active" : "off"} label={r.is_active ? "فعال" : "غیرفعال"} /> });
@@ -63,7 +63,7 @@ export function Products() {
   const columns: Column<Product>[] = [
     { key: "name", header: "محصول", primary: true, sort: "name", cell: (p) => withImage(p.images[0], p.name) }, { key: "sku", header: "کد", sort: "sku", cell: (p) => <Ltr>{p.sku}</Ltr> }, { key: "brand", header: "برند", cell: (p) => p.brand_name }, { key: "category", header: "دسته", cell: (p) => p.category_name, hideOnMobile: true },
     { key: "stock", header: "قابل فروش", cell: (p) => <span className={(p.available_quantity ?? 0) <= 0 ? "text-bad" : ""}>{formatNumber(p.available_quantity)}</span> },
-    ...(can("prices.view") ? [{ key: "retailer", header: "قیمت فروشنده", end: true, cell: (p: Product) => money(p.prices?.retailer) }, { key: "technician", header: "قیمت تعمیرکار", end: true, cell: (p: Product) => money(p.prices?.technician) }] : []), { key: "status", header: "وضعیت", cell: (p) => <Status value={p.status === "inactive" ? "off" : p.status} label={p.status_display} /> },
+    ...(can("prices.view") ? [{ key: "credit", header: "قیمت اعتباری", end: true, cell: (p: Product) => money(p.prices?.credit) }, { key: "cash", header: "قیمت نقدی", end: true, cell: (p: Product) => money(p.prices?.cash) }] : []), { key: "status", header: "وضعیت", cell: (p) => <Status value={p.status === "inactive" ? "off" : p.status} label={p.status_display} /> },
   ];
   return (
     <>
@@ -96,14 +96,14 @@ function ProductForm({ product, onDone }: { product?: Product; onDone?: () => vo
     { name: "name", label: "نام محصول", required: true }, { name: "sku", label: "کد محصول (SKU)", required: true, ltr: true }, { name: "brand", label: "برند", type: "remote", required: true, source: SOURCES.brand, initialLabel: product?.brand_name }, { name: "category", label: "دسته", type: "remote", required: true, source: SOURCES.category, initialLabel: product?.category_name },
     { name: "part_type", label: "نوع قطعه", hint: "برای نمونه جلو، عقب، چپ یا راست." }, { name: "unit", label: "واحد", required: true }, { name: "min_order_quantity", label: "حداقل سفارش", type: "number", required: true, min: 1 }, { name: "status", label: "وضعیت", type: "select", required: true, options: PRODUCT_STATUS },
     { name: "barcodes", label: "بارکدها", ltr: true, hint: "چند بارکد را با ویرگول جدا کنید." }, { name: "parsian_code", label: "کد کالا در پارسیان", ltr: true }, { name: "vehicles", label: "خودروهای سازگار", type: "remotes", source: SOURCES.vehicle, labels }, { name: "description", label: "توضیحات", type: "textarea" },
-    ...(pricing ? ([{ name: "base", label: "قیمت پایه", type: "money" }, { name: "retailer", label: "قیمت فروشنده", type: "money" }, { name: "technician", label: "قیمت تعمیرکار", type: "money" }] as FormField[]) : []), { name: "is_featured", label: "نمایش در صفحهٔ اصلی سایت", type: "checkbox" },
+    ...(pricing ? ([{ name: "base", label: "قیمت پایه", type: "money" }, { name: "credit", label: "قیمت اعتباری", type: "money" }, { name: "cash", label: "قیمت نقدی", type: "money" }] as FormField[]) : []), { name: "is_featured", label: "نمایش در صفحهٔ اصلی سایت", type: "checkbox" },
   ];
   return (
     <AutoForm fields={fields} submitLabel={product ? "ذخیرهٔ تغییرات" : "ثبت محصول"} onCancel={onDone ?? (() => router.push("/admin/products"))}
       initial={product ? { ...product, barcodes: product.barcodes.join("، "), vehicles: product.vehicles.map((v) => v.id) } : { unit: "عدد", min_order_quantity: 1, status: "active" }}
       onSubmit={async (values) => {
-        const { base, retailer, technician, ...body } = toBody(fields, values) as Values;
-        const result = await api<{ id: number }>(product ? `admin/products/${product.id}/` : "admin/products/", { method: product ? "PATCH" : "POST", body: { ...body, parsian_code: body.parsian_code || null, barcodes: toEn(String(values.barcodes)).split(/[،,\s]+/).filter(Boolean), images: images.map((x) => x.id), ...(pricing ? { prices: { base, retailer, technician } } : {}) } });
+        const { base, credit, cash, ...body } = toBody(fields, values) as Values;
+        const result = await api<{ id: number }>(product ? `admin/products/${product.id}/` : "admin/products/", { method: product ? "PATCH" : "POST", body: { ...body, parsian_code: body.parsian_code || null, barcodes: toEn(String(values.barcodes)).split(/[،,\s]+/).filter(Boolean), images: images.map((x) => x.id), ...(pricing ? { prices: { base, credit, cash } } : {}) } });
         toast.success("محصول ذخیره شد.");
         await client.invalidateQueries();
         if (onDone) onDone();
@@ -141,10 +141,10 @@ export function ProductPage() {
           <div className="grid gap-4"><Card title="مشخصات"><Details items={[["برند", p.brand_name], ["دسته", [p.parent_category_name, p.category_name].filter(Boolean).join("، ")], ["نوع قطعه", p.part_type], ["واحد", p.unit], ["حداقل سفارش", toFa(p.min_order_quantity ?? 1)], ["بارکد", <Ltr key="b">{p.barcodes.join("، ") || "-"}</Ltr>], ["کد پارسیان", p.parsian_code && <Ltr>{p.parsian_code}</Ltr>], ["خودروها", p.vehicles.map((v) => v.name).join("، ")]]} />{p.description && <p className="mt-5 border-t pt-4 text-sm leading-7 whitespace-pre-line">{p.description}</p>}</Card>
             {prices.data && <Card title="تاریخچهٔ قیمت" flush>{prices.data.history.length ? <ul className="divide-y">{prices.data.history.map((h) => <li key={h.id} className="flex flex-wrap justify-between gap-2 px-5 py-3 text-sm"><span>{h.tier_display}<span className="block text-xs text-muted">{formatDateTime(h.created_at)}، {h.user_name}{h.reason && `، ${h.reason}`}</span></span><span className="nums">{h.old_amount && <s className="me-3 text-muted">{money(h.old_amount, false)}</s>}{h.new_amount ? money(h.new_amount) : "حذف شد"}</span></li>)}</ul> : <Empty title="تغییری ثبت نشده است" />}</Card>}</div>
           <div className="grid gap-4"><Card flush><ProductImage src={p.images[0]} name={p.name} />{p.images.length > 1 && <div className="flex flex-wrap gap-2 p-3">{p.images.slice(1).map((x) => <img key={x} src={x} alt="" className="size-14 rounded border object-contain" />)}</div>}</Card>
-            {p.prices && <Card title="قیمت"><Details className="sm:grid-cols-1" items={[["پایه", money(p.prices.base)], ["فروشنده", money(p.prices.retailer)], ["تعمیرکار", money(p.prices.technician)]]} /></Card>}</div>
+            {p.prices && <Card title="قیمت"><Details className="sm:grid-cols-1" items={[["پایه", money(p.prices.base)], ["اعتباری", money(p.prices.credit)], ["نقدی", money(p.prices.cash)]]} /></Card>}</div>
         </div>
       </div>
-      {mode === "price" && prices.data && <FormDialog open onClose={() => setMode("view")} title="تغییر قیمت" path={`admin/products/${id}/prices/`} method="PUT" success="قیمت‌ها ذخیره شد." columns={1} size="sm" initial={prices.data.prices} fields={[{ name: "base", label: "قیمت پایه", type: "money" }, { name: "retailer", label: "قیمت فروشنده", type: "money" }, { name: "technician", label: "قیمت تعمیرکار", type: "money" }, { name: "reason", label: "دلیل تغییر" }]} />}
+      {mode === "price" && prices.data && <FormDialog open onClose={() => setMode("view")} title="تغییر قیمت" path={`admin/products/${id}/prices/`} method="PUT" success="قیمت‌ها ذخیره شد." columns={1} size="sm" initial={prices.data.prices} fields={[{ name: "base", label: "قیمت پایه", type: "money" }, { name: "credit", label: "قیمت اعتباری", type: "money" }, { name: "cash", label: "قیمت نقدی", type: "money" }, { name: "reason", label: "دلیل تغییر" }]} />}
     </>
   );
 }

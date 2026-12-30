@@ -25,7 +25,7 @@ def png():
 
 
 def register(client, **extra):
-    body = {"mobile": "۰۹۱۲۳۴۵۶۷۸۹", "full_name": "رضا نمونه", "password": PASSWORD, "requested_type": "technician", "business_name": "تعمیرگاه نمونه",
+    body = {"mobile": "۰۹۱۲۳۴۵۶۷۸۹", "full_name": "رضا نمونه", "password": PASSWORD, "business_name": "تعمیرگاه نمونه",
             "activity_type": "مکانیک", "national_id": "0499370899", "province": Province.objects.first().pk, "city": "قم", "address": "خیابان ۱"} | extra
     return client.post("/api/public/register/", body, format="json")
 
@@ -45,7 +45,7 @@ def test_registration_review_and_activation(world):
     assert seller.post(url, {"status": "approved"}, format="json").status_code == 403
     assert manager.post(url, {"status": "approved"}, format="json").status_code == 400  # type is required
     ok(manager.post(url, {"status": "under_review"}, format="json"))
-    done = ok(manager.post(url, {"status": "approved", "customer_type": "technician"}, format="json"))
+    done = ok(manager.post(url, {"status": "approved", "customer_type": "cash"}, format="json"))
     assert [h["to_status"] for h in done["history"]] == ["pending", "under_review", "approved"]
     assert CustomerProfile.objects.get().status == "active"
     ok(client.get("/api/portal/products/"))
@@ -70,7 +70,7 @@ def test_product_crud_and_search(world):
     maker = ok(admin.post("/api/admin/manufacturers/", {"name": "ایران‌خودرو"}, format="json"), 201)
     car = ok(admin.post("/api/admin/vehicles/", {"manufacturer": maker["id"], "name": "پژو ۲۰۶", "year_from": 2001, "year_to": 2020}, format="json"), 201)
     body = {"name": "لنت ترمز جلو", "sku": "BR-100", "brand": world.brand.pk, "category": world.category.pk, "part_type": "دیسکی",
-            "barcodes": ["6260001"], "vehicles": [car["id"]], "prices": {"base": "1000", "retailer": "800", "technician": "900"}}
+            "barcodes": ["6260001"], "vehicles": [car["id"]], "prices": {"base": "1000", "credit": "800", "cash": "900"}}
     product = ok(admin.post("/api/admin/products/", body, format="json"), 201)
     receive(Product.objects.get(), world.warehouse, 5, user=world.admin)
     client = world.as_(world.customer())
@@ -114,25 +114,25 @@ def test_excel_import_preview_then_commit_and_export(world):
 
 def test_price_priority_volume_and_campaign(world):
     admin = world.as_(world.admin)
-    retailer, technician, product = world.customer(), world.customer("technician"), world.product(stock=100, base=100000, retailer=80000, technician=90000)
+    credit, cash, product = world.customer(), world.customer("cash"), world.product(stock=100, base=100000, credit=80000, cash=90000)
     quoted = lambda c, q: ok(world.as_(c).post("/api/portal/quote/", {"items": [{"product": product.pk, "quantity": q}]}, format="json"))  # noqa: E731
     now = timezone.now()
     ok(admin.post("/api/admin/campaigns/", {
-        "title": "حجمی", "starts_at": now - timedelta(days=1), "ends_at": now + timedelta(days=1), "audience": "retailer", "scope": "products",
+        "title": "حجمی", "starts_at": now - timedelta(days=1), "ends_at": now + timedelta(days=1), "audience": "credit", "scope": "products",
         "products": [product.pk], "rules": [{"kind": "percent", "value": 10, "min_quantity": 5}, {"kind": "percent", "value": 20, "min_quantity": 10}]}, format="json"), 201)
-    assert [quoted(retailer, q)["total"] for q in (1, 5, 10)] == ["80000", "360000", "640000"]
-    assert quoted(technician, 10)["total"] == "900000"
-    assert len(ok(world.as_(retailer).get("/api/portal/campaigns/"))) == 1 and ok(world.as_(technician).get("/api/portal/campaigns/")) == []
-    ok(admin.post("/api/admin/customer-prices/", {"product": product.pk, "customer": retailer.pk, "amount": 70000}, format="json"), 201)
-    assert quoted(retailer, 1)["total"] == "70000"
+    assert [quoted(credit, q)["total"] for q in (1, 5, 10)] == ["80000", "360000", "640000"]
+    assert quoted(cash, 10)["total"] == "900000"
+    assert len(ok(world.as_(credit).get("/api/portal/campaigns/"))) == 1 and ok(world.as_(cash).get("/api/portal/campaigns/")) == []
+    ok(admin.post("/api/admin/customer-prices/", {"product": product.pk, "customer": credit.pk, "amount": 70000}, format="json"), 201)
+    assert quoted(credit, 1)["total"] == "70000"
     ok(admin.patch("/api/admin/settings/", {"sales.tax_rate": "10"}, format="json"))
-    assert quoted(retailer, 1)["tax"] == "7000"
+    assert quoted(credit, 1)["tax"] == "7000"
 
 
 def test_price_snapshot_survives_price_change(world):
-    product, customer = world.product(retailer=900), world.customer()
+    product, customer = world.product(credit=900), world.customer()
     created = order(world.as_(customer), (product, 2))
-    ok(world.as_(world.admin).put(f"/api/admin/products/{product.pk}/prices/", {"retailer": 5000, "reason": "تورم"}, format="json"))
+    ok(world.as_(world.admin).put(f"/api/admin/products/{product.pk}/prices/", {"credit": 5000, "reason": "تورم"}, format="json"))
     item = ok(world.as_(customer).get(f"/api/portal/orders/{created['id']}/"))
     assert item["total"] == "1800" and item["items"][0]["unit_price"] == "900"
 
@@ -227,3 +227,48 @@ def test_average_cost_is_exact_decimal(world):
     receive(product, world.warehouse, 3, user=world.admin, unit_cost=100)
     receive(product, world.warehouse, 1, user=world.admin, unit_cost=Decimal(33))
     assert Inventory.objects.get().average_cost == Decimal("83.25")
+
+
+def test_applicant_never_chooses_the_type(world):
+    from rest_framework.test import APIClient
+
+    ok(register(APIClient(), requested_type="credit", customer_type="credit"), 201)
+    assert CustomerProfile.objects.get().customer_type == ""
+
+
+def test_staff_decides_cash_or_credit(book):
+    from .conftest import order
+
+    admin, sales = book.as_(book.admin), book.as_(book.staff("sales_manager"))
+    product, a, b = book.product(stock=50, credit=1000, cash=900), book.customer(approve=False), book.customer(approve=False)
+    url = "/api/admin/registrations/{}/status/"
+    # The limit can be set on approval, but only with the credit permission, and never for a cash customer.
+    body = {"status": "approved", "customer_type": "credit", "credit_limit": 5000}
+    assert sales.post(url.format(a.registration.pk), body, format="json").status_code == 403
+    ok(admin.post(url.format(a.registration.pk), body, format="json"))
+    ok(sales.post(url.format(b.registration.pk), {"status": "approved", "customer_type": "cash"}, format="json"))
+    a.refresh_from_db(), b.refresh_from_db()
+    a.account.refresh_from_db()
+    assert a.account.credit_limit == 5000
+    account = f"/api/admin/accounts/{b.account.pk}/credit-limit/"
+    assert admin.post(account, {"credit_limit": 1000, "reason": "آزمون"}, format="json").status_code == 400
+    assert order(book.as_(b), (product, 1), payment_method="credit", status=400)["code"] == "no_credit"
+    # An open credit order keeps the customer on credit until it is settled.
+    placed = order(book.as_(a), (product, 1), payment_method="credit")
+    refused = admin.patch(f"/api/admin/customers/{a.pk}/", {"customer_type": "cash"}, format="json")
+    assert refused.status_code == 400 and refused.data["code"] == "credit_in_use"
+    ok(admin.post(f"/api/admin/orders/{placed['id']}/reject/", {"note": "آزمون"}, format="json"))
+    assert ok(admin.patch(f"/api/admin/customers/{a.pk}/", {"customer_type": "cash"}, format="json"))["customer_type"] == "cash"
+    a.account.refresh_from_db()
+    assert a.account.credit_limit == 0
+    assert book.as_(type(a).objects.get(pk=a.pk)).get("/api/portal/finance/").status_code == 403
+    assert order(book.as_(a), (product, 1))["total"] == "900"
+
+
+def test_blocking_a_customer_closes_the_panel(world):
+    customer, admin = world.customer(), world.as_(world.admin)
+    client, url = world.as_(customer), f"/api/admin/customers/{customer.pk}/"
+    assert admin.patch(url, {"status": "suspended"}, format="json").status_code == 400  # needs a reason
+    assert ok(admin.patch(url, {"status": "suspended", "reason": "بدهی"}, format="json"))["status"] == "suspended"
+    assert client.get("/api/portal/products/").status_code in (401, 403)
+    assert ok(admin.patch(url, {"status": "active"}, format="json"))["status"] == "active"

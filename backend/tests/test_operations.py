@@ -31,7 +31,7 @@ def test_every_report_in_all_formats(book):
         assert admin.get(f"/api/admin/reports/{key}/?output=pdf").content[:5] == b"%PDF-", key
         assert admin.get(f"/api/admin/reports/{key}/?output=xlsx").status_code == 200, key
     assert ok(admin.get("/api/admin/reports/sales-daily/"))["summary"][0]["value"] == "2700"
-    assert ok(admin.get("/api/admin/reports/sales-by-technician/"))["rows"] == []
+    assert ok(admin.get("/api/admin/reports/sales-by-cash/"))["rows"] == []
     assert ok(admin.get("/api/admin/reports/customer-balances/"))["summary"][0]["value"] == "0"
     team = ok(admin.get("/api/admin/reports/sales-team/"))["rows"][0]
     assert (team["reviewed"], team["approved"]) == (1, 1)

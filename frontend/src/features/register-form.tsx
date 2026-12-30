@@ -11,7 +11,6 @@ import { SESSION_KEY } from "@/lib/session";
 
 export const DOCUMENT_KINDS = [["identity", "کارت ملی"], ["license", "جواز کسب"], ["store_photo", "عکس فروشگاه یا تعمیرگاه"], ["other", "مدرک دیگر"]] as const;
 export const registrationFields = (provinces: { id: number; name: string }[]): FormField[] => [
-  { name: "requested_type", label: "نوع همکاری", type: "select", required: true, options: [["retailer", "فروشندهٔ لوازم یدکی"], ["technician", "تعمیرکار یا مرکز فنی"]] },
   { name: "full_name", label: "نام و نام خانوادگی", required: true, autoComplete: "name" },
   { name: "business_name", label: "نام فروشگاه یا تعمیرگاه", required: true, autoComplete: "organization" },
   { name: "activity_type", label: "زمینهٔ فعالیت", required: true, hint: "مثلاً لوازم یدکی خودروهای داخلی" },

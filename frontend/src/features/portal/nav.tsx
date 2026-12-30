@@ -9,6 +9,7 @@ import { Ticker } from "@/components/motion";
 import { SPRING } from "@/components/motion/presets";
 import { type NavItem, Notifications, usePanelGate, visibleItems } from "@/components/panel/shell";
 import { CartLink, SearchForm } from "@/components/site/header";
+import { InstallPrompt } from "@/components/install";
 import { Button } from "@/components/ui/button";
 import { ErrorState, PageSkeleton } from "@/components/ui/display";
 import { Menu, MenuItem, Sheet } from "@/components/ui/overlay";
@@ -26,9 +27,8 @@ const MONEY: NavItem = { label: "مالی", children: [
   { label: "چک‌ها", href: "/portal/checks", need: ["portal.finance"] }, { label: "درخواست اعتبار", href: "/portal/credit", need: ["portal.finance"] },
 ] };
 const OFFERS: NavItem = { label: "جشنواره‌ها", href: "/portal/campaigns", need: ["portal.catalog"] };
-const RETAILER = [HOME, CATALOG, QUICK, ORDERS, MONEY, OFFERS];
-/** Technicians order by code from the workshop, so that comes first. */
-const TECHNICIAN = [HOME, QUICK, CATALOG, ORDERS, MONEY, OFFERS];
+/** A cash customer has no credit, checks or account pages; the permissions of the role leave those out. */
+const ITEMS = [HOME, CATALOG, QUICK, ORDERS, MONEY, OFFERS];
 
 const under = (path: string, href: string) => path === href || (href !== "/portal" && path.startsWith(`${href}/`));
 const active = (path: string, item: NavItem) => (item.children ?? [{ href: item.href! }]).some((c) => under(path, c.href));
@@ -93,7 +93,7 @@ export function PortalLayout({ children }: { children: React.ReactNode }) {
   if (error) return <div className="grid min-h-dvh place-items-center"><ErrorState error={error} retry={refetch} /></div>;
   if (!user) return <div className="wrap py-10"><PageSkeleton /></div>;
   const name = settings?.["company.name"] ?? "ایرانیان پارت سیمرغ";
-  const items = visibleItems(approved ? (user.customer?.customer_type === "technician" ? TECHNICIAN : RETAILER) : [{ label: "وضعیت ثبت‌نام", href: "/portal/registration" }], can);
+  const items = visibleItems(approved ? ITEMS : [{ label: "وضعیت ثبت‌نام", href: "/portal/registration" }], can);
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-card focus:px-4 focus:py-2">رفتن به محتوای صفحه</a>
@@ -125,6 +125,7 @@ export function PortalLayout({ children }: { children: React.ReactNode }) {
         </nav>
       </Sheet>
       <main id="main" className={cn("wrap flex-1 py-6 sm:py-8", approved && "pb-24 lg:pb-12")}>{open && children}</main>
+      <InstallPrompt />
       {approved && <BottomNav onMore={() => setDrawer(path)} />}
     </div>
   );

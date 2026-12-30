@@ -8,7 +8,7 @@ from rest_framework.views import APIView
 from apps.common.exceptions import BusinessError
 from apps.common.text import ascii_digits
 from apps.common.viewsets import ReadViewSet
-from apps.customers.models import CustomerProfile
+from apps.customers.models import CustomerProfile, CustomerType
 from apps.customers.selectors import approved_customer
 from apps.permissions.services import has_permission
 from apps.pricing.services import catalog_prices, quote
@@ -153,7 +153,7 @@ class StaffOrderSerializer(PortalOrderSerializer):
         from apps.finance.services import credit_summary
 
         summary = credit_summary(obj.customer, obj.pk)
-        fits = summary["credit_limit"] > 0 and summary["exposure"] + obj.total <= summary["credit_limit"]
+        fits = obj.customer.customer_type == CustomerType.CREDIT and summary["credit_limit"] > 0 and summary["exposure"] + obj.total <= summary["credit_limit"]
         if self._can("credits.view"):
             return {"fits": fits, "limit": str(summary["credit_limit"]), "used": str(summary["used_credit"]), "available": str(summary["available_credit"])}
         return {"fits": fits}

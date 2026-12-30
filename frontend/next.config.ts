@@ -27,6 +27,9 @@ const config: NextConfig = {
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${backend}/api/:path*/` }];
   },
+  async redirects() {
+    return [["retailers", "credit"], ["technicians", "cash"]].map(([old, now]) => ({ source: `/admin/customers/${old}`, destination: `/admin/customers/${now}`, permanent: false }));
+  },
   async headers() {
     return [
       {

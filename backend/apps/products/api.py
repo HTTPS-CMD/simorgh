@@ -293,7 +293,7 @@ class ProductViewSet(mixins.DestroyModelMixin, ReadViewSet):
             prices = {x.tier: x.amount for x in p.prices.all()} if show else {}
             codes = list(p.barcodes.all())
             rows.append([p.sku, p.name, p.brand.name, p.category.name, p.part_type, codes[0].code if codes else "",
-                         prices.get("base"), prices.get("retailer"), prices.get("technician"), p.min_order_quantity, p.parsian_code or "",
+                         prices.get("base"), prices.get("credit"), prices.get("cash"), p.min_order_quantity, p.parsian_code or "",
                          p.physical_quantity, p.reserved_quantity, p.available_quantity])
         headers = [t for _, t in importing.COLUMNS] + ["موجودی فیزیکی", "رزروشده", "قابل فروش"]
         return xlsx_response(headers, rows, "products", "محصولات")

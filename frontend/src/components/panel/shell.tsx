@@ -13,6 +13,7 @@ import { useSession, useSettings, useSignOut } from "@/lib/session";
 import { Mark } from "../brand";
 import { ClearCacheButton } from "@/features/admin/clear-cache";
 import { Logo } from "../logo";
+import { InstallPrompt } from "@/components/install";
 import { Button } from "../ui/button";
 import { Empty, ErrorState, PageSkeleton } from "../ui/display";
 import { Menu, MenuItem, Popover, Sheet } from "../ui/overlay";
@@ -117,6 +118,7 @@ export function PanelShell({ items, header, children }: { items: NavItem[]; head
         <div className="flex h-16 items-center justify-between border-b border-white/12 px-5"><Logo name={name} src={settings?.["company.logo"]} light /><button type="button" aria-label="بستن منو" onClick={() => setDrawer(null)} className="grid size-10 place-items-center"><X className="size-5" /></button></div>
         <Nav items={allowed} />
       </Sheet>
+      <InstallPrompt asked />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-card px-3 sm:px-6">
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label="باز کردن منو" onClick={() => setDrawer(path)}><MenuIcon className="size-5!" /></Button>

@@ -44,7 +44,7 @@ def test_anonymous_gets_401_everywhere(world):
             assert getattr(client, method)(f"/{url}", {}, format="json").status_code == 401, (method, url)
 
 
-@pytest.mark.parametrize("kind", ["retailer", "technician"])
+@pytest.mark.parametrize("kind", ["credit", "cash"])
 def test_customers_never_reach_admin(world, kind):
     client = world.as_(world.customer(kind))
     for url in (u for u in endpoints() if u.startswith("api/admin/")):
@@ -63,8 +63,8 @@ def test_staff_without_permissions_reaches_nothing(world):
             assert status in (403, 404, 405) if "registration" in url else status == 403, (method, url, status)
 
 
-def test_technician_has_no_finance_pages(world):
-    client = world.as_(world.customer("technician"))
+def test_cash_customer_has_no_finance_pages(world):
+    client = world.as_(world.customer("cash"))
     assert client.get("/api/portal/finance/").status_code == 403
     assert client.get("/api/portal/checks/").status_code == 403
     ok(client.get("/api/portal/dashboard/"))

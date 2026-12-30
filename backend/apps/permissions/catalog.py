@@ -93,8 +93,8 @@ PORTAL_CODES = set(PERMISSIONS["portal"][1])
 STAFF_CODES = ALL_CODES - PORTAL_CODES
 
 SUPER_ADMIN = "super_admin"
-RETAILER = "retailer"
-TECHNICIAN = "technician"
+CREDIT = "credit"
+CASH = "cash"
 
 _SALES_EMPLOYEE = {
     "customers.view", "products.view", "prices.view", "inventory.view", "orders.view", "orders.create",
@@ -116,6 +116,6 @@ DEFAULT_ROLES = {
     }),
     "sales_employee": ("کارشناس فروش", "staff", _SALES_EMPLOYEE),
     "finance_employee": ("کارشناس مالی", "staff", _FINANCE_EMPLOYEE),
-    RETAILER: ("فروشنده", "customer", PORTAL_CODES),
-    TECHNICIAN: ("تعمیرکار", "customer", {"portal.catalog", "portal.orders", "portal.payments"}),
+    CREDIT: ("مشتری اعتباری", "customer", PORTAL_CODES),
+    CASH: ("مشتری نقدی", "customer", {"portal.catalog", "portal.orders", "portal.payments"}),
 }

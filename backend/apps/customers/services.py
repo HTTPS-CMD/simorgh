@@ -10,7 +10,7 @@ from apps.permissions.models import Role, UserRole
 from apps.system_settings.models import FileAttachment
 from apps.system_settings.services import store_file
 
-from .models import CustomerDocument, CustomerProfile, RegistrationHistory, RegistrationRequest
+from .models import CustomerDocument, CustomerProfile, CustomerType, RegistrationHistory, RegistrationRequest
 
 S = RegistrationRequest.Status
 TRANSITIONS = {
@@ -26,7 +26,7 @@ PROFILE_STATUS = {
 
 
 @transaction.atomic
-def register_customer(*, mobile, full_name, password, requested_type, description="", email="", **profile):
+def register_customer(*, mobile, full_name, password, description="", email="", **profile):
     if User.objects.filter(mobile=mobile).exists():
         raise BusinessError("این شماره موبایل قبلاً ثبت شده است.", fields={"mobile": ["این شماره قبلاً ثبت شده است."]})
     user = User(mobile=mobile, full_name=full_name, email=email, kind=User.Kind.CUSTOMER)
@@ -34,7 +34,7 @@ def register_customer(*, mobile, full_name, password, requested_type, descriptio
     user.set_password(password)
     user.save()
     customer = CustomerProfile.objects.create(user=user, code=next_number("C"), **profile)
-    request = RegistrationRequest.objects.create(customer=customer, requested_type=requested_type, description=description)
+    request = RegistrationRequest.objects.create(customer=customer, description=description)
     RegistrationHistory.objects.create(request=request, to_status=S.PENDING, user=user)
     audit("registration.create", request, user=user, new={"business_name": customer.business_name})
     _notify("registration_submitted", customer)
@@ -60,7 +60,9 @@ def add_document(customer, kind, upload, user):
 
 
 @transaction.atomic
-def change_registration_status(request_id, to_status, *, user, customer_type="", note=""):
+def change_registration_status(request_id, to_status, *, user, customer_type="", note="", credit_limit=None):
+    from apps.finance.services import change_credit_limit
+
     request = RegistrationRequest.objects.select_for_update().get(pk=request_id)
     customer = CustomerProfile.objects.select_for_update().get(pk=request.customer_id)
     if to_status not in TRANSITIONS[request.status]:
@@ -71,7 +73,9 @@ def change_registration_status(request_id, to_status, *, user, customer_type="",
         customer_type = customer_type or customer.customer_type
         if not customer_type:
             raise BusinessError("نوع مشتری را مشخص کنید.", fields={"customer_type": ["الزامی است."]})
-        set_customer_type(customer, customer_type)
+        set_customer_type(customer, customer_type, user=user)
+        if credit_limit and customer_type == CustomerType.CREDIT and credit_limit != customer.account.credit_limit:
+            change_credit_limit(customer, credit_limit, user=user, reason="تعیین سقف هنگام تأیید مشتری")
     old = request.status
     request.status = to_status
     request.save()
@@ -89,8 +93,11 @@ def change_registration_status(request_id, to_status, *, user, customer_type="",
     return request
 
 
-def set_customer_type(customer, customer_type):
-    from apps.finance.services import ensure_account
+def set_customer_type(customer, customer_type, *, user=None):
+    from apps.finance.services import end_credit, ensure_account
+
+    if customer_type == CustomerType.CASH and customer.customer_type == CustomerType.CREDIT:
+        end_credit(customer, user=user)
 
     role = Role.objects.get(code=customer_type)
     UserRole.objects.filter(user=customer.user).delete()
@@ -104,7 +111,7 @@ def set_customer_type(customer, customer_type):
 
 
 @transaction.atomic
-def update_customer(customer, *, full_name=None, customer_type=None, **fields):
+def update_customer(customer, *, user=None, full_name=None, customer_type=None, **fields):
     old = snapshot(customer) | {"full_name": customer.user.full_name}
     if full_name:
         customer.user.full_name = full_name
@@ -115,6 +122,6 @@ def update_customer(customer, *, full_name=None, customer_type=None, **fields):
     if customer_type and customer_type != customer.customer_type:
         if not customer.is_approved:
             raise BusinessError("نوع مشتری هنگام تأیید درخواست تعیین می‌شود.")
-        set_customer_type(customer, customer_type)
+        set_customer_type(customer, customer_type, user=user)
     audit("customer.update", customer, old=old, new=snapshot(customer) | {"full_name": customer.user.full_name})
     return customer

@@ -12,8 +12,8 @@ from apps.system_settings.models import FileAttachment
 class Campaign(TimeStampedModel):
     class Audience(models.TextChoices):
         ALL = "all", "همه مشتریان"
-        RETAILER = "retailer", "فروشندگان"
-        TECHNICIAN = "technician", "تعمیرکاران"
+        CREDIT = "credit", "مشتریان اعتباری"
+        CASH = "cash", "مشتریان نقدی"
         CUSTOMERS = "customers", "مشتریان مشخص"
 
     class Scope(models.TextChoices):

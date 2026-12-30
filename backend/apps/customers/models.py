@@ -17,8 +17,10 @@ class Province(models.Model):
 
 
 class CustomerType(models.TextChoices):
-    RETAILER = "retailer", "فروشنده"
-    TECHNICIAN = "technician", "تعمیرکار"
+    """Chosen by the staff when they approve an application; the applicant is never asked."""
+
+    CREDIT = "credit", "اعتباری"
+    CASH = "cash", "نقدی"
 
 
 class CustomerProfile(TimeStampedModel):
@@ -64,7 +66,6 @@ class RegistrationRequest(TimeStampedModel):
 
     customer = models.OneToOneField(CustomerProfile, on_delete=models.PROTECT, related_name="registration")
     status = models.CharField(max_length=14, choices=Status.choices, default=Status.PENDING, db_index=True)
-    requested_type = models.CharField(max_length=12, choices=CustomerType.choices)
     description = models.TextField(blank=True, max_length=2000)
 
     class Meta:

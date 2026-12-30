@@ -112,7 +112,9 @@ export function NewOrder() {
   const [customer, setCustomer] = useState(useSearchParams().get("customer") ?? "");
   const [lines, setLines] = useState<Line[]>([]);
   const [picker, setPicker] = useState(0);
-  const [method, setMethod] = useState("cash");
+  const [picked, setMethod] = useState("cash");
+  const buyer = useQuery({ queryKey: ["customer", customer], queryFn: () => api<{ customer_type: string }>(`admin/customers/${customer}/`), enabled: Boolean(customer) }).data;
+  const onCredit = buyer?.customer_type === "credit", method = onCredit ? picked : "cash";
   const [address, setAddress] = useState("");
   const [note, setNote] = useState("");
   const items = lines.filter((l) => Number(l.quantity) > 0).map((l) => ({ product: Number(l.product), quantity: Number(l.quantity) }));
@@ -135,7 +137,7 @@ export function NewOrder() {
         </div>
         <Card title="جمع سفارش">
           <dl className="nums grid gap-2 text-sm">{q && ([["جمع کالا", q.subtotal], ["تخفیف", q.discount], ["مالیات", q.tax], ["هزینهٔ حمل", q.shipping]] as const).filter(([k, v]) => k === "جمع کالا" || Number(v)).map(([k, v]) => <div key={k} className="flex justify-between"><dt className="text-muted">{k}</dt><dd>{money(v)}</dd></div>)}<div className="flex justify-between border-t pt-3 text-base font-bold text-title"><dt>مبلغ نهایی</dt><dd>{money(q?.total ?? 0)}</dd></div></dl>
-          <div className="mt-5 grid gap-4"><Field label="روش پرداخت" required>{(p) => <Select {...p} value={method} onChange={(e) => setMethod(e.target.value)}><option value="cash">نقدی یا واریز</option><option value="credit">اعتباری</option></Select>}</Field><Field label="نشانی تحویل" hint="خالی بماند، نشانی مشتری ثبت می‌شود.">{(p) => <Input {...p} value={address} onChange={(e) => setAddress(e.target.value)} />}</Field><Field label="توضیح">{(p) => <Textarea {...p} rows={2} value={note} onChange={(e) => setNote(e.target.value)} />}</Field>
+          <div className="mt-5 grid gap-4"><Field label="روش پرداخت" required hint={buyer && !onCredit ? "این مشتری نقدی است." : undefined}>{(p) => <Select {...p} value={method} onChange={(e) => setMethod(e.target.value)}><option value="cash">نقدی یا واریز</option>{onCredit && <option value="credit">اعتباری</option>}</Select>}</Field><Field label="نشانی تحویل" hint="خالی بماند، نشانی مشتری ثبت می‌شود.">{(p) => <Input {...p} value={address} onChange={(e) => setAddress(e.target.value)} />}</Field><Field label="توضیح">{(p) => <Textarea {...p} rows={2} value={note} onChange={(e) => setNote(e.target.value)} />}</Field>
             <Button size="lg" disabled={!q?.can_order || quote.isFetching} loading={save.isPending} onClick={() => save.mutate(false)}>ثبت سفارش</Button><Button variant="ghost" size="sm" disabled={!items.length || !customer || save.isPending} onClick={() => save.mutate(true)}>ذخیره به‌عنوان پیش‌نویس</Button></div>
         </Card>
       </div>

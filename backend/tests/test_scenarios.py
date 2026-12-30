@@ -35,9 +35,9 @@ def _flat(data):
     return str(data)
 
 
-@pytest.mark.parametrize(("mine", "price", "other"), [("retailer", "777000", "888000"), ("technician", "888000", "777000")])
+@pytest.mark.parametrize(("mine", "price", "other"), [("credit", "777000", "888000"), ("cash", "888000", "777000")])
 def test_02_03_customer_never_sees_the_other_price(world, mine, price, other):
-    product = world.product(base=999000, retailer=777000, technician=888000)
+    product = world.product(base=999000, credit=777000, cash=888000)
     client = world.as_(world.customer(mine))
     created = order(client, (product, 1))
     pages = [ok(client.get("/api/portal/products/")), ok(client.get(f"/api/portal/products/{product.pk}/")), created,

@@ -25,7 +25,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   const items: NavItem[] = [
     { label: "داشبورد", href: "/admin", icon: LayoutDashboard },
     { label: "مشتریان", icon: Users, badge: d?.registrations?.pending, children: [
-      { label: "همهٔ مشتریان", href: "/admin/customers", need: ["customers.view"] }, { label: "فروشندگان", href: "/admin/customers/retailers", need: ["customers.view"] }, { label: "تعمیرکاران", href: "/admin/customers/technicians", need: ["customers.view"] },
+      { label: "همهٔ مشتریان", href: "/admin/customers", need: ["customers.view"] }, { label: "مشتریان اعتباری", href: "/admin/customers/credit", need: ["customers.view"] }, { label: "مشتریان نقدی", href: "/admin/customers/cash", need: ["customers.view"] },
       { label: "درخواست‌های ثبت‌نام", href: "/admin/registrations", need: ["registrations.review"], badge: d?.registrations?.pending }, { label: "پیام‌های تماس", href: "/admin/messages", need: ["contact.view"] }] },
     { label: "کارمندان", href: "/admin/employees", icon: UserCog, need: ["employees.manage"] },
     { label: "محصولات", icon: Package, children: [

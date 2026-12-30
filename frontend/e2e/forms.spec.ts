@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { add, api, button, complete, confirm, dialog, RETAILER, said, saves, signIn, STAFF, submit } from "./helpers";
+import { add, api, button, complete, confirm, dialog, CREDIT, said, saves, signIn, STAFF, submit } from "./helpers";
 
 /** Every back-office form, filled in the browser and accepted by the server. */
 const stamp = () => String(Date.now() % 1e8), rand = () => String(Math.floor(Math.random() * 9e6) + 1e6);
@@ -16,10 +16,10 @@ test("catalogue: brand, category, maker, model, product, prices", async () => {
   await add(page, "", "خودروساز جدید", { "نام": `سازنده ${stamp()}` });
   await page.goto("/admin/products/new");
   const form = page.locator("main form").first();
-  await complete(page, form, { "نام محصول": `قطعه ${stamp()}`, "کد محصول (SKU)": `T-${rand()}`, "حداقل سفارش": "1", "قیمت پایه": "900000", "قیمت فروشنده": "800000", "قیمت تعمیرکار": "850000", "بارکدها": rand() + rand() });
+  await complete(page, form, { "نام محصول": `قطعه ${stamp()}`, "کد محصول (SKU)": `T-${rand()}`, "حداقل سفارش": "1", "قیمت پایه": "900000", "قیمت اعتباری": "800000", "قیمت نقدی": "850000", "بارکدها": rand() + rand() });
   await submit(page, form);
   await page.waitForURL(/\/admin\/products\/\d+$/);
-  await add(page, "", "تغییر قیمت", { "قیمت فروشنده": "810000" });
+  await add(page, "", "تغییر قیمت", { "قیمت اعتباری": "810000" });
   await add(page, "/admin/products/customer-prices", "قیمت جدید", { "قیمت": "700000" });
 });
 
@@ -124,7 +124,7 @@ test("money: receipt, expense, check, credit limit, bank, journal, chart", async
 });
 
 test("order by staff, customer's change request, invoice, return, share link", async ({ browser }) => {
-  const customer = await signIn(browser, RETAILER);
+  const customer = await signIn(browser, CREDIT);
   await page.goto("/admin/orders/new");
   await page.getByLabel("مشتری", { exact: true }).click();
   await page.getByLabel("جستجو", { exact: true }).fill("یدکی آسمان");

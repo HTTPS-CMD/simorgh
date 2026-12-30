@@ -21,7 +21,7 @@ export const SOURCES = {
   account: make("admin/chart-of-accounts/", "name", (r) => String(r.code), { is_active: true }),
   accountCode: { ...make("admin/chart-of-accounts/", "name", (r) => String(r.code), { is_active: true }), valueKey: "code" },
 } satisfies Record<string, RemoteSource>;
-export const CUSTOMER_TYPES = [["retailer", "فروشنده"], ["technician", "تعمیرکار"]] as const;
+export const CUSTOMER_TYPES = [["cash", "نقدی"], ["credit", "اعتباری"]] as const;
 export const YES_NO = [["true", "بله"], ["false", "خیر"]] as const;
 export const ACTIVE = [["true", "فعال"], ["false", "غیرفعال"]] as const;
 /** A date picked in the form means midnight in Tehran (or the end of that day). */

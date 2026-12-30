@@ -73,7 +73,7 @@
 |---|---|---|
 | `customers_province` | id، code (یکتا)، name (یکتا) | - |
 | `customers_customerprofile` | id، created_at، updated_at، user → User (یکتا)، code (یکتا)، customer_type، status، business_name، activity_type، national_id، province → Province، city، address، postal_code، phone، notes، sales_rep → User | - |
-| `customers_registrationrequest` | id، created_at، updated_at، customer → CustomerProfile (یکتا)، status، requested_type، description | - |
+| `customers_registrationrequest` | id، created_at، updated_at، customer → CustomerProfile (یکتا)، status، description | - |
 | `customers_registrationhistory` | id، request → RegistrationRequest، from_status، to_status، note، user → User، created_at | - |
 | `customers_customerdocument` | id، customer → CustomerProfile، kind، file → FileAttachment، created_at | - |
 

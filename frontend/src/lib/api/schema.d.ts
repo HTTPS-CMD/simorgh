@@ -4195,12 +4195,12 @@ export interface components {
         ArtEnum: "none" | "disc" | "shock" | "plug" | "gears";
         /**
          * @description * `all` - همه مشتریان
-         *     * `retailer` - فروشندگان
-         *     * `technician` - تعمیرکاران
+         *     * `credit` - مشتریان اعتباری
+         *     * `cash` - مشتریان نقدی
          *     * `customers` - مشتریان مشخص
          * @enum {string}
          */
-        AudienceEnum: "all" | "retailer" | "technician" | "customers";
+        AudienceEnum: "all" | "credit" | "cash" | "customers";
         AuditLog: {
             readonly id: number;
             user?: number | null;
@@ -4679,7 +4679,6 @@ export interface components {
             mobile: string;
             email?: string;
             password: string;
-            requested_type: components["schemas"]["RequestedTypeEnum"];
             description?: string;
         };
         CustomerDocument: {
@@ -4732,11 +4731,17 @@ export interface components {
          */
         CustomerStatusEnum: "pending" | "active" | "rejected" | "suspended";
         /**
-         * @description * `retailer` - فروشنده
-         *     * `technician` - تعمیرکار
+         * @description * `credit` - اعتباری
+         *     * `cash` - نقدی
          * @enum {string}
          */
-        CustomerTypeEnum: "retailer" | "technician";
+        CustomerTypeEnum: "credit" | "cash";
+        /**
+         * @description * `active` - active
+         *     * `suspended` - suspended
+         * @enum {string}
+         */
+        CustomerUpdateStatusEnum: "active" | "suspended";
         Department: {
             readonly id: number;
             code: string;
@@ -6278,6 +6283,8 @@ export interface components {
             postal_code?: string;
             phone?: string;
             customer_type?: components["schemas"]["CustomerTypeEnum"];
+            status?: components["schemas"]["CustomerUpdateStatusEnum"];
+            reason?: string;
             notes?: string;
             sales_rep?: number | null;
         };
@@ -6625,9 +6632,9 @@ export interface components {
             /** Format: decimal */
             base?: string | null;
             /** Format: decimal */
-            retailer?: string | null;
+            credit?: string | null;
             /** Format: decimal */
-            technician?: string | null;
+            cash?: string | null;
             reason?: string;
         };
         /** @description No price and no stock: those are only for approved customers. */
@@ -6751,8 +6758,6 @@ export interface components {
             readonly customer: components["schemas"]["Customer"];
             status?: components["schemas"]["StatusDa0Enum"];
             readonly status_display: string;
-            requested_type: components["schemas"]["RequestedTypeEnum"];
-            readonly requested_type_display: string;
             description?: string;
             readonly documents: components["schemas"]["CustomerDocument"][];
             readonly history: components["schemas"]["History"][];
@@ -6775,20 +6780,15 @@ export interface components {
             mobile: string;
             email?: string;
             password: string;
-            requested_type: components["schemas"]["RequestedTypeEnum"];
             description?: string;
         };
         RegistrationStatusRequest: {
             status: components["schemas"]["StatusDa0Enum"];
             customer_type?: components["schemas"]["CustomerTypeEnum"];
+            /** Format: decimal */
+            credit_limit?: string | null;
             note?: string;
         };
-        /**
-         * @description * `retailer` - فروشنده
-         *     * `technician` - تعمیرکار
-         * @enum {string}
-         */
-        RequestedTypeEnum: "retailer" | "technician";
         Reservation: {
             readonly id: number;
             order: number;
@@ -7294,10 +7294,10 @@ export interface operations {
                 credit_limit__gt?: number;
                 customer?: number;
                 /**
-                 * @description * `retailer` - فروشنده
-                 *     * `technician` - تعمیرکار
+                 * @description * `credit` - اعتباری
+                 *     * `cash` - نقدی
                  */
-                customer__customer_type?: "retailer" | "technician";
+                customer__customer_type?: "cash" | "credit";
                 /** @description کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود. */
                 ordering?: string;
                 /** @description یک شماره صفحه‌ در مجموعه نتایج صفحه‌بندی شده. */
@@ -7409,10 +7409,10 @@ export interface operations {
                 credit_limit__gt?: number;
                 customer?: number;
                 /**
-                 * @description * `retailer` - فروشنده
-                 *     * `technician` - تعمیرکار
+                 * @description * `credit` - اعتباری
+                 *     * `cash` - نقدی
                  */
-                customer__customer_type?: "retailer" | "technician";
+                customer__customer_type?: "cash" | "credit";
                 /** @description کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود. */
                 ordering?: string;
                 /** @description یک شماره صفحه‌ در مجموعه نتایج صفحه‌بندی شده. */
@@ -8174,11 +8174,11 @@ export interface operations {
             query?: {
                 /**
                  * @description * `all` - همه مشتریان
-                 *     * `retailer` - فروشندگان
-                 *     * `technician` - تعمیرکاران
+                 *     * `credit` - مشتریان اعتباری
+                 *     * `cash` - مشتریان نقدی
                  *     * `customers` - مشتریان مشخص
                  */
-                audience?: "all" | "customers" | "retailer" | "technician";
+                audience?: "all" | "cash" | "credit" | "customers";
                 is_active?: boolean;
                 /** @description کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود. */
                 ordering?: string;
@@ -9226,10 +9226,10 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description * `retailer` - فروشنده
-                 *     * `technician` - تعمیرکار
+                 * @description * `credit` - اعتباری
+                 *     * `cash` - نقدی
                  */
-                customer_type?: "retailer" | "technician";
+                customer_type?: "cash" | "credit";
                 /** @description کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود. */
                 ordering?: string;
                 /** @description یک شماره صفحه‌ در مجموعه نتایج صفحه‌بندی شده. */
@@ -11249,10 +11249,10 @@ export interface operations {
                 created_at__date__lte?: string;
                 customer?: number;
                 /**
-                 * @description * `retailer` - فروشنده
-                 *     * `technician` - تعمیرکار
+                 * @description * `credit` - اعتباری
+                 *     * `cash` - نقدی
                  */
-                customer_type?: "retailer" | "technician";
+                customer_type?: "cash" | "credit";
                 /** @description کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود. */
                 ordering?: string;
                 /** @description یک شماره صفحه‌ در مجموعه نتایج صفحه‌بندی شده. */
@@ -12236,6 +12236,11 @@ export interface operations {
     admin_registrations_list: {
         parameters: {
             query?: {
+                /**
+                 * @description * `credit` - اعتباری
+                 *     * `cash` - نقدی
+                 */
+                customer__customer_type?: "cash" | "credit";
                 customer__province?: number;
                 /** @description کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود. */
                 ordering?: string;
@@ -12243,11 +12248,6 @@ export interface operations {
                 page?: number;
                 /** @description تعداد نتایج برای نمایش در هر صفحه. */
                 page_size?: number;
-                /**
-                 * @description * `retailer` - فروشنده
-                 *     * `technician` - تعمیرکار
-                 */
-                requested_type?: "retailer" | "technician";
                 /** @description یک عبارت جستجو. */
                 search?: string;
                 /**

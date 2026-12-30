@@ -29,9 +29,9 @@ function CheckSummary({ reviewing, outstanding, bounced }: { reviewing: number; 
 export function PortalDashboard() {
   const { user, can } = useSession();
   const { money } = useMoney();
-  const technician = user?.customer?.customer_type === "technician";
+  const cash = user?.customer?.customer_type === "cash";
   const { data: d, error, refetch } = useQuery({ queryKey: ["portal-dashboard"], queryFn: () => api<Dashboard>("portal/dashboard/") });
-  const latest = useQuery({ queryKey: ["latest-prices"], queryFn: () => api<Page<PortalProduct>>("portal/products/", { params: { page_size: 6, in_stock: true } }), enabled: technician });
+  const latest = useQuery({ queryKey: ["latest-prices"], queryFn: () => api<Page<PortalProduct>>("portal/products/", { params: { page_size: 6, in_stock: true } }), enabled: cash });
   if (error) return <ErrorState error={error} retry={refetch} />;
   if (!d) return <PageSkeleton />;
   return (
@@ -49,7 +49,7 @@ export function PortalDashboard() {
           {([["همهٔ سفارش‌ها", d.orders.total, "/portal/orders", undefined], ["در انتظار بررسی", d.orders.pending, "/portal/orders?status=pending_review", "wait"], ["در انتظار پرداخت شما", d.orders.awaiting_payment, "/portal/orders?status=awaiting_payment", "wait"], ["در حال آماده‌سازی و ارسال", d.orders.in_progress, "/portal/orders", undefined]] as const)
             .map(([label, value, href, tone], i) => <div key={label} className="enter" style={order(i)}><Stat label={label} value={<span className="text-2xl sm:text-3xl">{toFa(value)}</span>} href={href} tone={value ? tone : undefined} /></div>)}
         </StatGrid>
-        {!technician && can("portal.finance") && d.finance && (
+        {!cash && can("portal.finance") && d.finance && (
           <div className="enter grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5 lg:grid-cols-2" style={order(3)}>
             <Card title="حساب و اعتبار" action={more("/portal/finance")}><p className="mb-4 text-sm">{Number(d.finance.balance) > 0 ? "بدهی شما" : "ماندهٔ حساب"}: <strong className="nums text-lg text-title">{money(d.finance.debt)}</strong></p><CreditMeter finance={d.finance} /></Card>
             <Card title="چک‌ها" action={more("/portal/checks")}>{d.checks && <><CheckSummary {...d.checks} />{d.checks.next.length > 0 && <ul className="mt-3 divide-y">{d.checks.next.map((c) => <li key={c.id} className="flex items-start justify-between gap-3 py-2.5 text-sm"><span><Ltr>{c.number}</Ltr>، {c.bank}<span className="block text-xs text-muted">سررسید {formatDate(c.due_date)}</span></span><span className="grid justify-items-end gap-1"><span className="nums">{money(c.amount)}</span><Status value={c.status} label={c.status_display} /></span></li>)}</ul>}</>}</Card>
@@ -59,8 +59,8 @@ export function PortalDashboard() {
           <Card title="سفارش‌های اخیر" action={more("/portal/orders")} flush>{d.orders.recent.length ? <ul className="divide-y">{d.orders.recent.map((o) => <li key={o.id}><Link href={`/portal/orders/${o.id}`} className="flex items-center justify-between gap-3 px-5 py-3 text-sm transition-colors hover:bg-page"><span><Ltr className="font-medium text-title">{o.number}</Ltr><span className="block text-xs text-muted">{formatDate(o.created_at)}</span></span><span className="nums grid justify-items-end gap-1 whitespace-nowrap">{money(o.total)}<Status value={o.status} label={o.status_display} /></span></Link></li>)}</ul> : <Empty title="هنوز سفارشی ندارید" />}</Card>
           <Card title="پرداخت‌های اخیر" action={more("/portal/payments")} flush>{d.payments.length ? <ul className="divide-y">{d.payments.map((p) => <li key={p.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm"><span><Ltr className="font-medium text-title">{p.number}</Ltr><span className="block text-xs text-muted">{p.method_display}، {formatDate(p.paid_on)}{p.receipt_url && <>، <a href={p.receipt_url} target="_blank" rel="noreferrer" className="underline">رسید بانکی</a></>}</span></span><span className="nums grid justify-items-end gap-1 whitespace-nowrap">{money(p.amount)}<Status value={p.status} label={p.status_display} /></span></li>)}</ul> : <Empty title="پرداختی ثبت نشده است" />}</Card>
         </div>
-        {technician && latest.data && latest.data.results.length > 0 && <Card title="آخرین قیمت‌ها" action={more("/portal/products")} flush><ul className="divide-y">{latest.data.results.map((p) => <li key={p.id}><Link href={`/portal/products/${p.id}`} className="flex items-center justify-between gap-3 px-5 py-3 text-sm transition-colors hover:bg-page"><span><span className="font-medium text-title">{p.name}</span><span className="block text-xs text-muted">{p.brand_name}، <Ltr>{p.sku}</Ltr></span></span><span className="nums">{p.price ? money(p.price.unit_price) : "-"}</span></Link></li>)}</ul></Card>}
-        {d.campaigns.length > 0 && <section><h2 className="my-4 text-xl">{technician ? "تخفیف‌های فعال" : "جشنواره‌های فعال"}</h2><CampaignList campaigns={d.campaigns} /></section>}
+        {cash && latest.data && latest.data.results.length > 0 && <Card title="آخرین قیمت‌ها" action={more("/portal/products")} flush><ul className="divide-y">{latest.data.results.map((p) => <li key={p.id}><Link href={`/portal/products/${p.id}`} className="flex items-center justify-between gap-3 px-5 py-3 text-sm transition-colors hover:bg-page"><span><span className="font-medium text-title">{p.name}</span><span className="block text-xs text-muted">{p.brand_name}، <Ltr>{p.sku}</Ltr></span></span><span className="nums">{p.price ? money(p.price.unit_price) : "-"}</span></Link></li>)}</ul></Card>}
+        {d.campaigns.length > 0 && <section><h2 className="my-4 text-xl">جشنواره‌های فعال</h2><CampaignList campaigns={d.campaigns} /></section>}
       </div>
     </>
   );

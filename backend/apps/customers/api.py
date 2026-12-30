@@ -13,6 +13,7 @@ from apps.accounts.models import User
 from apps.accounts.services import start_session
 from apps.common.text import ascii_digits, is_valid_mobile, is_valid_national_id, normalize_mobile
 from apps.common.viewsets import ReadViewSet
+from apps.permissions.services import has_permission
 from apps.system_settings.api import FileUrlField
 
 from . import services
@@ -71,7 +72,6 @@ class RegistrationCreateSerializer(ProfileFieldsMixin):
     mobile = serializers.CharField(max_length=20)
     email = serializers.EmailField(required=False, allow_blank=True)
     password = serializers.CharField(trim_whitespace=False)
-    requested_type = serializers.ChoiceField(CustomerType.choices)
     description = serializers.CharField(max_length=2000, required=False, allow_blank=True)
 
     def validate_mobile(self, value):
@@ -175,6 +175,8 @@ class CustomerSerializer(serializers.ModelSerializer):
 
 class CustomerUpdateSerializer(ProfileFieldsMixin):
     customer_type = serializers.ChoiceField(CustomerType.choices, required=False)
+    status = serializers.ChoiceField(["active", "suspended"], required=False)
+    reason = serializers.CharField(max_length=500, required=False, allow_blank=True)
     notes = serializers.CharField(required=False, allow_blank=True)
     sales_rep = serializers.PrimaryKeyRelatedField(queryset=User.objects.filter(kind="staff"), allow_null=True, required=False)
 
@@ -212,7 +214,15 @@ class CustomerViewSet(ReadViewSet):
         customer = self.get_object()
         data = CustomerUpdateSerializer(data=request.data, partial=True)
         data.is_valid(raise_exception=True)
-        return Response(self.get_serializer(services.update_customer(customer, **data.validated_data)).data)
+        fields = dict(data.validated_data)
+        status, reason = fields.pop("status", None), fields.pop("reason", "")
+        with transaction.atomic():
+            if fields:
+                customer = services.update_customer(customer, user=request.user, **fields)
+            if status and status != customer.status:
+                target = "approved" if status == "active" else "suspended"
+                services.change_registration_status(customer.registration.pk, target, user=request.user, note=reason)
+        return Response(self.get_serializer(self.get_queryset().get(pk=customer.pk)).data)
 
     @extend_schema(responses=CustomerDocumentSerializer(many=True), filters=False)
     @action(detail=True, methods=["get"])
@@ -224,19 +234,19 @@ class CustomerViewSet(ReadViewSet):
 class RegistrationSerializer(serializers.ModelSerializer):
     customer = CustomerSerializer(read_only=True)
     status_display = serializers.CharField(source="get_status_display", read_only=True)
-    requested_type_display = serializers.CharField(source="get_requested_type_display", read_only=True)
     documents = CustomerDocumentSerializer(source="customer.documents", many=True, read_only=True)
     history = HistorySerializer(many=True, read_only=True)
 
     class Meta:
         model = RegistrationRequest
-        fields = ["id", "customer", "status", "status_display", "requested_type", "requested_type_display", "description",
+        fields = ["id", "customer", "status", "status_display", "description",
                   "documents", "history", "created_at"]
 
 
 class RegistrationStatusSerializer(serializers.Serializer):
     status = serializers.ChoiceField(RegistrationRequest.Status.choices)
     customer_type = serializers.ChoiceField(CustomerType.choices, required=False)
+    credit_limit = serializers.DecimalField(20, 0, min_value=0, required=False, allow_null=True)
     note = serializers.CharField(max_length=500, required=False, allow_blank=True)
 
 
@@ -246,7 +256,7 @@ class RegistrationViewSet(ReadViewSet):
     serializer_class = RegistrationSerializer
     permission_code = "registrations.review"
     search_fields = ["customer__business_name", "customer__user__full_name", "customer__user__mobile", "customer__code"]
-    filterset_fields = ["status", "requested_type", "customer__province"]
+    filterset_fields = ["status", "customer__customer_type", "customer__province"]
     ordering_fields = ["created_at"]
 
     @extend_schema(request=RegistrationStatusSerializer, responses=RegistrationSerializer)
@@ -256,6 +266,8 @@ class RegistrationViewSet(ReadViewSet):
         data = RegistrationStatusSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         v = data.validated_data
+        if v.get("credit_limit") and not has_permission(request.user, "credits.manage"):
+            raise exceptions.PermissionDenied("تعیین سقف اعتبار مجوز جدا دارد.")
         services.change_registration_status(obj.pk, v["status"], user=request.user, customer_type=v.get("customer_type", ""),
-                                            note=v.get("note", ""))
+                                            note=v.get("note", ""), credit_limit=v.get("credit_limit"))
         return Response(self.get_serializer(self.get_queryset().get(pk=obj.pk)).data)

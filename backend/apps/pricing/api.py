@@ -13,8 +13,8 @@ from .services import set_prices
 
 class PriceSetSerializer(serializers.Serializer):
     base = serializers.DecimalField(20, 0, min_value=0, allow_null=True, required=False)
-    retailer = serializers.DecimalField(20, 0, min_value=0, allow_null=True, required=False)
-    technician = serializers.DecimalField(20, 0, min_value=0, allow_null=True, required=False)
+    credit = serializers.DecimalField(20, 0, min_value=0, allow_null=True, required=False)
+    cash = serializers.DecimalField(20, 0, min_value=0, allow_null=True, required=False)
     reason = serializers.CharField(max_length=200, required=False, allow_blank=True)
 
 

@@ -4,14 +4,14 @@ import { api, button, dialog, nationalId, PASSWORD, said, signIn, STAFF } from "
 type Order = { id: number; number: string; status: string; payment_status: string; total: string };
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 
-for (const [type, label, offset] of [["retailer", "فروشندهٔ لوازم یدکی", 0], ["technician", "تعمیرکار یا مرکز فنی", 1]] as const) {
+for (const [type, label, offset] of [["credit", "اعتباری", 0], ["cash", "نقدی", 1]] as const) {
   test(`${type}: registration, approval, order, payment, shipping, invoice`, async ({ browser }) => {
     const n = String((Date.now() % 1e8) + offset).padStart(8, "0"), mobile = `090${n}`, business = `آزمون سرتاسری ${n}`;
 
     // The applicant fills in the public form.
     const customer = await (await browser.newContext()).newPage();
     await customer.goto("/cooperate");
-    await customer.getByLabel("نوع همکاری").selectOption({ label });
+    await expect(customer.getByLabel(/نوع/)).toHaveCount(0); // the staff decides, not the applicant
     await customer.getByLabel("نام و نام خانوادگی").fill("کاربر آزمون");
     await customer.getByLabel("نام فروشگاه یا تعمیرگاه").fill(business);
     await customer.getByLabel("زمینهٔ فعالیت").fill("لوازم یدکی");
@@ -32,6 +32,7 @@ for (const [type, label, offset] of [["retailer", "فروشندهٔ لوازم �
     await sales.goto("/admin/registrations");
     await sales.getByText(business).first().click();
     await button(sales, "تأیید و فعال‌سازی").click();
+    await dialog(sales).getByLabel("نوع مشتری").selectOption({ label });
     await button(sales.locator("[role=dialog]") as never, "تأیید").click();
     await said(sales, "حساب مشتری فعال شد.");
 

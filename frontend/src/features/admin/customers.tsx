@@ -23,7 +23,7 @@ type Customer = Schema["Customer"];
 const CUSTOMER_STATUS = [["pending", "در انتظار تأیید"], ["active", "فعال"], ["rejected", "ردشده"], ["suspended", "مسدود"]] as const;
 const useProvinces = () => useQuery({ queryKey: ["provinces"], queryFn: () => api<Schema["Province"][]>("public/provinces/"), staleTime: Infinity }).data ?? [];
 
-export function Customers({ type }: { type?: "retailer" | "technician" }) {
+export function Customers({ type }: { type?: "credit" | "cash" }) {
   const { can } = useSession();
   const provinces = useProvinces();
   const [creating, setCreating] = useState(false);
@@ -34,9 +34,9 @@ export function Customers({ type }: { type?: "retailer" | "technician" }) {
   const filters: Filter[] = [{ name: "status", label: "وضعیت", type: "select", options: CUSTOMER_STATUS }, ...(type ? [] : [{ name: "customer_type", label: "نوع", type: "select", options: CUSTOMER_TYPES } as Filter]), { name: "province", label: "استان", type: "select", options: provinces.map((p) => [String(p.id), p.name] as const) }];
   return (
     <>
-      <PageHeader title={type === "retailer" ? "فروشندگان" : type === "technician" ? "تعمیرکاران" : "مشتریان"}>{can("customers.create") && <Button onClick={() => setCreating(true)}><Plus />مشتری جدید</Button>}</PageHeader>
+      <PageHeader title={type === "credit" ? "مشتریان اعتباری" : type === "cash" ? "مشتریان نقدی" : "مشتریان"}>{can("customers.create") && <Button onClick={() => setCreating(true)}><Plus />مشتری جدید</Button>}</PageHeader>
       <DataTable endpoint="admin/customers/" key={type ?? "all"} params={type ? { customer_type: type } : undefined} columns={columns} filters={filters} href={(c) => `/admin/customers/${c.id}`} search="نام، کد یا موبایل" />
-      {creating && <FormDialog open onClose={() => setCreating(false)} title="مشتری جدید" description="درخواست ثبت‌نام ساخته می‌شود و برای فعال شدن به تأیید فروش نیاز دارد." path="admin/customers/" success="مشتری ثبت شد." fields={registrationFields(provinces).filter((f) => f.type !== "file" && f.name !== "password2" && f.name !== "accept").map((f) => (f.name === "password" ? { ...f, hint: "رمز موقت؛ مشتری می‌تواند آن را عوض کند." } : f))} check={checkRegistration} initial={type ? { requested_type: type } : undefined} />}
+      {creating && <FormDialog open onClose={() => setCreating(false)} title="مشتری جدید" description="درخواست ثبت‌نام ساخته می‌شود. نقدی یا اعتباری بودن را هنگام تأیید تعیین می‌کنید." path="admin/customers/" success="مشتری ثبت شد." fields={registrationFields(provinces).filter((f) => f.type !== "file" && f.name !== "password2" && f.name !== "accept").map((f) => (f.name === "password" ? { ...f, hint: "رمز موقت؛ مشتری می‌تواند آن را عوض کند." } : f))} check={checkRegistration} />}
     </>
   );
 }
@@ -52,25 +52,26 @@ export function CustomerPage() {
   const { data: c, error, refetch } = useQuery({ queryKey: ["customer", id], queryFn: () => api<Customer>(`admin/customers/${id}/`) });
   const account = useQuery({ queryKey: ["customer-account", id], queryFn: async () => { const page = await api<Page<{ id: number }>>("admin/accounts/", { params: { customer: id } }); return page.results[0] ? api<Schema["Account"] & { credit: FinanceSummary }>(`admin/accounts/${page.results[0].id}/`) : null; }, enabled: finance });
   const docs = useQuery({ queryKey: ["customer-docs", id], queryFn: () => api<Page<Schema["CustomerDocument"]> | Schema["CustomerDocument"][]>(`admin/customers/${id}/documents/`), enabled: tab === "docs" });
-  const status = useAction((value: string) => api(`admin/customers/${id}/`, { method: "PATCH", body: { status: value } }), { success: "وضعیت مشتری عوض شد." });
+  const status = useAction((body: { status: string; reason?: string }) => api(`admin/customers/${id}/`, { method: "PATCH", body }), { success: "وضعیت مشتری عوض شد." });
   if (error) return <ErrorState error={error} retry={refetch} />;
   if (!c) return <PageSkeleton />;
   const files = Array.isArray(docs.data) ? docs.data : docs.data?.results;
   const fields: FormField[] = [
+    ...(c.status === "active" ? [{ name: "customer_type", label: "نوع مشتری", type: "select", required: true, options: CUSTOMER_TYPES, wide: true, hint: "قیمت و دسترسی پنل مشتری با همین عوض می‌شود. مشتری اعتباری فقط بعد از تسویه نقدی می‌شود." } as FormField] : []),
     { name: "full_name", label: "نام و نام خانوادگی", required: true }, { name: "business_name", label: "نام فروشگاه یا تعمیرگاه", required: true }, { name: "activity_type", label: "نوع فعالیت", required: true }, { name: "national_id", label: "کد ملی", required: true, ltr: true }, { name: "province", label: "استان", type: "select", required: true, options: provinces.map((p) => [String(p.id), p.name] as const) }, { name: "city", label: "شهر", required: true },
     { name: "address", label: "نشانی", type: "textarea", required: true }, { name: "postal_code", label: "کد پستی", ltr: true }, { name: "phone", label: "تلفن ثابت", ltr: true }, { name: "email", label: "ایمیل", type: "email" },
     ...(can("employees.manage") ? [{ name: "sales_rep", label: "کارشناس فروش", type: "remote", source: SOURCES.employeeUser, initialLabel: c.sales_rep_name ?? undefined } as FormField] : []), { name: "notes", label: "یادداشت داخلی", type: "textarea" },
   ];
   return (
     <>
-      <PageHeader crumbs={[{ label: "مشتریان", href: "/admin/customers" }, { label: c.code }]} title={<>{c.business_name}<Status value={c.status} label={c.status_display} /></>} description={`${c.customer_type_display || "نوع تعیین‌نشده"}، ثبت در ${formatDate(c.created_at)}`}>
+      <PageHeader crumbs={[{ label: "مشتریان", href: "/admin/customers" }, { label: c.code }]} title={<>{c.business_name}<Status value={c.status} label={c.status_display} /></>} description={`${c.customer_type ? `مشتری ${c.customer_type_display}` : "نوع مشتری تعیین نشده"}، ثبت در ${formatDate(c.created_at)}`}>
         {can("orders.create") && c.status === "active" && <Button asChild><Link href={`/admin/orders/new?customer=${c.id}`}>ثبت سفارش</Link></Button>}
         {can("customers.update") && <Button variant="outline" onClick={() => setEditing(true)}><Pencil />ویرایش</Button>}
-        {can("customers.update") && c.status === "active" && <ConfirmButton variant="dangerOutline" title="مسدود کردن مشتری" description="این مشتری دیگر نمی‌تواند سفارش بدهد یا وارد پنل شود." confirmLabel="مسدود کردن" danger onConfirm={() => status.mutateAsync("suspended")}>مسدود کردن</ConfirmButton>}
-        {can("customers.update") && c.status === "suspended" && <Button loading={status.isPending} onClick={() => status.mutate("active")}>فعال کردن</Button>}
+        {can("customers.update") && c.status === "active" && <ConfirmButton variant="dangerOutline" title="مسدود کردن مشتری" description="این مشتری دیگر نمی‌تواند سفارش بدهد یا وارد پنل شود." reason="required" reasonLabel="دلیل" confirmLabel="مسدود کردن" danger onConfirm={(reason) => status.mutateAsync({ status: "suspended", reason })}>مسدود کردن</ConfirmButton>}
+        {can("customers.update") && c.status === "suspended" && <Button loading={status.isPending} onClick={() => status.mutate({ status: "active" })}>فعال کردن</Button>}
       </PageHeader>
       <div className="grid gap-4">
-        {finance && account.data && <StatGrid><Stat label="ماندهٔ حساب" value={money(account.data.credit.balance)} href={`/admin/finance/accounts/${account.data.id}`} tone={Number(account.data.credit.balance) > 0 ? "wait" : undefined} /><Stat label="سقف اعتبار" value={money(account.data.credit.credit_limit)} /><Stat label="اعتبار باقی‌مانده" value={money(account.data.credit.available_credit)} /><Stat label="چک‌های وصول‌نشده" value={money(account.data.credit.outstanding_checks)} /></StatGrid>}
+        {finance && account.data && c.customer_type === "credit" && <StatGrid><Stat label="ماندهٔ حساب" value={money(account.data.credit.balance)} href={`/admin/finance/accounts/${account.data.id}`} tone={Number(account.data.credit.balance) > 0 ? "wait" : undefined} /><Stat label="سقف اعتبار" value={money(account.data.credit.credit_limit)} /><Stat label="اعتبار باقی‌مانده" value={money(account.data.credit.available_credit)} /><Stat label="چک‌های وصول‌نشده" value={money(account.data.credit.outstanding_checks)} /></StatGrid>}
         <Card title="مشخصات"><Details className="lg:grid-cols-4" items={[["مسئول", c.full_name], ["موبایل", <Ltr key="m">{c.mobile}</Ltr>], ["تلفن", c.phone && <Ltr>{c.phone}</Ltr>], ["ایمیل", c.email], ["کد ملی", <Ltr key="n">{c.national_id}</Ltr>], ["نوع فعالیت", c.activity_type], ["کارشناس فروش", c.sales_rep_name], ["کد پستی", c.postal_code && <Ltr>{c.postal_code}</Ltr>], ["نشانی", `${c.province_name}، ${c.city}، ${c.address}`], ["یادداشت داخلی", c.notes]]} /></Card>
         <div><Tabs value={tab} onChange={setTab} items={[{ value: "orders", label: "سفارش‌ها" }, { value: "docs", label: "مدارک" }, ...(can("prices.view") ? [{ value: "prices" as const, label: "قیمت‌های اختصاصی" }] : [])]} />
           {tab === "orders" && (can("orders.view") ? <OrdersTable params={{ customer: id }} /> : <Card><Empty title="مجوز دیدن سفارش‌ها را ندارید" /></Card>)}
@@ -98,13 +99,14 @@ type Registration = Omit<Schema["Registration"], "history"> & { history: Schema[
 const REG_STATUS = [["pending", "در انتظار بررسی"], ["under_review", "در حال بررسی"], ["approved", "تأییدشده"], ["rejected", "ردشده"], ["suspended", "معلق"]] as const;
 export function Registrations() {
   const columns: Column<Schema["Registration"]>[] = [
-    { key: "name", header: "متقاضی", primary: true, cell: (r) => r.customer.business_name }, { key: "person", header: "مسئول", cell: (r) => r.customer.full_name }, { key: "mobile", header: "موبایل", cell: (r) => <Ltr>{r.customer.mobile}</Ltr> }, { key: "type", header: "نوع همکاری", cell: (r) => r.requested_type_display }, { key: "place", header: "شهر", cell: (r) => `${r.customer.province_name}، ${r.customer.city}` },
+    { key: "name", header: "متقاضی", primary: true, cell: (r) => r.customer.business_name }, { key: "person", header: "مسئول", cell: (r) => r.customer.full_name }, { key: "mobile", header: "موبایل", cell: (r) => <Ltr>{r.customer.mobile}</Ltr> }, { key: "type", header: "نوع مشتری", cell: (r) => r.customer.customer_type_display || "تعیین‌نشده" }, { key: "place", header: "شهر", cell: (r) => `${r.customer.province_name}، ${r.customer.city}` },
     { key: "date", header: "تاریخ", sort: "created_at", cell: (r) => formatDate(r.created_at) }, { key: "status", header: "وضعیت", cell: (r) => <Status value={r.status} label={r.status_display} /> },
   ];
-  return <><PageHeader title="درخواست‌های ثبت‌نام" /><DataTable endpoint="admin/registrations/" columns={columns} href={(r) => `/admin/registrations/${r.id}`} search="نام، کد یا موبایل" empty="درخواستی نرسیده است" filters={[{ name: "status", label: "وضعیت", type: "select", options: REG_STATUS }, { name: "requested_type", label: "نوع همکاری", type: "select", options: CUSTOMER_TYPES }]} /></>;
+  return <><PageHeader title="درخواست‌های ثبت‌نام" /><DataTable endpoint="admin/registrations/" columns={columns} href={(r) => `/admin/registrations/${r.id}`} search="نام، کد یا موبایل" empty="درخواستی نرسیده است" filters={[{ name: "status", label: "وضعیت", type: "select", options: REG_STATUS }, { name: "customer__customer_type", label: "نوع مشتری", type: "select", options: CUSTOMER_TYPES }]} /></>;
 }
 export function RegistrationPage() {
   const { id } = useParams<{ id: string }>();
+  const { can } = useSession();
   const [approving, setApproving] = useState(false);
   const { data: r, error, refetch } = useQuery({ queryKey: ["registration", id], queryFn: () => api<Registration>(`admin/registrations/${id}/`) });
   const set = useAction((body: { status: string; note?: string }) => api(`admin/registrations/${id}/status/`, { method: "POST", body }), { success: "وضعیت درخواست ثبت شد." });
@@ -113,7 +115,7 @@ export function RegistrationPage() {
   const c = r.customer, open = r.status === "pending" || r.status === "under_review";
   return (
     <>
-      <PageHeader crumbs={[{ label: "درخواست‌های ثبت‌نام", href: "/admin/registrations" }, { label: c.code }]} title={<>{c.business_name}<Status value={r.status} label={r.status_display} /></>} description={`درخواست همکاری به‌عنوان ${r.requested_type_display}`}>
+      <PageHeader crumbs={[{ label: "درخواست‌های ثبت‌نام", href: "/admin/registrations" }, { label: c.code }]} title={<>{c.business_name}<Status value={r.status} label={r.status_display} /></>} description={c.customer_type ? `مشتری ${c.customer_type_display}` : "نقدی یا اعتباری بودن را هنگام تأیید تعیین کنید."}>
         {r.status !== "approved" && <Button onClick={() => setApproving(true)}>تأیید و فعال‌سازی</Button>}
         {r.status === "pending" && <Button variant="outline" loading={set.isPending} onClick={() => set.mutate({ status: "under_review" })}>شروع بررسی</Button>}
         {open && <ConfirmButton variant="dangerOutline" title="رد درخواست" description="دلیل برای متقاضی نمایش داده می‌شود." reason="required" reasonLabel="دلیل رد" confirmLabel="رد درخواست" danger onConfirm={(note) => set.mutateAsync({ status: "rejected", note })}>رد درخواست</ConfirmButton>}
@@ -124,7 +126,7 @@ export function RegistrationPage() {
           <Card title="مدارک" flush>{r.documents.length ? <Documents files={r.documents} /> : <Empty title="مدرکی نفرستاده است" />}</Card></div>
         <Card title="تاریخچه"><ol className="grid gap-4 text-sm">{r.history.map((h) => <li key={h.id} className="border-s-2 border-line ps-4"><p className="font-medium text-title">{h.to_status_display}</p>{h.note && <p>{h.note}</p>}<p className="text-xs text-muted">{formatDateTime(h.created_at)}{h.user_name && `، ${h.user_name}`}</p></li>)}</ol></Card>
       </div>
-      {approving && <FormDialog open onClose={() => setApproving(false)} title="تأیید و فعال‌سازی" description="نوع مشتری، قیمت‌ها و پنل را تعیین می‌کند." path={`admin/registrations/${id}/status/`} submitLabel="تأیید" success="حساب مشتری فعال شد." extra={{ status: "approved" }} initial={{ customer_type: r.requested_type }} fields={[{ name: "customer_type", label: "نوع مشتری", type: "select", required: true, options: CUSTOMER_TYPES }, { name: "note", label: "پیام برای مشتری", type: "textarea" }]} />}
+      {approving && <FormDialog open onClose={() => setApproving(false)} title="تأیید و فعال‌سازی" description="قیمت‌ها و امکانات پنل مشتری از همین انتخاب تعیین می‌شود." path={`admin/registrations/${id}/status/`} submitLabel="تأیید" success="حساب مشتری فعال شد." extra={{ status: "approved" }} initial={{ customer_type: c.customer_type }} fields={[{ name: "customer_type", label: "نوع مشتری", type: "select", required: true, options: CUSTOMER_TYPES, hint: "نقدی: پرداخت پیش از ارسال. اعتباری: خرید تا سقف اعتبار، با چک و صورتحساب." }, ...(can("credits.manage") ? [{ name: "credit_limit", label: "سقف اعتبار", type: "money", showIf: (v) => v.customer_type === "credit", hint: "خالی بماند، بعداً از بخش مالی تعیین می‌شود." } as FormField] : []), { name: "note", label: "پیام برای مشتری", type: "textarea" }]} />}
     </>
   );
 }

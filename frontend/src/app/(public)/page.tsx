@@ -7,6 +7,7 @@ import { contactRows } from "@/components/site/footer";
 import { Hero } from "@/components/site/home/hero";
 import { BrakeStory, Count, Glide, PromoCards, Reveal, Steps } from "@/components/site/home/parts";
 import { StillArea } from "@/components/site/home/still";
+import { WebApp } from "@/components/site/home/web-app";
 import { IranMap } from "@/components/site/iran-map";
 import { VehicleFinder } from "@/components/site/vehicle-finder";
 import { Button } from "@/components/ui/button";
@@ -20,13 +21,13 @@ import { toFa } from "@/lib/format";
 import { seoMeta } from "@/lib/seo";
 
 const STEPS = [
-  ["درخواست همکاری", "مشخصات فروشگاه یا تعمیرگاه و تصویر مدارک را می‌فرستید. کارشناس فروش بررسی و نوع حساب را تعیین می‌کند."],
+  ["درخواست همکاری", "مشخصات فروشگاه یا تعمیرگاه و تصویر مدارک را می‌فرستید. کارشناس فروش بررسی می‌کند و حساب نقدی یا اعتباری شما را فعال می‌کند."],
   ["قیمت و سفارش", "در پنل خودتان قیمت همکاری، موجودی و تخفیف‌های فعال را می‌بینید و با کد قطعه سفارش می‌دهید."],
   ["ارسال و حساب", "مرحلهٔ آماده‌سازی و کد رهگیری بار، فاکتور، پرداخت و ماندهٔ حساب همیشه در پنل هست."],
 ] as const;
 const GROUPS = [
-  { title: "فروشگاه‌های لوازم یدکی", items: ["قیمت فروشنده و تخفیف حجمی", "خرید اعتباری تا سقف تعیین‌شده", "ثبت و پیگیری چک", "صورتحساب و فاکتور قابل چاپ"] },
-  { title: "تعمیرگاه‌ها و مراکز فنی", items: ["قیمت تعمیرکار", "سفارش سریع با کد قطعه از موبایل", "ارسال رسید پرداخت و دیدن نتیجهٔ بررسی", "پیگیری مرحله‌به‌مرحلهٔ سفارش"] },
+  { title: "خرید اعتباری", items: ["قیمت همکاری و تخفیف حجمی", "خرید اعتباری تا سقف تعیین‌شده", "ثبت و پیگیری چک", "صورتحساب و فاکتور قابل چاپ"] },
+  { title: "خرید نقدی", items: ["قیمت نقدی و تخفیف‌های فعال", "سفارش سریع با کد قطعه از موبایل", "ارسال رسید پرداخت و دیدن نتیجهٔ بررسی", "پیگیری مرحله‌به‌مرحلهٔ سفارش"] },
 ];
 /** Places in the category mosaic: the first and the sixth are wide. */
 const MOSAIC = ["lg:col-span-2", "", "", "", "", "lg:col-span-2", "lg:col-span-2", "lg:col-span-2"];
@@ -59,6 +60,8 @@ export default async function HomePage() {
       <Hero banners={home.hero} seconds={home.slide_seconds} notices={home.notices} noticeSeconds={home.notice_seconds} heading={`${settings["company.name"]}، پخش عمدهٔ لوازم یدکی خودرو`} />
 
       {taxonomy && <div className="wrap relative z-20 pt-10 sm:pt-12"><Reveal><VehicleFinder taxonomy={taxonomy} /></Reveal></div>}
+
+      <WebApp />
 
       {home.promo.length > 0 && <section className="wrap pt-10 sm:pt-14" aria-label="پیشنهادهای همکاری"><PromoCards banners={home.promo} /></section>}
 

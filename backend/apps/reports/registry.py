@@ -61,7 +61,7 @@ class Filters:
             raise BusinessError("بازهٔ زمانی معتبر نیست.")
         kind = params.get("customer_type")
         return cls(start, end, number("product"), number("brand"), number("category"), number("customer"),
-                   kind if kind in ("retailer", "technician") else None, number("department"))
+                   kind if kind in ("credit", "cash") else None, number("department"))
 
 
 REPORTS = OrderedDict()
@@ -152,15 +152,15 @@ def sales_by_customer(f):
     return _by_customer(f)
 
 
-@report("sales-by-retailer", "فروش به فروشندگان", "reports.sales", "فروش", ("brand", "product"))
-def sales_by_retailer(f):
-    f.customer_type = "retailer"
+@report("sales-by-credit", "فروش به مشتریان اعتباری", "reports.sales", "فروش", ("brand", "product"))
+def sales_by_credit(f):
+    f.customer_type = "credit"
     return _by_customer(f)
 
 
-@report("sales-by-technician", "فروش به تعمیرکاران", "reports.sales", "فروش", ("brand", "product"))
-def sales_by_technician(f):
-    f.customer_type = "technician"
+@report("sales-by-cash", "فروش به مشتریان نقدی", "reports.sales", "فروش", ("brand", "product"))
+def sales_by_cash(f):
+    f.customer_type = "cash"
     return _by_customer(f)
 
 

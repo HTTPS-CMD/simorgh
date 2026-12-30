@@ -18,7 +18,7 @@ import { ACTIVE, SOURCES, tehranDate, tehranEnd, tehranStart } from "./sources";
 
 type Rule = { kind: "percent" | "amount"; value: string; min_quantity: string };
 type Campaign = Omit<Schema["Campaign"], "selected"> & { selected: Record<"products" | "brands" | "categories" | "customers", { id: number; label: string }[]> };
-const AUDIENCE = [["all", "همهٔ مشتریان"], ["retailer", "فروشندگان"], ["technician", "تعمیرکاران"], ["customers", "مشتریان انتخابی"]] as const;
+const AUDIENCE = [["all", "همهٔ مشتریان"], ["credit", "مشتریان اعتباری"], ["cash", "مشتریان نقدی"], ["customers", "مشتریان انتخابی"]] as const;
 const SCOPE = [["all", "همهٔ محصولات"], ["brands", "برندها"], ["categories", "دسته‌ها"], ["products", "محصولات انتخابی"]] as const;
 
 function state(c: Campaign) {

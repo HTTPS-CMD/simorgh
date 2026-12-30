@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { api, button, dialog, RETAILER, said, signIn, STAFF, TECHNICIAN } from "./helpers";
+import { api, button, dialog, CREDIT, said, signIn, STAFF, CASH } from "./helpers";
 
 test("visitors are sent to sign in, and wrong passwords are refused", async ({ page }) => {
   await page.goto("/admin/orders");
   await page.waitForURL(/\/login/);
-  await page.getByRole("textbox", { name: "موبایل" }).fill(RETAILER);
+  await page.getByRole("textbox", { name: "موبایل" }).fill(CREDIT);
   await page.getByLabel("رمز عبور").first().fill("not-the-password-1");
   await button(page, "ورود").click();
   await expect(page.getByRole("alert").filter({ hasText: /\S/ }).or(page.locator("[data-sonner-toast]")).first()).toBeVisible();
@@ -12,17 +12,17 @@ test("visitors are sent to sign in, and wrong passwords are refused", async ({ p
 });
 
 test("customers stay in their own panel and see one price", async ({ browser }) => {
-  const [retailer, technician] = [await signIn(browser, RETAILER), await signIn(browser, TECHNICIAN)];
-  for (const page of [retailer, technician]) {
+  const [credit, cash] = [await signIn(browser, CREDIT), await signIn(browser, CASH)];
+  for (const page of [credit, cash]) {
     await page.goto("/admin/orders");
     await expect(page).not.toHaveURL(/\/admin\/orders/);
     expect((await page.request.get("/api/admin/orders/")).status()).toBe(403);
   }
-  expect((await technician.request.get("/api/portal/finance/")).status()).toBe(403);
-  const mine = await api<{ results: { id: number }[] }>(retailer, "portal/orders/");
-  expect((await technician.request.get(`/api/portal/orders/${mine.results[0].id}/`)).status()).toBe(404);
-  const text = await (await retailer.request.get("/api/portal/products/")).text();
-  expect(text).not.toMatch(/technician_price|base_price|cost/);
+  expect((await cash.request.get("/api/portal/finance/")).status()).toBe(403);
+  const mine = await api<{ results: { id: number }[] }>(credit, "portal/orders/");
+  expect((await cash.request.get(`/api/portal/orders/${mine.results[0].id}/`)).status()).toBe(404);
+  const text = await (await credit.request.get("/api/portal/products/")).text();
+  expect(text).not.toMatch(/cash_price|credit_price|base_price|cost/);
 });
 
 test("a sales employee has no finance menu and no finance pages", async ({ browser }) => {
@@ -60,7 +60,7 @@ test("a manager creates a brand, edits a setting and exports a report", async ({
 });
 
 test("quick order takes a part code and a quantity", async ({ browser }) => {
-  const page = await signIn(browser, RETAILER);
+  const page = await signIn(browser, CREDIT);
   const { results } = await api<{ results: { sku: string; available_quantity: number; min_order_quantity: number }[] }>(page, "portal/products/?in_stock=true");
   const part = results.find((p) => p.available_quantity > 5 && p.min_order_quantity <= 2)!;
   await page.goto("/portal/quick-order");
