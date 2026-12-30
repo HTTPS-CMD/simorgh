@@ -408,6 +408,7 @@
 **portal/products**
 
 - `GET` `/api/portal/products/`
+- `GET` `/api/portal/products/export/`
 - `GET` `/api/portal/products/{id}/`
 
 **portal/quote**

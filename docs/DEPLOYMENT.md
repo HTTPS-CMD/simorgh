@@ -1,6 +1,17 @@
 # استقرار
 
-> `docker-compose.yml`، Dockerfileها و تنظیم Nginx **اجرا نشده‌اند**، چون Docker روی دستگاه توسعه نبود. تنظیمات production با gunicorn، Celery worker و beat، و پشتیبان‌گیری و بازیابی بدون Docker آزمایش شده‌اند. اولین اجرا را روی سرور آزمایشی انجام دهید.
+> حالت «سرور مشترک» (پایین) روی سرور واقعی اجرا شده است. حالت مستقل با گواهی TLS خودش هنوز اجرا نشده؛ اولین بار آن را روی سرور آزمایشی امتحان کنید.
+
+## سرور مشترک، پشت Nginx Proxy Manager و آروان
+
+برای سروری که سایت‌های دیگر هم دارد و به npm دسترسی ندارد. هیچ پورتی باز نمی‌شود؛ NPM از شبکهٔ `npm_default` به `simorgh-nginx:80` می‌رسد.
+
+1. در `/opt/simorgh/.env` علاوه بر مقدارهای `.env.example` این دو را بگذارید: `COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml` و `PIP_INDEX_URL` (نشانی mirror پایتون).
+2. از دستگاه توسعه: `DOMAIN=دامنه deploy/scripts/release.sh root@server`. سایت همین‌جا ساخته و فرستاده می‌شود. اگر فقط backend عوض شده `ONLY=backend` را جلویش بگذارید.
+3. در NPM یک Proxy Host با مقصد `http://simorgh-nginx:80` بسازید و در DNS رکورد A زیردامنه را به سرور بدهید.
+4. دادهٔ اولیه: `load_catalog_base`، `load_home_content` و `import_price_list FILE [--brand نام]` (با `docker compose exec backend python manage.py`)، سپس `create_super_admin`.
+
+Nginx داخلی نشانی واقعی بازدیدکننده را فقط وقتی از سرآیند آروان می‌پذیرد که درخواست از IP آروان آمده باشد. اگر آروان فهرست IP را عوض کرد، `deploy/nginx/behind-proxy.conf.template` را به‌روز کنید. مسیر آروان تا سرور تا وقتی در NPM گواهی نباشد HTTP است.
 
 ## نصب
 

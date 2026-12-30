@@ -1,0 +1,45 @@
+# For a small server shared with other sites: Nginx Proxy Manager keeps ports 80 and 443 and reaches this stack as simorgh-nginx:80.
+# COMPOSE_FILE in .env joins this file to docker-compose.yml. The frontend comes built (deploy/scripts/release.sh).
+x-logging: &logging { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+
+services:
+  db:
+    logging: *logging
+    mem_limit: 384m
+    command: ["postgres", "-c", "shared_buffers=96MB", "-c", "work_mem=8MB", "-c", "max_connections=40"]
+  redis:
+    logging: *logging
+    mem_limit: 96m
+  migrate:
+    build: &build { context: ./backend, args: { PIP_INDEX_URL: "${PIP_INDEX_URL:-https://pypi.org/simple}" } }
+  backend:
+    build: *build
+    logging: *logging
+    mem_limit: 640m
+    environment: { WEB_WORKERS: "2" }
+  # One process runs the queue and the clock, to save memory. Never start a second copy of it.
+  worker:
+    build: *build
+    logging: *logging
+    mem_limit: 384m
+    command: ["celery", "-A", "config", "worker", "--beat", "--schedule", "/tmp/celerybeat-schedule", "--loglevel", "info", "--concurrency", "1", "--max-tasks-per-child", "200"]
+  beat:
+    build: *build
+    profiles: [separate-beat]
+  frontend:
+    build: !override { context: ./frontend-build, dockerfile: Dockerfile.prebuilt }
+    logging: *logging
+    mem_limit: 384m
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: simorgh-nginx
+    logging: *logging
+    mem_limit: 64m
+    ports: !reset []
+    volumes: !override
+      - ./deploy/nginx/behind-proxy.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - media:/data/media:ro
+    networks: [default, proxy]
+
+networks:
+  proxy: { name: "${PROXY_NETWORK:-npm_default}", external: true }

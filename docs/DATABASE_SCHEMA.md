@@ -81,7 +81,7 @@
 
 | جدول | ستون‌ها | قیدها |
 |---|---|---|
-| `brands_brand` | id، created_at، updated_at، name (یکتا)، slug (یکتا)، country، description، logo → FileAttachment، sort_order، is_active | - |
+| `brands_brand` | id، created_at، updated_at، name (یکتا)، slug (یکتا)، country، description، logo → FileAttachment، sort_order، is_active، in_price_menu، price_list_at، import_label | - |
 
 ### categories
 
@@ -94,17 +94,17 @@
 | جدول | ستون‌ها | قیدها |
 |---|---|---|
 | `vehicles_vehiclemanufacturer` | id، created_at، updated_at، name (یکتا)، slug (یکتا)، logo → FileAttachment، sort_order، is_active | - |
-| `vehicles_vehiclemodel` | id، created_at، updated_at، manufacturer → VehicleManufacturer، brand، name، slug (یکتا)، image → FileAttachment، year_from، year_to، description، sort_order، is_active | `uniq_vehicle_name`، `vehicle_years_ordered` |
+| `vehicles_vehiclemodel` | id، created_at، updated_at، manufacturer → VehicleManufacturer، brand، name، slug (یکتا)، image → FileAttachment، year_from، year_to، description، sort_order، is_active، keywords | `uniq_vehicle_name`، `vehicle_years_ordered` |
 
 ### products
 
 | جدول | ستون‌ها | قیدها |
 |---|---|---|
-| `products_product` | id، created_at، updated_at، name، sku (یکتا)، brand → Brand، category → Category، part_type، unit، description، min_order_quantity، status، is_featured، parsian_code (یکتا)، last_inventory_sync، search_text، vehicles ⇄ VehicleModel | `product_min_order_positive` |
+| `products_product` | id، created_at، updated_at، name، sku (یکتا)، brand → Brand، category → Category، part_type، unit، description، min_order_quantity، status، is_featured، parsian_code (یکتا)، last_inventory_sync، search_text، vehicles ⇄ VehicleModel، technical_code، pack_info، supply | `product_min_order_positive` |
 | `products_productbarcode` | id، product → Product، code (یکتا) | - |
 | `products_productimage` | id، product → Product، file → FileAttachment، sort_order | - |
 | `products_productvehicle` | id، product → Product، vehicle → VehicleModel | `uniq_product_vehicle` |
-| `products_importbatch` | id، created_at، updated_at، user → User، filename، status، rows، summary | - |
+| `products_importbatch` | id، created_at، updated_at، user → User، filename، status، rows، summary، options | - |
 
 ### pricing
 
