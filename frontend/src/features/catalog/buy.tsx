@@ -26,9 +26,12 @@ export function Quantity({ value, onChange, min = 1, max, label, className }: { 
   );
 }
 
+/** The server decides again; this only keeps people from trying what cannot work. A listed product has no number to compare with. */
+export const canBuy = (p: PortalProduct, quantity: number) => p.supply === "available" || (p.supply !== "unavailable" && p.available_quantity >= quantity);
+
 export function Stock({ product: p, className }: { product: PortalProduct; className?: string }) {
-  const on = p.available_quantity > 0;
-  return <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap", on ? "text-ok" : "text-bad", className)}><span className="size-1.5 rounded-full bg-current" aria-hidden />{on ? `موجود: ${formatNumber(p.available_quantity)} ${p.unit}` : "ناموجود"}</span>;
+  const on = canBuy(p, 1);
+  return <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap", on ? "text-ok" : "text-bad", className)}><span className="size-1.5 rounded-full bg-current" aria-hidden />{!on ? "ناموجود" : p.supply === "available" ? "موجود" : `موجود: ${formatNumber(p.available_quantity)} ${p.unit}`}</span>;
 }
 export function PriceTag({ product: p, large }: { product: PortalProduct; large?: boolean }) {
   const { money } = useMoney();
@@ -44,12 +47,12 @@ export function PriceTag({ product: p, large }: { product: PortalProduct; large?
 /** Add to cart, then the quantity itself. The change happens when the server has stored it. */
 export function CartControl({ product: p, block }: { product: PortalProduct; block?: boolean }) {
   const { add, set, busy, inCart } = useCartActions();
-  const minimum = p.min_order_quantity ?? 1, have = inCart(p.id), can = p.price && p.available_quantity >= minimum;
+  const minimum = p.min_order_quantity ?? 1, have = inCart(p.id), can = p.price && canBuy(p, minimum);
   return (
     <div className={cn("relative min-w-0", busy && "opacity-80")}>
       <Swap state={have ? "in" : "out"}>
-        {have ? <Quantity label={`تعداد ${p.name}`} value={have} min={0} max={Math.max(have, p.available_quantity)} onChange={(n) => { if (!busy) void set(p, n); }} className="flex w-full" />
-          : <Button size={block ? "md" : "sm"} className="h-11 w-full px-2" disabled={!can} loading={busy} onClick={() => add(p, minimum)}>{can ? "افزودن به سبد" : "ناموجود"}</Button>}
+        {have ? <Quantity label={`تعداد ${p.name}`} value={have} min={0} max={p.supply === "available" ? undefined : Math.max(have, p.available_quantity)} onChange={(n) => { if (!busy) void set(p, n); }} className="flex w-full" />
+          : <Button size={block ? "md" : "sm"} className="h-11 w-full px-2" disabled={!can} loading={busy} onClick={() => add(p, minimum)}>{can ? "افزودن به سبد" : canBuy(p, minimum) ? "بدون قیمت" : "ناموجود"}</Button>}
       </Swap>
     </div>
   );
@@ -83,9 +86,9 @@ function BuyPanel({ id }: { id: number }) {
       {p.price && p.price.tiers.length > 0 && <table className="nums mt-4 w-full overflow-hidden rounded-xl bg-card text-sm"><caption className="mb-1.5 text-start text-xs text-muted">قیمت در خرید بیشتر</caption><tbody>{p.price.tiers.map((t) => <tr key={t.min_quantity} className="border-b last:border-0"><th scope="row" className="px-4 py-2.5 text-start font-normal">از {toFa(t.min_quantity)} {p.unit}</th><td className="px-4 py-2.5 text-end font-bold text-title">{money(t.unit_price)}</td></tr>)}</tbody></table>}
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <Quantity label="تعداد" value={quantity} min={minimum} onChange={setPicked} className="bg-card" />
-        <Button size="lg" className="min-w-48 flex-1" loading={busy} disabled={!p.price || quantity > p.available_quantity} onClick={() => add(p, quantity)}>{!busy && <ShoppingCart />}افزودن به سبد</Button>
+        <Button size="lg" className="min-w-48 flex-1" loading={busy} disabled={!p.price || !canBuy(p, quantity)} onClick={() => add(p, quantity)}>{!busy && <ShoppingCart />}افزودن به سبد</Button>
       </div>
-      {quantity > p.available_quantity && p.available_quantity > 0 && <p className="mt-2 text-sm text-bad">موجودی قابل فروش {formatNumber(p.available_quantity)} {p.unit} است.</p>}
+      {!canBuy(p, quantity) && p.supply !== "unavailable" && p.available_quantity > 0 && <p className="mt-2 text-sm text-bad">موجودی قابل فروش {formatNumber(p.available_quantity)} {p.unit} است.</p>}
       {have > 0 && <p className="enter mt-4 flex items-center gap-2 text-sm"><Check className="size-4 text-ok" aria-hidden /><span><Ticker value={toFa(have)} /> {p.unit} در سبد دارید.</span><Link href="/portal/cart" className="font-bold text-title underline underline-offset-4">دیدن سبد</Link></p>}
     </div>
   );

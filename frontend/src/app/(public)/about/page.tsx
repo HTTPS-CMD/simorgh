@@ -12,7 +12,7 @@ export const generateMetadata = (): Promise<Metadata> => seoMeta("page", "/about
 export default async function AboutPage() {
   const [s, t, provinces] = await Promise.all([getSettings(), publicApi<Taxonomy>("taxonomy/"), publicApi<Schema["Province"][]>("provinces/")]);
   const covered = s["distribution.provinces"];
-  const facts = [[covered.length, "استان تحت پوشش پخش"], [t?.brands.length ?? 0, "برند قطعه"], [t?.vehicles.length ?? 0, "مدل خودرو در کاتالوگ"]].filter(([n]) => n) as [number, string][];
+  const facts = [[covered.length, "استان تحت پوشش پخش"], [t?.brands.filter((b) => b.product_count > 0).length ?? 0, "برند قطعه"], [t?.vehicles.length ?? 0, "مدل خودرو در کاتالوگ"]].filter(([n]) => n) as [number, string][];
   return (
     <>
       <div className="wrap grid gap-10 py-14 lg:grid-cols-2 lg:items-center lg:gap-16">

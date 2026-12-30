@@ -8,13 +8,13 @@ import { order } from "@/components/motion/order";
 import { SPRING } from "@/components/motion/presets";
 import { SearchBox } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
-import { Checkbox, Select } from "@/components/ui/controls";
+import { Checkbox, Input, Select } from "@/components/ui/controls";
 import { Empty, ErrorState, Skeleton } from "@/components/ui/display";
 import { Dialog } from "@/components/ui/overlay";
 import { api } from "@/lib/api/client";
 import type { Page, Schema, Taxonomy } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
-import { formatNumber, toFa } from "@/lib/format";
+import { formatNumber, toEn, toFa } from "@/lib/format";
 import { useIsApproved } from "../cart";
 import { type AnyProduct, ProductCard, ProductRow } from "./product-card";
 
@@ -38,6 +38,20 @@ function Choice({ on, onPick, label, count, group, inset }: { on: boolean; onPic
       {on && <motion.span layoutId={group} transition={SPRING.soft} className="absolute inset-0 rounded-xl bg-navy" aria-hidden />}
       <span className="relative">{label}</span>{count !== undefined && <span className={cn("nums relative text-xs", on ? "text-white/75" : "text-muted")}>{toFa(count)}</span>}
     </button>
+  );
+}
+
+const FEW = 12;
+/** A catalogue can have hundreds of brands: the first ones and the picked ones are shown, a search finds the rest. */
+function BrandChoice({ brands, picked, toggle }: { brands: Taxonomy["brands"]; picked: string[]; toggle: (id: string) => void }) {
+  const [text, setText] = useState(""), term = toEn(text).trim().toLowerCase().replaceAll("آ", "ا");
+  const shown = term ? brands.filter((b) => b.name.toLowerCase().replaceAll("آ", "ا").includes(term)).slice(0, 40) : brands.filter((b, i) => i < FEW || picked.includes(String(b.id)));
+  return (
+    <>
+      {brands.length > FEW && <Input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={`جستجو در ${toFa(brands.length)} برند`} aria-label="جستجوی برند" className="mb-2" />}
+      <div className="grid">{shown.map((b) => <Checkbox key={b.id} label={b.name} className="min-h-10" checked={picked.includes(String(b.id))} onChange={() => toggle(String(b.id))} />)}</div>
+      {shown.length === 0 && <p className="py-2 text-sm text-muted">برندی پیدا نشد.</p>}
+    </>
   );
 }
 
@@ -66,7 +80,7 @@ function Filters({ taxonomy, values, set, categories, scoped, priced, place, fix
               {open === c.id && taxonomy.categories.filter((x) => x.parent === c.id).map((x, i) => <div key={x.id} className="enter" style={order(i)}><Choice inset group={group} on={String(x.id) === values.category} onPick={() => pick(x.id)} label={x.name} count={x.product_count} /></div>)}</div>
           ))}
       </Group>}
-      {!fixed.brand && <Group title="برند قطعه"><div className="grid">{taxonomy.brands.filter((b) => b.product_count > 0 || brands.includes(String(b.id))).map((b) => <Checkbox key={b.id} label={b.name} className="min-h-10" checked={brands.includes(String(b.id))} onChange={() => toggle(String(b.id))} />)}</div></Group>}
+      {!fixed.brand && <Group title="برند قطعه"><BrandChoice brands={taxonomy.brands.filter((b) => b.product_count > 0 || brands.includes(String(b.id)))} picked={brands} toggle={toggle} /></Group>}
     </div>
   );
 }

@@ -51,7 +51,7 @@ export default async function HomePage() {
   const covered = settings["distribution.provinces"], categories = taxonomy?.categories ?? [];
   const parents = categories.filter((c) => c.parent === null).slice(0, 8);
   const cars = (taxonomy?.vehicles ?? []).filter((v) => v.image);
-  const brands = (taxonomy?.brands ?? []).filter((b) => b.product_count > 0);
+  const brands = (taxonomy?.brands ?? []).filter((b) => b.product_count > 0), shown = brands.slice(0, 16);
   const brake = categories.filter((c) => /ترمز|دیسک|لنت|کالیپر|توپی/.test(c.name)).slice(0, 5);
   const contacts = contactRows(settings);
   const facts = ([[all?.count ?? 0, "قطعه در کاتالوگ"], [taxonomy?.vehicles.length ?? 0, "مدل خودرو"], [brands.length, "برند قطعه"], [covered.length, "استان تحت پوشش"]] as const).filter(([n]) => n > 0);
@@ -123,10 +123,10 @@ export default async function HomePage() {
       {brands.length > 0 && (
         <section className="pt-14 sm:pt-24" aria-labelledby="brands">
           <div className="wrap"><Head id="brands" title="برندهای قطعه" href="/brands" link="معرفی برندها" /></div>
-          <Glide seconds={brands.length * 7} back className="items-center">
-            {[...brands, ...brands].map((b, i) => (
-              <li key={i} className="shrink-0" aria-hidden={i >= brands.length || undefined}>
-                <Link href={brandPath(b)} tabIndex={i >= brands.length ? -1 : undefined} className="flex h-20 items-center gap-6 px-6 text-3xl font-black whitespace-nowrap text-title transition-colors duration-200 hover:text-orange-ink sm:text-5xl">{b.logo ? <img src={b.logo} alt={b.name} loading="lazy" className="max-h-14 max-w-40 object-contain" /> : b.name}<Nut className="moves size-7 animate-turn text-orange [animation-duration:9s] sm:size-9" /></Link>
+          <Glide seconds={shown.length * 7} back className="items-center">
+            {[...shown, ...shown].map((b, i) => (
+              <li key={i} className="shrink-0" aria-hidden={i >= shown.length || undefined}>
+                <Link href={brandPath(b)} tabIndex={i >= shown.length ? -1 : undefined} className="flex h-20 items-center gap-6 px-6 text-3xl font-black whitespace-nowrap text-title transition-colors duration-200 hover:text-orange-ink sm:text-5xl">{b.logo ? <img src={b.logo} alt={b.name} loading="lazy" className="max-h-14 max-w-40 object-contain" /> : b.name}<Nut className="moves size-7 animate-turn text-orange [animation-duration:9s] sm:size-9" /></Link>
               </li>
             ))}
           </Glide>

@@ -18,7 +18,7 @@ import { formatNumber, toEn, toFa } from "@/lib/format";
 import { useAction } from "@/lib/mutate";
 import { useMoney, useSession } from "@/lib/session";
 import { CART_KEY, useCart } from "../cart";
-import { Quantity } from "../catalog/buy";
+import { canBuy, Quantity } from "../catalog/buy";
 import { ProductImage } from "../catalog/media";
 
 function Lines({ quote, onQuantity, busy }: { quote: Quote; onQuantity: (product: number, quantity: number) => void; busy?: boolean }) {
@@ -140,7 +140,7 @@ export function QuickOrderPage() {
             </div>
             {problem && <p role="alert" className="mt-2 text-sm text-bad">{problem}</p>}
             {term.length >= 2 && found.data && found.data.results.length > 0 && (
-              <ul className="mt-3 divide-y border-t">{found.data.results.map((p) => <li key={p.id}><button type="button" onClick={() => { put(p.id, Math.max(Number(quantity) || 1, p.min_order_quantity ?? 1)); done(); }} disabled={!p.price} className="flex min-h-12 w-full items-center justify-between gap-4 rounded-lg px-2 py-2 text-start text-sm hover:bg-page disabled:opacity-50"><span><span className="font-medium text-title">{p.name}</span><span className="block text-xs text-muted"><Ltr>{p.sku}</Ltr>، {p.brand_name}، {p.available_quantity > 0 ? `موجود ${formatNumber(p.available_quantity)}` : "ناموجود"}</span></span><span className="nums shrink-0">{p.price ? money(p.price.unit_price) : "بدون قیمت"}</span></button></li>)}</ul>
+              <ul className="mt-3 divide-y border-t">{found.data.results.map((p) => <li key={p.id}><button type="button" onClick={() => { put(p.id, Math.max(Number(quantity) || 1, p.min_order_quantity ?? 1)); done(); }} disabled={!p.price} className="flex min-h-12 w-full items-center justify-between gap-4 rounded-lg px-2 py-2 text-start text-sm hover:bg-page disabled:opacity-50"><span><span className="font-medium text-title">{p.name}</span><span className="block text-xs text-muted"><Ltr>{p.sku}</Ltr>، {p.brand_name}، {!canBuy(p, 1) ? "ناموجود" : p.supply === "available" ? "موجود" : `موجود ${formatNumber(p.available_quantity)}`}</span></span><span className="nums shrink-0">{p.price ? money(p.price.unit_price) : "بدون قیمت"}</span></button></li>)}</ul>
             )}
           </form>
           <Card title={`اقلام سفارش${lines.length ? ` (${toFa(lines.length)})` : ""}`} action={lines.length > 0 && <Button variant="ghost" size="sm" onClick={() => setLines([])}>پاک کردن همه</Button>} flush>

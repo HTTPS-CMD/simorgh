@@ -14,7 +14,7 @@ export function ProductDetail({ product: p, taxonomy, base }: { product: AnyProd
   const facts: [string, React.ReactNode][] = [
     ["کد قطعه", <Ltr key="s">{p.sku}</Ltr>], ["برند", <Link key="b" href={brand ? brandPath(brand) : `${base}/products?brand=${p.brand}`} className="hover:underline">{p.brand_name}</Link>],
     ["دسته", <Link key="c" href={category ? categoryPath(category) : `${base}/products?category=${p.category}`} className="hover:underline">{[p.parent_category_name, p.category_name].filter(Boolean).join("، ")}</Link>],
-    ["نوع قطعه", p.part_type], ["حداقل سفارش", `${toFa(p.min_order_quantity ?? 1)} ${p.unit}`],
+    ["مشخصهٔ فنی", p.technical_code && <Ltr key="t">{p.technical_code}</Ltr>], ["نوع قطعه", p.part_type], ["تعداد در بسته", p.pack_info && toFa(p.pack_info)], ["حداقل سفارش", `${toFa(p.min_order_quantity ?? 1)} ${p.unit}`],
   ];
   return (
     <>
