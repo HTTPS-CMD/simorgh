@@ -61,8 +61,8 @@ def resolve_items(raw_items) -> list:
             raise BusinessError("یکی از کالاها دیگر قابل سفارش نیست.", "product_unavailable")
         if quantity < product.min_order_quantity:
             raise BusinessError(f"حداقل سفارش «{product.name}» {product.min_order_quantity} {product.unit} است.", "min_quantity")
-        if quantity > product.available_quantity:
-            raise ConflictError(f"موجودی «{product.name}» کافی نیست؛ قابل فروش: {product.available_quantity}", "insufficient_stock")
+        if problem := product.shortage(quantity):
+            raise ConflictError(f"«{product.name}»: {problem}", "insufficient_stock")
         result.append((product, quantity))
     return result
 
@@ -395,7 +395,7 @@ def set_cart_item(customer, product_id, quantity):
         raise BusinessError("این کالا قابل سفارش نیست.", "product_unavailable")
     if quantity < product.min_order_quantity:
         raise BusinessError(f"حداقل سفارش این کالا {product.min_order_quantity} {product.unit} است.", "min_quantity")
-    if quantity > product.available_quantity:
-        raise ConflictError(f"موجودی کافی نیست؛ قابل فروش: {product.available_quantity}", "insufficient_stock")
+    if problem := product.shortage(quantity):
+        raise ConflictError(problem, "insufficient_stock")
     CartItem.objects.update_or_create(cart=cart, product=product, defaults={"quantity": quantity})
     return cart

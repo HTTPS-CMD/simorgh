@@ -7,6 +7,7 @@ from apps.accounting import services as accounting
 from apps.audit_logs.services import audit
 from apps.common.exceptions import BusinessError, ConflictError
 from apps.common.numbering import next_number
+from apps.products.models import Product
 
 from .models import Inventory, InventoryAdjustment, StockMovement, StockReservation, Warehouse
 
@@ -127,7 +128,13 @@ def reserve(order, wanted: dict, *, user):
     rows = list(Inventory.objects.select_for_update(of=("self",)).select_related("product", "warehouse")
                 .filter(product_id__in=wanted, warehouse__is_active=True).order_by("product_id", "id"))
     shortages = []
+    # Goods sold from a supplier's list have no counted stock, so there is nothing to reserve.
+    listed = {p.pk: p for p in Product.objects.filter(pk__in=wanted).exclude(supply=Product.Supply.STOCK)}
     for product_id, quantity in wanted.items():
+        if product_id in listed:
+            if problem := listed[product_id].shortage(quantity):
+                shortages.append(f"{listed[product_id].name} ({problem})")
+            continue
         mine = sorted((r for r in rows if r.product_id == product_id), key=lambda r: (not r.warehouse.is_default, r.pk))
         if sum(r.available for r in mine) < quantity:
             name = mine[0].product.name if mine else order.items.get(product_id=product_id).name
@@ -189,6 +196,8 @@ def take_back(order, quantities: dict, *, user, reference):
     for product_id, quantity in sorted(quantities.items()):
         shipped = StockReservation.objects.filter(order=order, product_id=product_id, status="consumed").select_related("product").first()
         if shipped is None:
+            if order.shipped_at and not StockReservation.objects.filter(order=order, product_id=product_id).exists():
+                continue  # sold from a supplier's list, never counted in the warehouse
             raise BusinessError("این کالا از انبار خارج نشده است.")
         inv = _lock(shipped.product, warehouse)
         _add_at_cost(inv, quantity, shipped.unit_cost)

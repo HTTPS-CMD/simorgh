@@ -142,11 +142,11 @@ class StaffOrderSerializer(PortalOrderSerializer):
         return NoteSerializer(obj.notes.all(), many=True).data if self._can("orders.notes") else []
 
     def get_stock(self, obj) -> dict:
-        """Current sellable quantity per product, for the sales review."""
+        """Current sellable quantity per counted product, for the sales review."""
         if not self._can("inventory.view"):
             return {}
         ids = [i.product_id for i in obj.items.all()]
-        return {str(p.pk): p.available_quantity for p in with_stock(Product.objects.filter(pk__in=ids))}
+        return {str(p.pk): p.available_quantity for p in with_stock(Product.objects.filter(pk__in=ids, supply="stock"))}
 
     def get_credit(self, obj) -> dict | None:
         """Sales only sees whether the order fits; the figures need the credit permission."""
@@ -292,13 +292,13 @@ def _quote_payload(customer, pairs):
             problem = "قیمت این کالا تعیین نشده است."
         elif quantity < product.min_order_quantity:
             problem = f"حداقل سفارش {product.min_order_quantity} {product.unit} است."
-        elif quantity > product.available_quantity:
-            problem = f"موجودی قابل فروش {product.available_quantity} {product.unit} است."
+        else:
+            problem = product.shortage(quantity)
         if problem is None or prices[product.pk] is not None:
             valid.append((product, quantity))
         lines.append({"product": product.pk, "name": product.name, "sku": product.sku, "unit": product.unit, "brand_name": product.brand.name,
                       "category": product.category_id, "image": product.images.all()[0].file.url if product.images.all() else None, "quantity": quantity,
-                      "min_order_quantity": product.min_order_quantity, "available_quantity": product.available_quantity, "problem": problem})
+                      "min_order_quantity": product.min_order_quantity, "available_quantity": product.available_quantity, "supply": product.supply, "problem": problem})
     q = quote(customer, valid)
     by_id = {line.product.pk: line for line in q.lines}
     for line in lines:
