@@ -20,7 +20,7 @@ export type Price = { list_price: string; unit_price: string; discount: string; 
 export type PortalProduct = Omit<Schema["PortalProduct"], "price"> & { price: Price | null };
 export type QuoteLine = {
   product: number; name: string; sku: string; unit: string; brand_name: string; category: number; image: string | null; quantity: number; min_order_quantity: number;
-  available_quantity: number; problem: string | null; list_price: string; unit_price: string; line_total: string; campaign: string | null;
+  available_quantity: number; supply?: string; problem: string | null; list_price: string; unit_price: string; line_total: string; campaign: string | null;
 };
 export type Quote = { lines: QuoteLine[]; subtotal: string; discount: string; tax_rate: string; tax: string; shipping: string; total: string; can_order: boolean; unknown_codes?: string[] };
 export type CampaignCard = {
@@ -39,7 +39,7 @@ export type TaxonomyVehicle = {
   id: number; manufacturer: number; name: string; slug: string; brand: string; image: string | null; year_from: number | null; year_to: number | null; description: string; product_count: number;
 };
 export type Taxonomy = {
-  brands: { id: number; name: string; slug: string; country: string; description: string; logo: string | null; product_count: number }[];
+  brands: { id: number; name: string; slug: string; country: string; description: string; logo: string | null; product_count: number; in_price_menu: boolean; price_list_at: string | null }[];
   categories: TaxonomyCategory[];
   manufacturers: { id: number; name: string; slug: string; logo: string | null }[];
   vehicles: TaxonomyVehicle[];

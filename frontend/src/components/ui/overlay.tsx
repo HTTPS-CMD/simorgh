@@ -66,7 +66,7 @@ export function Menu({ trigger, children }: { trigger: React.ReactNode; children
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content align="end" sideOffset={6} collisionPadding={12} className="z-[60] min-w-48 animate-in rounded-2xl border border-line/70 bg-card p-1.5 text-sm shadow-float">{children}</DropdownMenu.Content>
+        <DropdownMenu.Content align="end" sideOffset={6} collisionPadding={12} className="z-[60] max-h-(--radix-dropdown-menu-content-available-height) min-w-48 animate-in overflow-y-auto overscroll-contain rounded-2xl border border-line/70 bg-card p-1.5 text-sm shadow-float">{children}</DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
   );

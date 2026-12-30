@@ -16,8 +16,9 @@ async function send(page: Page, method: "POST" | "PATCH" | "PUT" | "DELETE", pat
 }
 /** An order that waits for payment. */
 async function order(browser: Browser, customer: Page) {
-  const products = await api<{ results: { id: number; available?: number }[] }>(customer, "portal/products/?in_stock=true&page_size=5&ordering=-id");
-  const made = await send(customer, "POST", "portal/orders/", { items: [{ product: products.results[0].id, quantity: 1 }] });
+  const products = await api<{ results: { id: number; price: object | null; min_order_quantity?: number }[] }>(customer, "portal/products/?in_stock=true&page_size=20&ordering=-id");
+  const product = products.results.find((p) => p.price)!;
+  const made = await send(customer, "POST", "portal/orders/", { items: [{ product: product.id, quantity: product.min_order_quantity ?? 1 }] });
   const sales = await signIn(browser, STAFF.sales);
   await send(sales, "POST", `admin/orders/${made.id}/approve/`, {});
   await sales.context().close();

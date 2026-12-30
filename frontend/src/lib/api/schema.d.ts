@@ -4082,6 +4082,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portal/products/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The price list as Excel, with only the price of the signed-in customer. */
+        get: operations["portal_products_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/portal/quote/": {
         parameters: {
             query?: never;
@@ -4746,6 +4763,11 @@ export interface components {
             logo?: string | null;
             sort_order?: number;
             is_active?: boolean;
+            in_price_menu?: boolean;
+            /** Format: date-time */
+            readonly price_list_at: string | null;
+            /** نام در فایل اکسل */
+            import_label?: string;
             /** @default 0 */
             readonly product_count: number;
         };
@@ -4757,6 +4779,9 @@ export interface components {
             logo?: string | null;
             sort_order?: number;
             is_active?: boolean;
+            in_price_menu?: boolean;
+            /** نام در فایل اکسل */
+            import_label?: string;
         };
         Campaign: {
             readonly id: number;
@@ -5319,7 +5344,10 @@ export interface components {
             filename: string;
             status?: components["schemas"]["ImportStatusEnum"];
             summary?: unknown;
-            rows?: unknown;
+            /** @description A price list has thousands of rows; the page shows the first ones and the ones with errors. */
+            readonly rows: {
+                [key: string]: unknown;
+            }[];
             /**
              * زمان ایجاد
              * Format: date-time
@@ -6627,6 +6655,9 @@ export interface components {
             logo?: string | null;
             sort_order?: number;
             is_active?: boolean;
+            in_price_menu?: boolean;
+            /** نام در فایل اکسل */
+            import_label?: string;
         };
         PatchedCampaignRequest: {
             title?: string;
@@ -6808,6 +6839,11 @@ export interface components {
             category?: number;
             /** نوع قطعه */
             part_type?: string;
+            /** مشخصهٔ فنی */
+            technical_code?: string;
+            /** تعداد در بسته */
+            pack_info?: string;
+            supply?: components["schemas"]["SupplyEnum"];
             unit?: string;
             description?: string;
             min_order_quantity?: number;
@@ -6849,6 +6885,8 @@ export interface components {
             year_from?: number | null;
             year_to?: number | null;
             description?: string;
+            /** کلمه‌های تشخیص در نام کالا */
+            keywords?: string;
             sort_order?: number;
             is_active?: boolean;
         };
@@ -7230,11 +7268,16 @@ export interface components {
             parent_category_name?: string;
             /** نوع قطعه */
             part_type?: string;
+            /** مشخصهٔ فنی */
+            technical_code?: string;
+            /** تعداد در بسته */
+            pack_info?: string;
             unit?: string;
             description?: string;
             min_order_quantity?: number;
             readonly images: string[];
             vehicles: components["schemas"]["VehicleRef"][];
+            supply?: components["schemas"]["SupplyEnum"];
             available_quantity: number;
             readonly price: {
                 [key: string]: unknown;
@@ -7268,6 +7311,10 @@ export interface components {
             parent_category_name?: string;
             /** نوع قطعه */
             part_type?: string;
+            /** مشخصهٔ فنی */
+            technical_code?: string;
+            /** تعداد در بسته */
+            pack_info?: string;
             unit?: string;
             description?: string;
             min_order_quantity?: number;
@@ -7276,6 +7323,7 @@ export interface components {
             readonly barcodes: string[];
             status?: components["schemas"]["Status438Enum"];
             status_display: string;
+            supply?: components["schemas"]["SupplyEnum"];
             is_featured?: boolean;
             parsian_code?: string | null;
             /** Format: date-time */
@@ -7304,6 +7352,11 @@ export interface components {
             category: number;
             /** نوع قطعه */
             part_type?: string;
+            /** مشخصهٔ فنی */
+            technical_code?: string;
+            /** تعداد در بسته */
+            pack_info?: string;
+            supply?: components["schemas"]["SupplyEnum"];
             unit?: string;
             description?: string;
             min_order_quantity?: number;
@@ -7335,6 +7388,10 @@ export interface components {
             parent_category_name?: string;
             /** نوع قطعه */
             part_type?: string;
+            /** مشخصهٔ فنی */
+            technical_code?: string;
+            /** تعداد در بسته */
+            pack_info?: string;
             unit?: string;
             description?: string;
             min_order_quantity?: number;
@@ -7638,7 +7695,7 @@ export interface components {
             parsian_sync_status?: components["schemas"]["ParsianSyncStatusEnum"];
             parsian_sync_status_display: string;
             readonly notes: unknown[];
-            /** @description Current sellable quantity per product, for the sales review. */
+            /** @description Current sellable quantity per counted product, for the sales review. */
             readonly stock: {
                 [key: string]: unknown;
             };
@@ -7799,6 +7856,13 @@ export interface components {
          * @enum {string}
          */
         StyleEnum: "brand" | "accent" | "light" | "custom";
+        /**
+         * @description * `stock` - بر اساس موجودی انبار
+         *     * `available` - موجود، بدون شمارش
+         *     * `unavailable` - ناموجود
+         * @enum {string}
+         */
+        SupplyEnum: "stock" | "available" | "unavailable";
         SyncHistory: {
             readonly id: number;
             trigger: string;
@@ -7883,6 +7947,8 @@ export interface components {
             year_from?: number | null;
             year_to?: number | null;
             description?: string;
+            /** کلمه‌های تشخیص در نام کالا */
+            keywords?: string;
             sort_order?: number;
             is_active?: boolean;
             /** @default 0 */
@@ -7897,6 +7963,8 @@ export interface components {
             year_from?: number | null;
             year_to?: number | null;
             description?: string;
+            /** کلمه‌های تشخیص در نام کالا */
+            keywords?: string;
             sort_order?: number;
             is_active?: boolean;
         };
@@ -8645,6 +8713,7 @@ export interface operations {
     admin_brands_list: {
         parameters: {
             query?: {
+                in_price_menu?: boolean;
                 is_active?: boolean;
                 /** @description کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود. */
                 ordering?: string;
@@ -12917,6 +12986,12 @@ export interface operations {
                  *     * `discontinued` - توقف عرضه
                  */
                 status?: "active" | "discontinued" | "inactive";
+                /**
+                 * @description * `stock` - بر اساس موجودی انبار
+                 *     * `available` - موجود، بدون شمارش
+                 *     * `unavailable` - ناموجود
+                 */
+                supply?: "available" | "stock" | "unavailable";
             };
             header?: never;
             path?: never;
@@ -13134,6 +13209,10 @@ export interface operations {
                 "multipart/form-data": {
                     /** Format: binary */
                     file?: string;
+                    brand?: number;
+                    create_missing?: boolean;
+                    /** @enum {string} */
+                    unit?: "toman" | "rial";
                 };
             };
         };
@@ -16063,6 +16142,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortalProduct"];
+                };
+            };
+        };
+    };
+    portal_products_export_retrieve: {
+        parameters: {
+            query?: {
+                brand?: string;
+                category?: string;
+                code?: string;
+                featured?: string;
+                manufacturer?: string;
+                ordering?: string;
+                search?: string;
+                vehicle?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
                 };
             };
         };

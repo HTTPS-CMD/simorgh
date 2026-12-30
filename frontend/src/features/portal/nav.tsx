@@ -19,6 +19,7 @@ import { toFa } from "@/lib/format";
 import { useSession, useSettings, useSignOut } from "@/lib/session";
 import { useCart, useIsApproved } from "../cart";
 import { BackToOrders } from "../checkout/pay";
+import { usePriceListMenu } from "../price-lists";
 
 const HOME: NavItem = { label: "داشبورد", href: "/portal", need: ["portal.orders"] };
 const CATALOG: NavItem = { label: "کاتالوگ", need: ["portal.catalog"], children: [{ label: "انتخاب از روی خودرو", href: "/portal/catalog", need: ["portal.catalog"] }, { label: "همهٔ قطعات", href: "/portal/products", need: ["portal.catalog"] }] };
@@ -30,7 +31,7 @@ const MONEY: NavItem = { label: "مالی", children: [
 ] };
 const OFFERS: NavItem = { label: "جشنواره‌ها", href: "/portal/campaigns", need: ["portal.catalog"] };
 /** A cash customer has no credit, checks or account pages; the permissions of the role leave those out. */
-const ITEMS = [HOME, CATALOG, QUICK, ORDERS, MONEY, OFFERS];
+const items = (lists: NavItem) => [HOME, CATALOG, lists, QUICK, ORDERS, MONEY, OFFERS];
 
 const under = (path: string, href: string) => path === href || (href !== "/portal" && path.startsWith(`${href}/`));
 const active = (path: string, item: NavItem) => (item.children ?? [{ href: item.href! }]).some((c) => under(path, c.href));
@@ -88,6 +89,7 @@ export function PortalLayout({ children }: { children: React.ReactNode }) {
   const { user, error, refetch } = usePanelGate("customer"), { can } = useSession();
   const approved = useIsApproved(), settings = useSettings(), signOut = useSignOut();
   const path = usePathname(), router = useRouter();
+  const lists = usePriceListMenu("/portal", ["portal.catalog"]);
   const [drawer, setDrawer] = useState<string | null>(null);
   const open = approved || !user || ["/portal/registration", "/portal/profile"].includes(path);
   useEffect(() => { if (!open) router.replace("/portal/registration"); }, [open, router]);
@@ -102,14 +104,14 @@ export function PortalLayout({ children }: { children: React.ReactNode }) {
       <main id="main" className="wrap max-w-5xl! flex-1 pb-12">{open && children}</main>
     </div>
   );
-  const items = visibleItems(approved ? ITEMS : [{ label: "وضعیت ثبت‌نام", href: "/portal/registration" }], can);
+  const menu = visibleItems(approved ? items(lists) : [{ label: "وضعیت ثبت‌نام", href: "/portal/registration" }], can);
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-card focus:px-4 focus:py-2">رفتن به محتوای صفحه</a>
       <motion.header layoutRoot className="no-print sticky top-0 z-40 area-side">
         <div className="wrap flex h-16 items-center gap-3 lg:h-18">
           <Link href={approved ? "/portal" : "/portal/registration"} className="min-w-0 shrink-0 lg:me-3"><Logo name={name} src={settings?.["company.logo"]} light /></Link>
-          <TopNav items={items} />
+          <TopNav items={menu} />
           <div className="ms-auto flex items-center gap-1">
             {approved && <SearchForm target="/portal/products" className="me-2 hidden w-60 2xl:block" />}
             {approved && <Button asChild variant="onDark" size="icon" className="size-11 border-0 lg:hidden"><Link href="/portal/quick-order" aria-label="سفارش سریع"><Zap className="size-5!" /></Link></Button>}
@@ -127,7 +129,7 @@ export function PortalLayout({ children }: { children: React.ReactNode }) {
       <Sheet open={drawer === path} onOpenChange={(o) => setDrawer(o ? path : null)} title="منوی پنل">
         <div className="flex h-16 items-center justify-between border-b border-white/12 px-5"><Logo name={name} src={settings?.["company.logo"]} light /><button type="button" aria-label="بستن منو" onClick={() => setDrawer(null)} className="grid size-11 place-items-center"><X className="size-5" /></button></div>
         <nav aria-label="همهٔ بخش‌ها" className="flex-1 overflow-y-auto p-3">
-          {items.map((item) => (
+          {menu.map((item) => (
             <div key={item.label} className="py-1">{item.children && <p className="px-4 pt-3 pb-1 text-xs text-side-soft">{item.label}</p>}
               {(item.children ?? [{ label: item.label, href: item.href! }]).map((c) => <Link key={c.href} href={c.href} aria-current={under(path, c.href) ? "page" : undefined} className={cn("flex min-h-12 items-center rounded-xl px-4", under(path, c.href) ? "bg-side-on font-bold" : "text-side-soft")}>{c.label}</Link>)}</div>
           ))}

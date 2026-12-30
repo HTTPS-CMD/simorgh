@@ -1,10 +1,11 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { BadgePercent, Bell, Calculator, ChartColumn, ClipboardList, CreditCard, FileText, LayoutDashboard, Link2, Package, Palette, SearchCheck, Settings, UserCog, Users, Warehouse } from "lucide-react";
+import { BadgePercent, Bell, Calculator, ChartColumn, ClipboardList, CreditCard, FileSpreadsheet, FileText, LayoutDashboard, Link2, Package, Palette, SearchCheck, Settings, UserCog, Users, Warehouse } from "lucide-react";
 import { type NavItem, PanelShell } from "@/components/panel/shell";
 import { api } from "@/lib/api/client";
 import { useSession } from "@/lib/session";
 import { ORDER_STATUS } from "../order-parts";
+import { usePriceListMenu } from "../price-lists";
 
 export type StaffDashboard = {
   orders?: { by_status: Record<string, number>; today: number; pending_changes: number; recent: { id: number; number: string; customer: string; status: string; status_display: string; total: string; created_at: string }[] };
@@ -22,6 +23,7 @@ export const useStaffDashboard = () => {
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const { data: d } = useStaffDashboard(), { can } = useSession();
   const pay = useQuery({ queryKey: ["admin/transactions/", "counts"], queryFn: () => api<Record<string, number>>("admin/transactions/counts/"), refetchInterval: 120_000, enabled: can("payments.view") }).data?.awaiting_review;
+  const lists = usePriceListMenu("/admin", ["products.view"]);
   const by = d?.orders?.by_status ?? {}, order = "/admin/orders";
   const items: NavItem[] = [
     { label: "داشبورد", href: "/admin", icon: LayoutDashboard },
@@ -35,6 +37,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     { label: "محصولات", icon: Package, children: [
       { label: "فهرست محصولات", href: "/admin/products", need: ["products.view"] }, { label: "افزودن محصول", href: "/admin/products/new", need: ["products.create"] }, { label: "برندها", href: "/admin/brands", need: ["products.view"] }, { label: "دسته‌بندی‌ها", href: "/admin/categories", need: ["products.view"] },
       { label: "خودروها", href: "/admin/vehicles", need: ["products.view"] }, { label: "قیمت‌های اختصاصی", href: "/admin/products/customer-prices", need: ["prices.view"] }, { label: "ورود و خروجی اکسل", href: "/admin/products/import", need: ["products.import"] }] },
+    { ...lists, icon: FileSpreadsheet, group: true },
     { label: "انبار", icon: Warehouse, children: [
       { label: "موجودی", href: "/admin/inventory", need: ["inventory.view"] }, { label: "ورود کالا", href: "/admin/inventory/receive", need: ["inventory.receive"] }, { label: "خروج و اصلاح", href: "/admin/inventory/issue", need: ["inventory.issue", "inventory.adjust"] }, { label: "رزروها", href: "/admin/inventory/reservations", need: ["inventory.view"] }, { label: "تاریخچهٔ گردش", href: "/admin/inventory/movements", need: ["inventory.view"] }, { label: "انبارها", href: "/admin/inventory/warehouses", need: ["inventory.settings"] }] },
     { label: "جشنواره‌ها", href: "/admin/campaigns", icon: BadgePercent, need: ["campaigns.view"] },

@@ -23,6 +23,8 @@ export const SOURCES = {
 } satisfies Record<string, RemoteSource>;
 export const CUSTOMER_TYPES = [["cash", "نقدی"], ["credit", "اعتباری"]] as const;
 export const YES_NO = [["true", "بله"], ["false", "خیر"]] as const;
+/** Goods of a supplier's price list have no counted stock. */
+export const SUPPLY = [["available", "موجود، بدون شمارش"], ["unavailable", "ناموجود"], ["stock", "بر اساس موجودی انبار"]] as const;
 export const ACTIVE = [["true", "فعال"], ["false", "غیرفعال"]] as const;
 /** A date picked in the form means midnight in Tehran (or the end of that day). */
 export const tehranStart = (iso: unknown) => (iso ? `${iso}T00:00:00+03:30` : null);
