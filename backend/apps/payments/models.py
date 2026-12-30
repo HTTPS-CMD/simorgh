@@ -19,6 +19,7 @@ class Payment(TimeStampedModel):
         CARD = "card", "کارت به کارت"
         BANK = "bank", "واریز بانکی"
         CHECK = "check", "چک"
+        ONLINE = "online", "درگاه اینترنتی"
 
     class Status(models.TextChoices):
         PENDING = "pending", "در انتظار تأیید"

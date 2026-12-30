@@ -22,6 +22,7 @@ def endpoints():
 
     walk(get_resolver().url_patterns)
     urls = {re.sub(r"<[^>]*key[^>]*>", "sales-daily", r) for r in found}
+    urls = {re.sub(r"<uuid:[^>]+>", "00000000-0000-4000-8000-000000000000", r) for r in urls}
     urls = {re.sub(r"<[^>]+>", "1", r) for r in urls}
     return sorted(u for u in urls if not u.startswith(PUBLIC))
 

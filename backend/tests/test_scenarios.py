@@ -55,7 +55,7 @@ def test_04_sales_employee_cannot_approve_payment(book):
     created = order(book.as_(customer), (product, 1))
     ok(book.as_(book.admin).post(f"/api/admin/orders/{created['id']}/approve/", {}, format="json"))
     payment = ok(book.as_(customer).post("/api/portal/payments/", {
-        "method": "card", "amount": 900, "order": created["id"], "bank_account": book.bank.pk, "tracking_number": "T1"}, format="json"), 201)
+        "method": "bank", "amount": 900, "order": created["id"], "bank_account": book.bank.pk, "tracking_number": "T1"}, format="json"), 201)
     for role in ("sales_employee", "sales_manager", "finance_employee"):
         assert book.as_(book.staff(role)).post(f"/api/admin/payments/{payment['id']}/approve/", {}, format="json").status_code == 403
     assert Payment.objects.get().status == "pending"
@@ -105,7 +105,7 @@ def test_07_duplicate_payment_is_posted_once(book):
     client = book.as_(customer)
     created = order(client, (product, 2))
     ok(book.as_(book.admin).post(f"/api/admin/orders/{created['id']}/approve/", {}, format="json"))
-    body = {"method": "card", "amount": 1800, "order": created["id"], "bank_account": book.bank.pk, "tracking_number": "TRK-1"}
+    body = {"method": "bank", "amount": 1800, "order": created["id"], "bank_account": book.bank.pk, "tracking_number": "TRK-1"}
     first = ok(client.post("/api/portal/payments/", body, format="json", HTTP_IDEMPOTENCY_KEY="k1"), 201)
     again = ok(client.post("/api/portal/payments/", body, format="json", HTTP_IDEMPOTENCY_KEY="k1"), 201)
     assert first["id"] == again["id"]

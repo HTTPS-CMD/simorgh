@@ -41,6 +41,7 @@ PERMISSIONS = {
         "payments.view": "مشاهدهٔ پرداخت‌ها",
         "payments.create": "ثبت دریافت و پرداخت",
         "payments.approve": "تأیید یا رد پرداخت",
+        "payments.settings": "تنظیم روش‌های پرداخت و درگاه",
         "bank.view": "مشاهدهٔ حساب‌ها و تراکنش‌های بانکی",
         "bank.manage": "مدیریت حساب‌ها و تراکنش‌های بانکی",
         "checks.view": "مشاهدهٔ چک‌ها",
@@ -111,7 +112,7 @@ DEFAULT_ROLES = {
         "reports.sales", "reports.inventory", "invoices.view", "contact.view", "campaigns.manage",
     }),
     "finance_manager": ("مدیر مالی", "staff", _FINANCE_EMPLOYEE | {
-        "payments.approve", "bank.manage", "checks.manage", "credits.manage", "accounting.view",
+        "payments.approve", "payments.settings", "bank.manage", "checks.manage", "credits.manage", "accounting.view",
         "accounting.post", "accounting.close", "invoices.return", "reports.finance",
     }),
     "sales_employee": ("کارشناس فروش", "staff", _SALES_EMPLOYEE),

@@ -8,6 +8,7 @@ from apps.audit_logs.api import AuditLogViewSet
 from apps.brands.api import BrandViewSet
 from apps.campaigns.api import CampaignViewSet
 from apps.categories.api import CategoryViewSet
+from apps.checkout import api as checkout
 from apps.checks import api as checks
 from apps.common.views import HealthView
 from apps.content import api as content
@@ -37,6 +38,7 @@ for prefix, viewset in {
     "warehouses": inventory.WarehouseViewSet, "inventory": inventory.InventoryViewSet, "stock-movements": inventory.MovementViewSet,
     "reservations": inventory.ReservationViewSet, "orders": orders.OrderViewSet, "change-requests": orders.ChangeRequestViewSet,
     "accounts": finance.AccountViewSet, "credit-requests": finance.CreditRequestViewSet, "payments": payments.PaymentViewSet,
+    "payment-methods": checkout.PaymentMethodViewSet, "payment-cards": checkout.PaymentCardViewSet, "transactions": checkout.TransactionViewSet,
     "bank-accounts": accounting.BankAccountViewSet, "bank-transactions": payments.BankTransactionViewSet, "checks": checks.CheckViewSet,
     "chart-of-accounts": accounting.ChartOfAccountViewSet, "journal": accounting.JournalViewSet, "ledger": accounting.LedgerViewSet,
     "periods": accounting.PeriodViewSet, "invoices": invoices.InvoiceViewSet, "notification-templates": notifications.TemplateViewSet,
@@ -81,6 +83,7 @@ api = [
     path("public/seo/meta/", seo.PublicSeoMetaView.as_view()),
     path("public/seo/sitemap/", seo.PublicSitemapView.as_view()),
     path("public/seo/redirects/", seo.PublicRedirectsView.as_view()),
+    path("public/pay/paystar/callback/", checkout.PaystarCallbackView.as_view()),
     path("public/documents/<str:token>/", invoices.SharedInvoiceView.as_view()),
     path("public/documents/<str:token>/pdf/", invoices.SharedInvoicePdfView.as_view()),
     path("portal/registration/", customers.MyRegistrationView.as_view()),
@@ -93,6 +96,11 @@ api = [
     path("portal/quote/", orders.QuoteView.as_view()),
     path("portal/finance/", finance.PortalFinanceView.as_view()),
     path("portal/deposit-accounts/", payments.DepositAccountsView.as_view()),
+    path("portal/pay/<int:pk>/", checkout.PayOrderView.as_view()),
+    path("portal/pay/<int:pk>/start/", checkout.PayStartView.as_view()),
+    path("portal/pay/transactions/<uuid:public_id>/", checkout.PayTransactionView.as_view()),
+    path("portal/pay/transactions/<uuid:public_id>/check/", checkout.PayCheckView.as_view()),
+    path("portal/pay/transactions/<uuid:public_id>/receipt/", checkout.PayReceiptView.as_view()),
     path("portal/", include(portal.urls)),
     path("admin/dashboard/", reports.DashboardView.as_view()),
     path("admin/reports/", reports.ReportListView.as_view()),

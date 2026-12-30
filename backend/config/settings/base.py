@@ -33,6 +33,7 @@ LOCAL_APPS = [
     "apps.accounting",
     "apps.finance",
     "apps.payments",
+    "apps.checkout",
     "apps.checks",
     "apps.invoices",
     "apps.notifications",
@@ -147,6 +148,9 @@ REST_FRAMEWORK = {
         "otp": "5/hour",
         "contact": "10/hour",
         "upload": "60/hour",
+        "payment": "20/min",
+        "receipt": "20/hour",
+        "gateway-test": "10/min",
     },
     "NUM_PROXIES": env.int("NUM_PROXIES", default=1),
     "COERCE_DECIMAL_TO_STRING": True,
@@ -173,10 +177,17 @@ CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_BEAT_SCHEDULE = {
     "send-pending-sms": {"task": "apps.notifications.tasks.send_pending_sms", "schedule": 60.0},
     "check-due-reminders": {"task": "apps.checks.tasks.send_due_reminders", "schedule": crontab(hour=9, minute=0)},
+    "follow-up-payments": {"task": "apps.checkout.tasks.follow_up_payments", "schedule": 60.0},
     "integration-queue": {"task": "apps.integrations.tasks.process_due_jobs", "schedule": 60.0},
     "integration-inventory": {"task": "apps.integrations.tasks.scheduled_inventory_sync", "schedule": 60.0},
     "clear-sessions": {"task": "apps.accounts.tasks.clear_expired_sessions", "schedule": crontab(hour=3, minute=30)},
 }
+
+# Both addresses are printed in PayStar's own integration guide. Nothing outside this list is ever called.
+PAYSTAR_BASE_URLS = {"iran": "https://core.paystar.ir/api/pardakht", "abroad": "https://core.paystar.click/api/pardakht"}
+PAYSTAR_ALLOWED_HOSTS = ["core.paystar.ir", "core.paystar.click"]
+# Lets a local test server stand in for PayStar. Only config.settings.dev and .test may turn it on.
+PAYSTAR_ALLOW_LOCAL_STUB = False
 
 # The mock adapter must never be reachable in production.
 PARSIAN_ALLOW_MOCK = False

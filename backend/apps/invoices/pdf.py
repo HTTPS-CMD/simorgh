@@ -5,6 +5,7 @@ from apps.common.pdf import INK, LIGHT, MUTED, PersianPDF
 from apps.system_settings.models import FileAttachment
 from apps.system_settings.services import get_setting
 
+from .mark import mark_svg
 from .models import Invoice
 
 
@@ -41,6 +42,9 @@ def render_invoice(invoice) -> bytes:
         with logo.file.open("rb") as handle:
             pdf.image(BytesIO(handle.read()), x=pdf.w - 12 - 17, y=5, w=17, h=17, keep_aspect_ratio=True)
         right = 32
+    else:
+        pdf.image(BytesIO(mark_svg(*("#" + bytes(c).hex() for c in (pdf.brand.on, pdf.brand.accent)))), x=pdf.w - 12 - 16, y=5.5, w=16, h=16)
+        right = 31
     pdf.set_xy(12, 6)
     pdf.ink(pdf.brand.on, 15, True)
     pdf.cell(pdf.w - 12 - right, 8, company.get("legal_name") or company.get("name", ""), align="R")

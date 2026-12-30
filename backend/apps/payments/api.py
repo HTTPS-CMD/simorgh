@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounting.models import BankAccount, ChartOfAccount
+from apps.checkout.models import PaymentMethod
 from apps.common.openapi import ROWS
 from apps.common.viewsets import ReadViewSet
 from apps.customers.models import CustomerProfile
@@ -149,6 +150,10 @@ class PortalPaymentViewSet(PortalMixin, PaymentBaseViewSet):
     queryset = Payment.objects.none()
     http_method_names = ["get", "post"]
 
+    def get_throttles(self):
+        self.throttle_scope = "receipt" if self.action == "create" else None
+        return super().get_throttles()
+
     def get_queryset(self):
         return self.queryset if getattr(self, "swagger_fake_view", False) else self.base.filter(customer=self.customer)
 
@@ -159,6 +164,10 @@ class PortalPaymentViewSet(PortalMixin, PaymentBaseViewSet):
         v = data.validated_data
         if v["method"] == "cash":
             raise serializers.ValidationError({"method": ["پرداخت نقدی توسط واحد مالی ثبت می‌شود."]})
+        if v["method"] == "card" and v.get("order"):
+            raise serializers.ValidationError({"method": ["کارت به کارت را از صفحهٔ پرداخت همان سفارش انجام دهید."]})
+        if v["method"] == "card" and not PaymentMethod.objects.filter(code="card_to_card", is_enabled=True).exists():
+            raise serializers.ValidationError({"method": ["کارت به کارت در حال حاضر فعال نیست."]})
         if v.get("order") and v["order"].customer_id != self.customer.pk:
             raise serializers.ValidationError({"order": ["سفارش پیدا نشد."]})
         if v.get("bank_account") and not v["bank_account"].show_to_customers:

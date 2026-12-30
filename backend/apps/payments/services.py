@@ -19,13 +19,13 @@ from .models import BankTransaction, Payment, PaymentAllocation
 S = Payment.Status
 
 
-def _validate(*, method, direction, bank_account, tracking_number, customer, order, counter_account):
-    if method in (Payment.Method.CARD, Payment.Method.BANK):
+def _validate(*, method, direction, bank_account, tracking_number, customer, order, counter_account, receipt=None):
+    if method in (Payment.Method.CARD, Payment.Method.BANK, Payment.Method.ONLINE):
         if bank_account is None:
             raise BusinessError("حساب بانکی را انتخاب کنید.", fields={"bank_account": ["الزامی است."]})
-        if not tracking_number:
+        if not tracking_number and not receipt:
             raise BusinessError("شماره پیگیری الزامی است.", fields={"tracking_number": ["الزامی است."]})
-        if Payment.objects.filter(method=method, tracking_number=tracking_number, status__in=[S.PENDING, S.APPROVED]).exists():
+        if tracking_number and method != Payment.Method.ONLINE and Payment.objects.filter(method=method, tracking_number=tracking_number, status__in=[S.PENDING, S.APPROVED]).exists():
             raise ConflictError("پرداختی با این شماره پیگیری قبلاً ثبت شده است.", "duplicate_payment",
                                 fields={"tracking_number": ["تکراری است."]})
     if order is not None:
@@ -54,7 +54,7 @@ def create_payment(*, method, amount, paid_on, user, direction="in", customer=No
         raise BusinessError("تاریخ پرداخت نمی‌تواند در آینده باشد.", fields={"paid_on": ["در آینده است."]})
     tracking_number = ascii_digits(tracking_number or "").strip()
     _validate(method=method, direction=direction, bank_account=bank_account, tracking_number=tracking_number, customer=customer,
-              order=order, counter_account=counter_account)
+              order=order, counter_account=counter_account, receipt=extra.get("receipt") if method == Payment.Method.CARD else None)
     payment = Payment.objects.create(
         number=next_number("PAY"), method=method, amount=amount, paid_on=paid_on, direction=direction, customer=customer, order=order,
         bank_account=bank_account, counter_account=counter_account, tracking_number=tracking_number, idempotency_key=idempotency_key,
@@ -62,7 +62,7 @@ def create_payment(*, method, amount, paid_on, user, direction="in", customer=No
     audit("payment.create", payment, new={"number": payment.number, "amount": amount, "method": method, "direction": direction}, user=user)
     if order is not None:
         sync_order_payment(order.pk)
-    if direction == Payment.Direction.IN and customer and method != Payment.Method.CHECK:
+    if direction == Payment.Direction.IN and customer and method not in (Payment.Method.CHECK, Payment.Method.ONLINE):
         notify("payment_submitted", customer.user, {"payment": payment.number}, link="/portal/payments", order=order)
         notify_staff("payments.approve", "پرداخت جدید در انتظار تأیید", f"{customer.business_name} - {payment.number}", "/admin/finance/payments")
     return payment
@@ -72,6 +72,12 @@ def _money_line(payment, incoming):
     code = {Payment.Method.CASH: CASH, Payment.Method.CHECK: CHECKS}.get(payment.method, BANK)
     bank = payment.bank_account if code == BANK else None
     return (code, payment.amount, 0, None, bank) if incoming else (code, 0, payment.amount, None, bank)
+
+
+def _tell_checkout(payment):
+    from apps.checkout.services import on_payment_reviewed
+
+    on_payment_reviewed(payment)
 
 
 @transaction.atomic
@@ -93,7 +99,7 @@ def approve_payment(payment_id, *, user, note=""):
                         [_money_line(payment, incoming), other], source_key=f"payment:{payment.pk}", reference=payment.number, user=user)
     payment.status, payment.reviewed_by, payment.reviewed_at, payment.review_note = S.APPROVED, user, timezone.now(), note
     payment.save()
-    if payment.method in (Payment.Method.CARD, Payment.Method.BANK) and not BankTransaction.objects.filter(payment=payment).exists():
+    if payment.method in (Payment.Method.CARD, Payment.Method.BANK, Payment.Method.ONLINE) and not BankTransaction.objects.filter(payment=payment).exists():
         BankTransaction.objects.create(
             number=next_number("BNK"), transaction_type="deposit" if incoming else "withdrawal", amount=payment.amount,
             transaction_date=payment.paid_on, bank_account=payment.bank_account, counterparty=payment.counterparty,
@@ -104,12 +110,14 @@ def approve_payment(payment_id, *, user, note=""):
     if incoming and payment.order_id:
         _allocate_available(payment, payment.order_id)
         sync_order_payment(payment.order_id, user=user)
-        Order.objects.filter(pk=payment.order_id).update(finance_employee=user)
+        if user is not None:
+            Order.objects.filter(pk=payment.order_id).update(finance_employee=user)
     if incoming and payment.customer:
         from apps.invoices.services import issue_receipt
 
         issue_receipt(payment, user=user)
         notify("payment_approved", payment.customer.user, {"payment": payment.number}, link="/portal/payments", order=payment.order)
+    _tell_checkout(payment)
     return payment
 
 
@@ -123,6 +131,7 @@ def reject_payment(payment_id, *, user, note):
     payment.status, payment.reviewed_by, payment.reviewed_at, payment.review_note = S.REJECTED, user, timezone.now(), note
     payment.save()
     audit("payment.reject", payment, old={"status": "pending"}, new={"status": "rejected"}, summary=note, user=user)
+    _tell_checkout(payment)
     if payment.order_id:
         sync_order_payment(payment.order_id)
     if payment.customer:

@@ -100,7 +100,7 @@ def order(client, *lines, status=201, key=None, **extra):
 
 def pay(world, customer, order_id, amount, tracking, approver=None):
     payment = ok(world.as_(customer).post("/api/portal/payments/", {
-        "method": "card", "amount": amount, "order": order_id, "bank_account": world.bank.pk, "tracking_number": tracking}, format="json"), 201)
+        "method": "bank", "amount": amount, "order": order_id, "bank_account": world.bank.pk, "tracking_number": tracking}, format="json"), 201)
     return ok(world.as_(approver or world.admin).post(f"/api/admin/payments/{payment['id']}/approve/", {}, format="json"))
 
 
